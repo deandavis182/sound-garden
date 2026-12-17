@@ -25,7 +25,9 @@ What this means for the app:
 2. **Pure sounds.** Say /s/ not "suh", /m/ not "muh". Stretchy sounds (s, m, f, l, n, r, v, z, sh, th and all vowels) can be held. Bouncy sounds (b, d, g, p, t, k) should be clipped short with no added "uh". Extra "uh" makes blending harder ("cuh-a-tuh" does not sound like "cat").
 3. **Blending to read** (all-through-the-word, left to right). Continuous blending ("ssssaaaat") is easier for beginners than segmented blending.
 4. **Segmenting to spell.** Spelling is the reverse of blending, and practising both helps both. Building or writing words from sounds (encoding) is a core part of the lesson, not an extra.
-5. **Decodable text.** Early books should use only the letter-sounds already taught plus a handful of taught tricky words. Children should read at about 90–95% accuracy or higher. Guessing from pictures or context ("three-cueing") is not taught.
+5. **Decodable text.** Early books should use only the letter-sounds already taught plus a handful of taught tricky words. Children should read at about 90–95% accuracy or higher. Guessing from pictures or context ("three-cueing") is not taught. Decodable texts are written so that a very large share of the words use only the letter-sound links already taught, with a few taught high-frequency words to make the text make sense (NSW Department of Education, *Decodable texts*). In Sound Garden we hold this at 100%: every word is decodable at its level or is a listed tricky word.
+
+   *What counts as "taught".* A word is only decodable if both its sounds **and** its spelling pattern have been taught. Two consonant sounds side by side (CVCC *went*, *help*; CCVC *stuck*, *swim*) are their own later step in synthetic phonics programmes (Letters and Sounds Phase 4), so a child who knows every single sound in *stuck* may still not be ready to read it. Sound Garden also places double letters (ff ll ss zz) and the plural *-s* ending (*bugs*, *nuts*) with adjacent consonants at level 5. The in-app check `soundgardenCheck()` enforces this.
 6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
 7. **Daily, short, fast-paced sessions** with lots of practice and review. About 10–20 minutes for young children.
 
@@ -84,6 +86,8 @@ These follow from the research above. A change that breaks one needs a good reas
 - National Reading Panel (2000). *Teaching Children to Read*. NICHD. https://www.nichd.nih.gov/publications/pubs/nrp/findings
 - Foorman, B. et al. (2016). *Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade* (WWC practice guide). https://ies.ed.gov/ncee/wwc/PracticeGuide/21
 - Rose, J. (2006). *Independent Review of the Teaching of Early Reading*. UK DfES.
+- NSW Department of Education. *Decodable texts*. https://education.nsw.gov.au/teaching-and-learning/curriculum/literacy-and-numeracy/teaching-and-learning-resources/literacy/effective-reading-in-the-early-years-of-school/decodable-texts
+- DfES (2007). *Letters and Sounds: Principles and Practice of High Quality Phonics*, Phase 4 (adjacent consonants). Summary: https://spellzone.com/curriculum/letters-and-sounds/phase-4.cfm
 - UK Department for Education. *Validation of systematic synthetic phonics programmes: core criteria*. https://www.gov.uk/government/publications/phonics-teaching-materials-core-criteria-and-self-assessment/validation-of-systematic-synthetic-phonics-programmes-supporting-documentation
 - Education Endowment Foundation. *Teaching and Learning Toolkit: Phonics*. https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/phonics
 - Gough, P. & Tunmer, W. (1986). Decoding, reading, and reading disability. *Remedial and Special Education*, 7(1).
@@ -96,3 +100,4 @@ These follow from the research above. A change that breaks one needs a good reas
 ## Change log
 
 - 2026-12-17: First version.
+- 2026-12-17: §2.5 now says what counts as "taught" (sounds and spelling patterns), with the NSW decodable texts guidance and Letters and Sounds Phase 4 as sources.

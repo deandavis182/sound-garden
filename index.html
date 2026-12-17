@@ -272,7 +272,25 @@ const LEVEL_NAMES={1:'s a t p i n m d g o c',2:'+ e h b r u l f',3:'+ k j v w x 
 const UNITLEVEL={};for(const l in LEVELS)LEVELS[l].forEach(u=>UNITLEVEL[u]=+l);
 const units=w=>{const u=[];for(let i=0;i<w.length;){const two=w.slice(i,i+2);if(two.length===2&&TEAMS[two]&&UNITLEVEL[two]){u.push(two);i+=2}else{u.push(w[i]);i++}}return u};
 const SIGHT={the:'the',is:'is',a:'uh',to:'to',i:'I',has:'has',of:'of',was:'was',he:'he',she:'she',go:'go',no:'no'};
-const wordLevel=w=>SIGHT[w]?0:Math.max(...units(w).map(u=>UNITLEVEL[u]||9));
+// Spelling patterns that are not single sounds. Two consonant sounds side by side (frog, milk, nuts)
+// and double letters (hill, off, mess) open with adjacent consonants at level 5 (not built yet), so
+// any word that has them is levelled 5 and never shows up early (design rule 1, RESEARCH 2.5).
+const PATTERN_LEVEL={adjacent:5,double:5};
+const VOWEL_UNITS=new Set(['a','e','i','o','u','er','ar','or','ee','oo']);
+const wordPatterns=w=>{const us=units(w),out=new Set();
+  for(let i=1;i<us.length;i++){const a=us[i-1],b=us[i];if(VOWEL_UNITS.has(a)||VOWEL_UNITS.has(b))continue;out.add(a===b?'double':'adjacent')}
+  return [...out]};
+const wordLevel=w=>SIGHT[w]?0:Math.max(...units(w).map(u=>UNITLEVEL[u]||9),...wordPatterns(w).map(p=>PATTERN_LEVEL[p]));
+// Grown-up/dev check: lists every word, sentence or story that is above the levels the app teaches.
+// Run soundgardenCheck() in the browser console; [] means everything is decodable at its level.
+function soundgardenCheck(){
+  const out=[],max=MAXL.sprouts,why=w=>{const r=[];units(w).forEach(u=>{if(!UNITLEVEL[u])r.push(`untaught sound "${u}"`)});wordPatterns(w).forEach(p=>r.push(p==='double'?'double letters':'adjacent consonants'));return r.join(', ')};
+  const look=(where,text,lv)=>text.split(' ').forEach(w=>{const l=wordLevel(w);if(l>max||l>lv)out.push({where,word:w,level:l,why:why(w)||`above level ${lv}`})});
+  WORDS.forEach(x=>look('word',x.w,max));
+  SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
+  STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
+  return out}
+window.soundgardenCheck=soundgardenCheck;
 const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pin','📌'],['dog','🐕'],['tap','🚰'],['can','🥫'],['cap','🧢'],['pot','🍲'],
 ['hat','🎩'],['bat','🦇'],['rat','🐀'],['sun','☀️'],['bus','🚌'],['bug','🐛'],['cup','☕'],['nut','🥜'],['hen','🐔'],['bed','🛏️'],['net','🥅'],['ten','🔟'],['leg','🦵'],['log','🪵'],['red','🔴'],['bun','🍞'],
 ['fox','🦊'],['box','📦'],['six','6️⃣'],['van','🚐'],['web','🕸️'],['kid','🧒'],['yak','🐃'],['jam','🍓'],['zip','🤐'],
@@ -280,9 +298,9 @@ const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pi
 const PICS={star:'⭐',car:'🚗',fork:'🍴',corn:'🌽',bee:'🐝',tree:'🌳',moon:'🌙',boot:'👢',queen:'👸',ram:'🐏',ant:'🐜',egg:'🥚',ox:'🐂',pup:'🐶',cub:'🐻',hut:'🛖',gum:'🍬',sad:'😢',hot:'🔥',wet:'💧',big:'🐘',mum:'👩',mom:'👩',dad:'👨',bag:'👜',jet:'✈️',tub:'🛁',run:'🏃',hop:'🐇',dig:'⛏️',hug:'🤗',nap:'😴',pen:'🖊️',lid:'🫙',her:'👧',farm:'🚜',arm:'💪',horn:'📯',storm:'⛈️',feet:'🦶',sheep:'🐑',zoo:'🦁',food:'🍽️',cool:'😎',thin:'🥢',sit:'🪑',mud:'🟤',dish:'🍽️',chin:'🙂'};
 WORDS.forEach(x=>PICS[x.w]=x.p);
 const REAL=new Set(Object.keys(PICS).concat('at an am as in it is on up us if and but not yes get got let met set had has him his hid hit job jog jug kit lap lit lot man men mix nod nip pet pit pop rag rib rid rip rob rod rot rub rug sat sip sob top tip ton vat wax win yet zap bit fit fat fun gap gas hem hum lad lag mad mat mob mop pad pal pat peg pod sap sum tab tan tug wag wig yam tin vet tag shed shin shot shut chat chop much such rich this that then them with path back neck pick kick luck sick sing song long rung hang fern term herb bar jar far tar art cart dark hard park card sharp for torn sort port born short see free seen keep deep need week too boo mood room soon pool tooth'.split(' ')));
-const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a pin in a cap','📌🧢'],['a pig and a cat','🐖🐈'],['a cat sat on a pan','🐈🍳'],
-['a hen in a bed','🐔🛏️'],['a bug on a log','🐛🪵'],['a rat in a hat','🐀🎩'],['the sun is hot','☀️🔥'],['a big red bus','🚌'],['ten nuts in a cup','🥜☕'],
-['a fox in a box','🦊📦'],['six bugs on a web','🐛🕸️'],['a cat in a van','🐈🚐'],['a kid and a dog','🧒🐕'],
+const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a pin in a cap','📌🧢'],['a cat on a pig','🐈🐖'],['a cat sat on a pan','🐈🍳'],
+['a hen in a bed','🐔🛏️'],['a bug on a log','🐛🪵'],['a rat in a hat','🐀🎩'],['the sun is hot','☀️🔥'],['a big red bus','🚌'],['a nut in a cup','🥜☕'],
+['a fox in a box','🦊📦'],['a big bug on a web','🐛🕸️'],['a cat in a van','🐈🚐'],['a kid has a dog','🧒🐕'],
 ['a fish in a ship','🐟🚢'],['a duck on a rock','🦆🪨'],['the king has a ring','🤴💍'],['a chick in a sock','🐤🧦']].map(([s,p])=>({s,p,l:Math.max(...s.split(' ').map(wordLevel))}));
 // pre-reader cards: [level, sound, picture, word]
 const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','🐝','bee'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
@@ -660,20 +678,21 @@ function read(){
 const STORIES=[
  {t:'The red hen',c:'🐔',pages:[['meg has a red hen','👧🐔'],['the hen sat in the sun','🐔☀️'],['a big dog ran up','🐕💨'],['the hen hid in a log','🐔🪵'],['the dog did not get the hen','🐕❓']],
   q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']]},
- {t:'A bug on a bus',c:'🐛',pages:[['a bug got on a bus','🐛🚌'],['the bus is red','🚌🔴'],['the bug sat on a hat','🐛🎩'],['the hat fell off','🎩⬇️'],['the bug ran to bed','🐛🛏️']],
+ {t:'A bug on a bus',c:'🐛',pages:[['a bug got on a bus','🐛🚌'],['the bus is red','🚌🔴'],['the bug sat on a hat','🐛🎩'],['the hat is in the mud','🎩🟤'],['the bug ran to bed','🐛🛏️']],
   q:['What colour was the bus?',['🔴','red'],['🟢','green']]},
- {t:'Pip the pup',c:'🐶',pages:[['pip is a pup','🐶'],['pip can dig in the mud','🐶🟤'],['pip gets a bun','🐶🍞'],['mum gets pip in a tub','👩🛁'],['pip is a fun pup','🐶❤️']],
+ {t:'Pip the pup',c:'🐶',pages:[['pip is a pup','🐶'],['pip can dig in the mud','🐶🟤'],['pip has a bun','🐶🍞'],['mum got pip in a tub','👩🛁'],['pip is a fun pup','🐶❤️']],
   q:['Where did Pip dig?',['🟤','in the mud'],['🌳','up a tree']]},
- {t:'The fox and the van',c:'🦊',pages:[['a red fox sat in a box','🦊📦'],['a vet has a van','🚐'],['the fox hid in the van','🦊🚐'],['the van went up a hill','🚐⛰️'],['six kids met the fox','6️⃣🧒🦊']],
+ {t:'The fox in the van',id:'The fox and the van',c:'🦊',pages:[['a red fox sat in a box','🦊📦'],['a vet has a van','🚐'],['the fox hid in the van','🦊🚐'],['the van got to a big hut','🚐🛖'],['a kid met the fox','🧒🦊']],
   q:['Where did the fox hide?',['🚐','in the van'],['🛏️','in a bed']]},
- {t:'Jen and the yak',c:'🐃',pages:[['jen has a pet yak','👧🐃'],['the yak is big and wet','🐃💧'],['jen can sit on the yak','👧🐃'],['the yak can run up a hill','🐃⛰️'],['jen and the yak nap in the sun','😴☀️']],
+ {t:'Jen has a yak',id:'Jen and the yak',c:'🐃',pages:[['jen has a pet yak','👧🐃'],['the big yak is wet','🐃💧'],['jen can sit on the yak','👧🐃'],['the yak can run to the top','🐃⛰️'],['jen has a nap on the yak','😴🐃☀️']],
   q:['What pet does Jen have?',['🐃','a yak'],['🐕','a dog']]},
- {t:'The duck and the ship',c:'🦆',pages:[['a duck sat on a rock','🦆🪨'],['a big ship got stuck','🚢'],['the duck swims to the ship','🦆🌊'],['the duck can help the ship','🦆🚢'],['the ship and the duck sing a song','🚢🦆🎵']],
+ {t:'The duck on the rock',id:'The duck and the ship',c:'🦆',pages:[['a duck sat on a rock','🦆🪨'],['a big ship hit the rock','🚢🪨'],['the duck got to the ship','🦆🌊'],['the duck can tug the ship','🦆🚢'],['the duck can sing a song to the ship','🦆🚢🎵']],
   q:['Where did the duck sit?',['🪨','on a rock'],['🌳','in a tree']]},
- {t:'The king and the chick',c:'🤴',pages:[['the king has a dish of chips','🤴🍟'],['a chick sat on the dish','🐤🍽️'],['the chick got a chip','🐤🍟'],['the king is not cross','🤴🙂'],['the king and the chick munch the chips','🤴🐤🍟']],
-  q:['What did the chick eat?',['🍟','a chip'],['🍕','pizza']]}
+ {t:'A chick on the dish',id:'The king and the chick',c:'🤴',pages:[['the king has a dish of fish','🤴🐟'],['a chick sat on the dish','🐤🍽️'],['the chick got a bit of fish','🐤🐟'],['the king is not mad','🤴🙂'],['the king has fish with the chick','🤴🐤🐟']],
+  q:['What did the chick eat?',['🐟','fish'],['🍕','pizza']]}
 ].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
-const storyKey=s=>'story:'+s.t;
+// id keeps the old title for stories that were renamed, so saved re-read counts carry over
+const storyKey=s=>'story:'+(s.id||s.t);
 const storiesFor=()=>STORIES.filter(s=>s.l<=K.level);
 function shelf(){
   leave();
