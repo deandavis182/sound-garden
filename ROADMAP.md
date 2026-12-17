@@ -34,7 +34,7 @@ Last updated: 2026-12-17
 These need a decision or something only Dean can do. The daily run skips them and mentions them in its PR when relevant.
 
 - [ ] **US or UK wording.** The app mixes *mum* and *colour* (UK) with *mom* (US). Pick one default for the public version.
-- [ ] **A friendlier voice.** The built-in sounds are a synthetic MBROLA voice whose license allows free, non-commercial use only. Recording a real voice (Dean's own, released as CC0) would sound better and remove the license limit. The app already has a "Record your own" screen that could be used to make the files.
+- [x] **A friendlier voice.** Done: the robotic MBROLA sounds were replaced with Phonicademy's free 44 Sounds Audio Pack, which allows commercial use with a credit line.
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done

@@ -10,7 +10,7 @@ Sound Garden is a free phonics web app for young children. It is one static page
 - Keep saved progress compatible: data lives in `localStorage` under `soundgarden.v1` and recordings in IndexedDB `soundgarden`. Migrate old data in place; never wipe it.
 - Keep it a single `index.html` unless a roadmap item says otherwise. Big touch targets, works on a tablet in portrait and landscape.
 - Word lists, sentences and stories must only use sounds taught at or below their level (design rule 1).
-- The built-in voice (`sounds/`) is MBROLA `us1`: free non-commercial use only, keep `sounds/VOICE-LICENSE.txt` with it.
+- The built-in letter sounds (`sounds/`) come from Phonicademy's free 44 Sounds Audio Pack. Its license requires the credit line "Phonics sounds: Phonicademy (phonicademy.com)" to stay visible in the app (grown-ups box on the home screen) and forbids sharing the files on their own.
 
 ## Public suggestions
 
