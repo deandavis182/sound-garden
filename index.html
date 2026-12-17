@@ -399,7 +399,7 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}</div>
   <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span>Letter sounds: built-in${LIST.some(x=>REC[x[0]])?`, ${LIST.filter(x=>REC[x[0]]).length} in your voice`:''}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button></div>`;
+   <span>Letter sounds: built-in${LIST.some(x=>REC[x[0]])?`, ${LIST.filter(x=>REC[x[0]]).length} in your voice`:''}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><a href="https://github.com/deandavis182/sound-garden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="font-size:16px">Ideas or problems? Tell us</a></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;

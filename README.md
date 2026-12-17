@@ -11,3 +11,11 @@ This repo is set up for GitHub Pages: Settings → Pages → deploy from the `ma
 ## Sound credits
 
 Phonics sounds: Phonicademy (phonicademy.com). The letter sounds in `sounds/` come from Phonicademy's free [44 Sounds Audio Pack](https://phonicademy.com/printables/phonics-audio-pack), with only the silence trimmed off each end. Under the [Phonicademy Audio License](https://phonicademy.com/audio-license) they may be used in this app as long as the credit above stays visible (it's on the app's home screen, in the grown-ups box). Don't share or reuse the files on their own: anyone who wants the pack should download it from Phonicademy.
+
+## How it grows
+
+- [RESEARCH.md](RESEARCH.md): how children learn to read, and the design rules that follow.
+- [ROADMAP.md](ROADMAP.md): what gets built next, in order.
+- [CONTRIBUTING.md](CONTRIBUTING.md): send an idea or report a problem. Suggestions are reviewed before anything is built.
+
+A daily automated run takes the top roadmap item, builds it and opens a pull request. Nothing goes live until the maintainer merges it.

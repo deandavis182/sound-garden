@@ -1,0 +1,41 @@
+name: Suggest an idea
+description: An idea for a new game, word, story or improvement
+title: "Idea: "
+labels: ["suggestion", "needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping Sound Garden grow! Every idea is read by the maintainer before anything is built.
+        Please don't include children's names, photos or other personal details.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's your idea?
+      description: Tell us what you'd like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How would it help a child learn to read?
+  - type: dropdown
+    id: age
+    attributes:
+      label: Child's age or stage
+      options:
+        - Pre-K (2 to 4)
+        - Kindergarten
+        - Grade 1
+        - Grade 2
+        - Grade 3 or older
+        - Not sure
+  - type: dropdown
+    id: role
+    attributes:
+      label: You are a...
+      options:
+        - Parent or carer
+        - Teacher or tutor
+        - Reading specialist
+        - Other

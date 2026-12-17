@@ -1,0 +1,98 @@
+# How children learn to read: the research behind Sound Garden
+
+This file is the authority for teaching decisions in Sound Garden. Every lesson, level and feature should trace back to a principle here. When a principle changes or a new one is added, cite the source and note the date.
+
+Last reviewed: 2026-12-17
+
+## 1. The big picture
+
+**The Simple View of Reading** (Gough & Tunmer, 1986): reading comprehension = word recognition × language comprehension. If either is zero, reading is zero. A beginner's main bottleneck is word recognition, so early lessons focus on decoding, while stories, talk and vocabulary build the language side.
+
+**Scarborough's Reading Rope** (2001) splits this further. Word recognition = phonological awareness + decoding + sight recognition. Language comprehension = background knowledge, vocabulary, language structures, verbal reasoning, literacy knowledge. The strands become more automatic and more tightly woven with practice.
+
+**Ehri's phases of word reading** (Ehri, 2005, 2014): pre-alphabetic (guesses from pictures and shapes) → partial alphabetic (uses some letters) → full alphabetic (decodes every letter-sound) → consolidated alphabetic (reads chunks like -ing, -ack). Words become "sight words" (read instantly) through **orthographic mapping**: the child connects each sound in a word to its letters. Sight words are therefore *built by decoding*, not by memorising word shapes.
+
+What this means for the app:
+- Teach every word by its sounds first. Instant recognition comes from successful decoding repeated a few times.
+- Pictures support meaning but must never be the way a child "reads" a word in a reading task (no guessing from pictures).
+
+## 2. Systematic synthetic phonics
+
+**Evidence.** The US National Reading Panel (2000) meta-analysis found systematic phonics instruction produced significant gains in reading, with the largest effects when started in kindergarten and first grade. The UK Rose Review (2006) recommended systematic synthetic phonics as the first strategy, and it is now required in English schools. The IES/What Works Clearinghouse practice guide *Foundational Skills to Support Reading for Understanding in K–3* (2016) rates two recommendations as **strong evidence**: (a) build awareness of sounds in speech and link them to letters, and (b) teach decoding, word analysis, and writing and recognising words. The Education Endowment Foundation rates phonics as high impact for low cost.
+
+**Principles we follow** (taken from the UK DfE core criteria for validated phonics programmes):
+1. **A clear teaching order.** Start with a small set of high-use letters that make many words straight away (s a t p i n), then add letters, digraphs (sh ch th ng ck), adjacent consonants (CVCC, CCVC), long vowel teams, then alternative spellings.
+2. **Pure sounds.** Say /s/ not "suh", /m/ not "muh". Stretchy sounds (s, m, f, l, n, r, v, z, sh, th and all vowels) can be held. Bouncy sounds (b, d, g, p, t, k) should be clipped short with no added "uh". Extra "uh" makes blending harder ("cuh-a-tuh" does not sound like "cat").
+3. **Blending to read** (all-through-the-word, left to right). Continuous blending ("ssssaaaat") is easier for beginners than segmented blending.
+4. **Segmenting to spell.** Spelling is the reverse of blending, and practising both helps both. Building or writing words from sounds (encoding) is a core part of the lesson, not an extra.
+5. **Decodable text.** Early books should use only the letter-sounds already taught plus a handful of taught tricky words. Children should read at about 90–95% accuracy or higher. Guessing from pictures or context ("three-cueing") is not taught.
+6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
+7. **Daily, short, fast-paced sessions** with lots of practice and review. About 10–20 minutes for young children.
+
+## 3. Phonemic awareness
+
+Phonemic awareness means hearing and playing with the separate sounds in spoken words. The National Reading Panel found it has the most effect when it is taught **with letters** and focuses on one or two skills (blending and segmenting) rather than many. Short sessions work best; the panel's effective programmes used under 20 hours in total.
+
+Order of difficulty, roughly: rhyme and syllables (pre-K) → first sound → blending sounds → segmenting sounds → changing sounds (cat → hat → hot).
+
+For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy" and letter-sound cards with pictures are appropriate. Formal decoding can wait until the child knows a few letter-sounds and can hear first sounds.
+
+## 4. Practice, review and motivation
+
+- **Spaced and retrieval practice** (Dunlosky et al., 2013; Cepeda et al., 2006): spreading practice over days and making the child *recall* (not just look at) a sound or word is more effective than cramming. The app's weighted review (missed items return more often) applies this.
+- **Cumulative review.** Each lesson mixes new items with older ones, so earlier sounds are not forgotten.
+- **Mastery before moving on.** Move to the next set of sounds when the current set is mostly accurate, not just after a fixed amount of time.
+- **Immediate, specific feedback.** Say the correct sound or word right away after a mistake, then let the child try again.
+- **Motivation.** Low-pressure rewards (flowers) that track effort and reading volume are fine. Avoid timers and pressure for beginners.
+
+## 5. Fluency and comprehension (grades 1 and up)
+
+- **Fluency** (accuracy, rate, expression) grows from **repeated reading** of decodable and then wider text, with feedback (NRP 2000). Re-reading a story two or three times is valuable, not boring.
+- **Connected text every day** (WWC 2016, moderate evidence).
+- **Vocabulary and language** (WWC 2016, minimal evidence but strong theoretical support): talking about stories, asking "why" questions and teaching word meanings builds the language comprehension side of the Simple View.
+- **Morphology** (prefixes, suffixes, roots) helps from about grade 2, both for spelling and for meaning.
+- **Knowledge building** (topics like animals, weather, space) supports comprehension later on.
+
+## 6. What a pre-K to grade 5 path looks like
+
+| Stage | Typical age | Focus | Sound Garden today |
+|---|---|---|---|
+| Pre-reader | 2–4 | Listening, rhyme, syllables, first sounds, letter-sound cards | Seedlings track |
+| Early alphabetic | 4–6 | Single letter-sounds, blending CVC words, first decodable sentences | Sprouts levels 1–3 |
+| Digraphs | 5–6 | sh ch th ng ck, qu, first tricky words | Sprouts level 4 |
+| Adjacent consonants | 5–6 | CVCC and CCVC (frog, milk, stamp) | Not yet |
+| Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Partly (sounds exist, no level) |
+| Alternative spellings | 6–7 | a-e, i-e, ay, ea, ie, ue, ew, ph... | Not yet |
+| Multisyllable and morphology | 7–9 | Syllable types, suffixes (-ed, -ing), prefixes | Not yet |
+| Fluent reading | 7–11 | Repeated reading, comprehension, vocabulary, knowledge | Not yet |
+
+## 7. Design rules for the app
+
+These follow from the research above. A change that breaks one needs a good reason written in the PR.
+
+1. Reading tasks only use sounds the child has been taught, plus taught tricky words. A word list or story that breaks this is a bug.
+2. Built-in sounds are pure (no added "uh"). Stretchy sounds can be held; bouncy sounds are short.
+3. Every new sound gets practice in all four directions: hear → find, see → say, blend to read, segment to build.
+4. New content goes into the existing teaching order; never skip ahead.
+5. Keep a lesson to about 10 minutes, mixing new and review items.
+6. Pictures support meaning and check comprehension, but are not shown in a way that lets the child read the word from the picture alone.
+7. No timers or loss states for children under 7.
+8. Works offline-ish, with no accounts, no ads and no tracking. Progress stays on the device.
+
+## Sources
+
+- National Reading Panel (2000). *Teaching Children to Read*. NICHD. https://www.nichd.nih.gov/publications/pubs/nrp/findings
+- Foorman, B. et al. (2016). *Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade* (WWC practice guide). https://ies.ed.gov/ncee/wwc/PracticeGuide/21
+- Rose, J. (2006). *Independent Review of the Teaching of Early Reading*. UK DfES.
+- UK Department for Education. *Validation of systematic synthetic phonics programmes: core criteria*. https://www.gov.uk/government/publications/phonics-teaching-materials-core-criteria-and-self-assessment/validation-of-systematic-synthetic-phonics-programmes-supporting-documentation
+- Education Endowment Foundation. *Teaching and Learning Toolkit: Phonics*. https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/phonics
+- Gough, P. & Tunmer, W. (1986). Decoding, reading, and reading disability. *Remedial and Special Education*, 7(1).
+- Scarborough, H. (2001). Connecting early language and literacy to later reading (dis)abilities. In *Handbook of Early Literacy Research*.
+- Ehri, L. (2005). Learning to read words: theory, findings, and issues. *Scientific Studies of Reading*, 9(2). Ehri, L. (2014). Orthographic mapping in the acquisition of sight word reading. *Scientific Studies of Reading*, 18(1).
+- Kilpatrick, D. (2015). *Essentials of Assessing, Preventing, and Overcoming Reading Difficulties*. Wiley.
+- Dunlosky, J. et al. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest*, 14(1).
+- Cepeda, N. et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*, 132(3).
+
+## Change log
+
+- 2026-12-17: First version.
