@@ -18,4 +18,4 @@ Issues come from the public through forms and get `needs-review`. Only issues th
 
 ## Checking a change
 
-Open `index.html` in a headless browser (for example Playwright with Chromium), go through the changed screens at tablet size, and check the console has no errors. Also run a quick script check that every word in `WORDS`, `SENT` and `STORIES` passes the level rule.
+Open `index.html` in a headless browser (for example Playwright with Chromium), go through the changed screens at tablet size, and check the console has no errors. Also check that every word in `WORDS`, `SENT` and `STORIES` passes the level rule: run `soundgardenCheck()` in the page (for example with Playwright's `page.evaluate`). It must return `[]`; anything else lists the word, where it is and which sound or pattern is untaught.
