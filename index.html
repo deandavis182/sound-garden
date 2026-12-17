@@ -207,7 +207,11 @@ function prep(id){
   const d=r.data,n=d.length,mk=a=>{const b=c.createBuffer(1,a.length,r.sr);b.getChannelData(0).set(a);return b};
   r.buf=mk(d);
   if(STRETCHY.has(id)&&n>r.sr*.3){
-    const a=Math.floor(n*.3),e=Math.floor(n*.72),X=Math.min(Math.floor(r.sr*.06),Math.floor((e-a)/3)),N=e-a-X,out=new Float32Array(N);
+    const a=Math.floor(n*.3),e=Math.floor(n*.72),X=Math.min(Math.floor(r.sr*.06),Math.floor((e-a)/3));
+    // Pick the loop length whose join lines up with the voice's pitch, so the crossfade doesn't buzz
+    let N=e-a-X,best=-Infinity;
+    for(let L=e-a-X,lo=Math.max(X,L-Math.floor(r.sr/70));L>=lo;L--){let s=0;for(let i=0;i<X;i+=2)s+=d[a+i]*d[a+L+i];if(s>best){best=s;N=L}}
+    const out=new Float32Array(N);
     for(let i=0;i<N;i++)out[i]=i<X?d[a+i]*(i/X)+d[a+N+i]*(1-i/X):d[a+i];
     r.head=mk(d.subarray(0,a+N));r.loop=mk(out);
   }
