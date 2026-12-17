@@ -11,3 +11,11 @@ This repo is set up for GitHub Pages: Settings → Pages → deploy from the `ma
 ## Voice license
 
 The letter sounds were made with the MBROLA `us1` voice. Its license allows free, non-commercial distribution as long as the notice in [`sounds/VOICE-LICENSE.txt`](sounds/VOICE-LICENSE.txt) stays with the files. Don't sell this app or bundle it into a paid product without permission from the voice's owner.
+
+## How it grows
+
+- [RESEARCH.md](RESEARCH.md): how children learn to read, and the design rules that follow.
+- [ROADMAP.md](ROADMAP.md): what gets built next, in order.
+- [CONTRIBUTING.md](CONTRIBUTING.md): send an idea or report a problem. Suggestions are reviewed before anything is built.
+
+A daily automated run takes the top roadmap item, builds it and opens a pull request. Nothing goes live until the maintainer merges it.
