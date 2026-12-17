@@ -8,8 +8,6 @@ It's a single static page (`index.html`) with recorded letter sounds in `sounds/
 
 This repo is set up for GitHub Pages: Settings → Pages → deploy from the `main` branch, root folder. Live at https://sound-garden.org (the `CNAME` file holds the custom domain).
 
-## Voice license
+## Sound credits
 
-The stretchy sounds (a, e, i, o, u, ee, oo, er, ar, or, m, n, ng, l, r) were made with the [Kokoro-82M](https://github.com/hexgrad/kokoro) neural voice `af_heart`, which is released under the Apache 2.0 license. Each one was cut from a spoken syllable and then held longer by repeating single pitch periods with a gentle, natural pitch wobble, so it doesn't buzz like a robot when a finger stays down.
-
-The other letter sounds were made with the MBROLA `us1` voice. Its license allows free, non-commercial distribution as long as the notice in [`sounds/VOICE-LICENSE.txt`](sounds/VOICE-LICENSE.txt) stays with the files. Don't sell this app or bundle it into a paid product without permission from the voice's owner.
+Phonics sounds: Phonicademy (phonicademy.com). The letter sounds in `sounds/` come from Phonicademy's free [44 Sounds Audio Pack](https://phonicademy.com/printables/phonics-audio-pack), with only the silence trimmed off each end. Under the [Phonicademy Audio License](https://phonicademy.com/audio-license) they may be used in this app as long as the credit above stays visible (it's on the app's home screen, in the grown-ups box). Don't share or reuse the files on their own: anyone who wants the pack should download it from Phonicademy.

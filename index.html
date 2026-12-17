@@ -171,7 +171,7 @@ const add=(t,rate=.9)=>T?T.add([{text:t,rate,language:'en'}]).catch(e=>{if(e?.co
 const hush=()=>{try{T?.stop()}catch(e){}try{SY?.cancel()}catch(e){}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-// ================= letter sounds: real recordings, held by looping =================
+// ================= letter sounds: built-in recordings, held by looping =================
 // [sound, example word, stretchy?]
 const LIST=[['s','sun',1],['a','apple',1],['t','top',0],['p','pig',0],['i','insect',1],['n','net',1],['m','mum',1],['d','dog',0],['g','goat',0],['o','octopus',1],['c','cat',0],['e','egg',1],['u','umbrella',1],['r','rabbit',1],['h','hat',0],['b','bat',0],['f','fish',1],['l','leg',1],['j','jam',0],['v','van',1],['w','web',0],['x','fox',0],['y','yes',0],['z','zip',1],['qu','queen',0],['sh','ship',1],['ch','chip',0],['th','thin',1],['ng','ring',1],['er','her',1],['ar','car',1],['or','fork',1],['ee','bee',1],['oo','moon',1]];
 const STRETCHY=new Set(LIST.filter(x=>x[2]).map(x=>x[0]));
@@ -399,7 +399,7 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}</div>
   <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span>Letter sounds: built-in${LIST.some(x=>REC[x[0]])?`, ${LIST.filter(x=>REC[x[0]]).length} in your voice`:''}</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button></div>`;
+   <span>Letter sounds: built-in${LIST.some(x=>REC[x[0]])?`, ${LIST.filter(x=>REC[x[0]]).length} in your voice`:''}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
