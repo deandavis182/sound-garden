@@ -1,0 +1,25 @@
+name: Report a problem
+description: Something is broken, sounds wrong or is confusing
+title: "Problem: "
+labels: ["bug", "needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: Please don't include children's names, photos or other personal details.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: For a wrong sound or word, say which one and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the app?
+      placeholder: e.g. Slide to blend, level 2
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. iPad, Safari
