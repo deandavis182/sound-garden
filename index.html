@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Garden</title>
+<meta name="claude:search" content="A phonics game for young children on a tablet. A daily ten-minute lesson moves from a sound warm-up to blending words with a sliding ladybug, building words from letter tiles and reading short sentences. A sound keyboard holds each letter sound while a finger stays down, and letters team up to make sounds like sh. Kids grow a garden of flowers as they learn. Learn to read, CVC words, digraphs, early reading app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#aee0ff,#0f1d33);--sky2:light-dark(#e3f5ff,#1d3352);--grass:light-dark(#5cb85c,#1f5a2a);--grass2:light-dark(#3f9b4a,#174621);--card:light-dark(#fffdf5,#1b2a20);--ink:light-dark(#1f2b20,#f1f6ec);--soft:light-dark(#5a6b5b,#b9c8b6);--tile:light-dark(#ffffff,#26392b);--line:light-dark(#d8e6cf,#35513c);--sun:light-dark(#ffcf3a,#f4f1d0);--red:#e8432f;--hl:#ffd84a;--go:#2f8f3a;--team:#7b5cff;--bounce:light-dark(#e6f3ff,#22364a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky2),var(--sky) 55%,var(--grass) 55%,var(--grass2));color:var(--ink);font:20px/1.35 Andika,"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
+.sun{position:fixed;top:-60px;right:-40px;width:200px;height:200px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 24px color-mix(in srgb,var(--sun) 30%,transparent);pointer-events:none}
+.hill{position:fixed;left:-10%;right:-10%;bottom:-30vh;height:60vh;border-radius:50%;background:var(--grass2);opacity:.5;pointer-events:none}
+#app{position:relative;height:100%;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3.6vw,34px);margin:0;line-height:1.1}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:22px;background:var(--tile);box-shadow:0 5px 0 var(--line);min-height:64px;padding:10px 22px;font-weight:700;transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+button:focus-visible,.btn:focus-within{outline:4px solid var(--hl);outline-offset:3px}
+.go{background:var(--go);color:#fff;box-shadow:0 5px 0 #1d5e25}
+.go:active{box-shadow:0 2px 0 #1d5e25}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;min-height:64px}
+.top .grow{flex:1}
+.back{min-width:64px;padding:0 18px;font-size:28px}
+.count{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 16px 6px 8px;font-weight:700;font-size:22px}
+.count svg{width:30px;height:44px}
+.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.3)}}
+.dots{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:999px;padding:10px 14px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--go)}.dots i.c{background:var(--hl);outline:3px solid #c9a227}
+.stage{flex:1;min-height:0;position:relative;background:var(--card);border-radius:32px;box-shadow:0 10px 0 color-mix(in srgb,var(--grass2) 70%,black);padding:clamp(14px,2.5vw,32px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(18px,3.2vh,34px);overflow:auto}
+.stage>:first-child{margin-top:auto}.stage>:last-child{margin-bottom:auto}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;width:100%}
+.kid{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:var(--card);border-radius:28px;padding:18px;box-shadow:0 8px 0 color-mix(in srgb,var(--grass2) 70%,black)}
+.kid .nm{font-size:30px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.kid .tr{color:var(--soft);font-size:17px}
+.bed{display:flex;flex-wrap:wrap;align-items:flex-end;min-height:56px;border-bottom:10px solid #a87a52;border-radius:0 0 6px 6px;padding:0 6px}
+.bed svg{width:24px;height:40px}
+.bed .empty{font-size:15px;color:var(--soft);align-self:center;padding:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.kid .row .go{flex:1;font-size:24px}
+.kid .ren{font-size:17px;padding:0 14px}
+input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--tile);color:var(--ink);width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:48px;font-size:16px;padding:0 14px;border-radius:14px;box-shadow:0 3px 0 var(--line)}
+.seg button[aria-pressed=true]{background:var(--go);color:#fff;box-shadow:0 3px 0 #1d5e25}
+.lab2{font-size:15px;color:var(--soft);font-weight:700}
+.stats{font-size:15px;color:var(--soft);line-height:1.4}
+.stats b{color:var(--ink)}
+.adult{margin-top:14px;background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:20px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:16px;color:var(--soft)}
+.adult b{color:var(--ink)}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px;width:100%;max-width:1000px}
+.act{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:23px;border-radius:26px}
+.act small{font-size:15px;font-weight:400;color:var(--soft)}
+.act .ic{font-size:38px;line-height:1}
+.lesson{width:100%;max-width:1000px;display:flex;align-items:center;gap:20px;justify-content:center;background:var(--hl);color:#1f2b20;box-shadow:0 6px 0 #c9a227;min-height:96px;flex:none;border-radius:30px;font-size:clamp(28px,4vw,40px)}
+.lesson small{display:block;font-size:17px;font-weight:400;color:#5a4a10}
+.lesson .ic{font-size:56px}
+.free{font-size:16px;color:var(--soft);font-weight:700;align-self:flex-start;max-width:1000px;width:100%;margin:0 auto}
+.garden{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;min-height:60px;width:100%;max-width:1000px;border-bottom:14px solid #8a5a35;border-radius:0 0 8px 8px}
+.garden svg{width:30px;height:50px}
+.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(0) translateY(20px)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.pic{font-size:clamp(72px,15vh,140px);line-height:1;min-height:1.1em;display:grid;place-items:center}
+.word{display:flex;gap:clamp(8px,2vw,20px);justify-content:center}
+.lt{min-width:clamp(76px,13vw,130px);height:clamp(92px,16vw,150px);padding:0 10px;display:grid;place-items:center;font-size:clamp(64px,11vw,110px);font-weight:700;background:var(--tile);border-radius:24px;box-shadow:0 6px 0 var(--line);transition:background .15s,transform .15s}
+.lt.on{background:var(--hl);color:#1f2b20;transform:translateY(-8px)}
+.vow{color:var(--red)}
+.lt.on.vow{color:#b0261a}
+.tm{color:var(--team)}
+.lt.on.tm{color:#4b2fd6}
+.track{position:relative;height:92px;border-radius:46px;background:repeating-linear-gradient(90deg,color-mix(in srgb,#8a5a35 55%,transparent) 0 26px,color-mix(in srgb,#8a5a35 35%,transparent) 26px 52px);touch-action:none;cursor:grab}
+.track .arrow{position:absolute;right:22px;top:50%;translate:0 -50%;font-size:40px;opacity:.5;pointer-events:none}
+.bug{position:absolute;top:50%;left:0;width:80px;height:80px;translate:-50% -50%;pointer-events:none}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.ctl button{font-size:22px;min-width:150px}
+.next.ready{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.slots{display:flex;gap:14px;justify-content:center}
+.slot{min-width:clamp(72px,11vw,112px);height:clamp(84px,14vh,130px);padding:0 8px;border-radius:22px;border:5px dashed var(--line);display:grid;place-items:center;font-size:clamp(60px,10vw,100px);font-weight:700}
+.slot.full{border-style:solid;border-color:var(--go);background:var(--tile)}
+.tiles{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.tiles button{min-width:clamp(80px,11vw,108px);height:clamp(80px,14vh,108px);font-size:clamp(48px,8vw,72px);padding:0 10px}
+.tiles button.used{visibility:hidden}
+.hintme{animation:glow 1s ease-in-out infinite;background:var(--hl)!important;color:#1f2b20}
+@keyframes glow{50%{transform:translateY(-6px)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.sent{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:960px}
+.sent button{font-size:clamp(44px,7vw,72px);min-height:96px;padding:4px 24px}
+.sent.sm{gap:10px;max-width:1100px}.sent.sm button{font-size:clamp(36px,5.4vw,58px);min-height:78px;padding:2px 18px}
+.sent button.on{background:var(--hl);color:#1f2b20}
+.sent button.sight{box-shadow:0 5px 0 #c9a227;border:3px solid #f0d36a}
+.say{font-size:clamp(26px,4vw,36px);font-weight:700;text-align:center}
+.hint{font-size:18px;color:var(--soft);text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:14px;width:100%;max-width:1000px}
+.card{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;padding:10px}
+.card b{font-size:60px;line-height:1;color:var(--red)}
+.card span{font-size:48px;line-height:1.1}
+.two{display:flex;gap:clamp(16px,4vw,48px);justify-content:center;flex-wrap:wrap}
+.two button{width:clamp(150px,26vw,240px);height:clamp(150px,26vw,240px);font-size:clamp(90px,15vw,150px);border-radius:36px;padding:0}
+.two button.yes{background:var(--hl)}
+.big{font-size:28px;min-height:80px;padding:0 30px}
+.kb-stage{justify-content:flex-start;gap:12px}
+.work{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:12px;width:100%}
+.zone{border-radius:22px;border:4px dashed var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px;transition:background .15s,border-color .15s}
+.zone.over{background:color-mix(in srgb,var(--hl) 35%,transparent);border-color:var(--hl)}
+.zone .lab{font-size:15px;color:var(--soft);font-weight:700}
+.zhead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.pot .ps{display:flex;align-items:center;gap:6px;font-size:30px;font-weight:700;color:var(--soft);flex:1}
+.cell{width:clamp(54px,7vw,76px);height:clamp(60px,8vw,80px);border-radius:16px;background:color-mix(in srgb,var(--line) 50%,transparent);display:grid;place-items:center;font-size:clamp(36px,5vw,52px);font-weight:700}
+.cell.f{background:var(--tile);box-shadow:0 4px 0 var(--line);cursor:pointer}
+.cell.on{background:var(--hl);color:#1f2b20}
+.line .cells{display:flex;gap:8px;flex-wrap:wrap;min-height:clamp(60px,8vw,80px);align-items:center}
+.line .cells .cell{width:auto;min-width:clamp(54px,7vw,76px);padding:0 10px}
+.line .track{width:100%;height:58px}
+.line .bug{width:52px;height:52px}
+.lineinfo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700}
+.lineinfo .p{font-size:40px;line-height:1}
+.keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(6px,.9vw,10px);width:100%}
+.key{min-height:clamp(52px,8.6vh,84px);padding:0;font-size:clamp(30px,4.2vw,48px);border-radius:16px;touch-action:none;position:relative}
+.key.bo{background:var(--bounce)}
+.key.tk{color:var(--team);font-size:clamp(26px,3.6vw,40px)}
+.key.down{background:var(--hl);color:#1f2b20;transform:translateY(3px);box-shadow:0 2px 0 #c9a227}
+.key.down.st::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:4px solid var(--hl);animation:ring .9s ease-out infinite}
+@keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.15)}}
+.legend{display:flex;gap:18px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-2px;margin-right:6px;background:var(--tile);border:2px solid var(--line)}
+.legend i.b{background:var(--bounce)}
+.ghost{position:fixed;z-index:9;pointer-events:none;translate:-50% -60%;min-width:84px;padding:0 10px;height:92px;border-radius:18px;background:var(--hl);color:#1f2b20;display:grid;place-items:center;font-size:52px;font-weight:700;box-shadow:0 12px 24px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;top:16%;translate:-50% 0;z-index:10;background:var(--card);border:4px solid var(--hl);border-radius:26px;padding:16px 26px;font-size:clamp(26px,4.2vw,42px);font-weight:700;box-shadow:0 14px 30px rgba(0,0,0,.25);text-align:center;pointer-events:none;max-width:90vw}
+.toast .hint{font-size:18px}
+.petal{position:fixed;z-index:11;width:18px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.done .bigf svg{width:120px;height:190px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.btn{display:inline-grid;place-items:center;border-radius:16px;background:var(--tile);box-shadow:0 5px 0 var(--line);min-height:52px;padding:0 18px;font-weight:700;cursor:pointer;font-size:17px}
+.btn.go{background:var(--go);color:#fff;box-shadow:0 5px 0 #1d5e25;font-size:20px;min-height:60px}
+.how{font-size:17px;max-width:70ch}.how ol{margin:8px 0 12px;padding-left:22px}
+.rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.rr{display:grid;grid-template-columns:52px minmax(0,1fr) auto 52px auto 22px;gap:8px;align-items:center;background:var(--tile);border-radius:14px;padding:6px 10px;font-size:16px}
+.rr b{font-size:30px;text-align:center}.rr small{color:var(--soft)}.rr button{min-height:44px;padding:0;font-size:18px;border-radius:12px}.rr .btn{min-height:44px;font-size:15px;padding:0 10px;box-shadow:0 3px 0 var(--line)}.rr .ok{color:var(--go);font-weight:700}
+@media(max-width:760px){.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.work{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:640px){.pic{font-size:64px}.track{height:72px}.bug{width:60px;height:60px}.lt{height:84px;font-size:60px;min-width:70px}.act{min-height:96px}}
+</style>
+</head>
+<body>
+<div class="sun"></div><div class="hill"></div>
+<main id="app"><h1>Sound Garden</h1><p>Loading the garden…</p></main>
+<script>
+{
+// ================= speech (whole words, sentences and instructions) =================
+let T=null;
+try{window.claude?.use?.('tts')?.then(t=>{T=t}).catch(()=>{})}catch(e){}
+const SY=window.speechSynthesis;
+let voice=null;
+const pick=()=>{try{const v=SY.getVoices();voice=v.find(x=>/^en[-_](US|GB|AU)/i.test(x.lang)&&/samantha|karen|female|google us|natural/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+if(SY){pick();SY.onvoiceschanged=pick}
+const web=(t,rate,replace)=>new Promise(res=>{if(!SY){res();return}try{if(replace)SY.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1.1;u.onend=u.onerror=()=>res();SY.speak(u)}catch(e){res()}});
+const soft=e=>e&&['not_granted','rate_limited','busy','unavailable'].includes(e.code);
+const say=(t,rate=.9)=>T?T.speak(t,{rate,language:'en'}).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,true)}):web(t,rate,true);
+const add=(t,rate=.9)=>T?T.add([{text:t,rate,language:'en'}]).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,false)}):web(t,rate,false);
+const hush=()=>{try{T?.stop()}catch(e){}try{SY?.cancel()}catch(e){}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ================= letter sounds: real recordings, held by looping =================
+// [sound, example word, stretchy?]
+const LIST=[['s','sun',1],['a','apple',1],['t','top',0],['p','pig',0],['i','insect',1],['n','net',1],['m','mum',1],['d','dog',0],['g','goat',0],['o','octopus',1],['c','cat',0],['e','egg',1],['u','umbrella',1],['r','rabbit',1],['h','hat',0],['b','bat',0],['f','fish',1],['l','leg',1],['j','jam',0],['v','van',1],['w','web',0],['x','fox',0],['y','yes',0],['z','zip',1],['qu','queen',0],['sh','ship',1],['ch','chip',0],['th','thin',1],['ng','ring',1],['er','her',1],['ar','car',1],['or','fork',1],['ee','bee',1],['oo','moon',1]];
+const STRETCHY=new Set(LIST.filter(x=>x[2]).map(x=>x[0]));
+const ALIAS={k:'c',ck:'c',q:'qu'};
+const sid=k=>ALIAS[k]||k;
+// What the speaking voice says for a sound that has no recording yet
+const SND={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'ffff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz',sh:'shh',ch:'ch',th:'thh',ck:'kuh',ng:'ng',qu:'kwuh',er:'er',ar:'ar',or:'or',ee:'ee',oo:'oo'};
+
+const AU={c:null,mix:null};
+function ctx(){
+  if(!AU.c){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    const c=AU.c=new C();const comp=c.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.connect(c.destination);AU.mix=comp;loadDefaults()}
+  if(AU.c.state==='suspended')AU.c.resume();
+  return AU.c;
+}
+// stored recordings: id -> {sr, data:Float32Array}
+const REC={};
+// built-in sounds shipped with the app (used until a grown-up records their own)
+const DEF={};
+const decodeP=ab=>new Promise((res,rej)=>{const p=AU.c.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+function loadDefaults(){if(loadDefaults.p)return loadDefaults.p;return loadDefaults.p=Promise.all(LIST.map(async([k])=>{try{const r=await fetch('sounds/'+k+'.mp3');if(!r.ok)return;const b=await decodeP(await r.arrayBuffer());DEF[k]={sr:b.sampleRate,data:b.getChannelData(0).slice()}}catch(e){}}))}
+const DB=(()=>{let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('soundgarden',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  const tx=(fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('rec','readwrite');fn(t.objectStore('rec'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
+  return{put:(k,v)=>tx(s=>s.put(v,k)),clear:()=>tx(s=>s.clear()),
+    all:()=>open().then(db=>new Promise((res,rej)=>{const o={},c=db.transaction('rec').objectStore('rec').openCursor();c.onsuccess=()=>{const r=c.result;if(r){o[r.key]=r.value;r.continue()}else res(o)};c.onerror=()=>rej(c.error)}))};
+})();
+const recReady=DB.all().then(o=>{for(const k in o)REC[k]={sr:o[k].sr,data:o[k].data}}).catch(()=>{});
+const has=k=>!!(REC[sid(k)]||DEF[sid(k)]);
+// Build playable buffers; a stretchy sound gets a seamless loop cut from its steady middle
+function prep(id){
+  const r=REC[id]||DEF[id];if(!r)return null;if(r.buf)return r;const c=ctx();if(!c)return null;
+  const d=r.data,n=d.length,mk=a=>{const b=c.createBuffer(1,a.length,r.sr);b.getChannelData(0).set(a);return b};
+  r.buf=mk(d);
+  if(STRETCHY.has(id)&&n>r.sr*.3){
+    const a=Math.floor(n*.3),e=Math.floor(n*.72),X=Math.min(Math.floor(r.sr*.06),Math.floor((e-a)/3)),N=e-a-X,out=new Float32Array(N);
+    for(let i=0;i<N;i++)out[i]=i<X?d[a+i]*(i/X)+d[a+N+i]*(1-i/X):d[a+i];
+    r.head=mk(d.subarray(0,a+N));r.loop=mk(out);
+  }
+  return r;
+}
+let curSnd=null;
+function stopRec(tc=.04){if(!curSnd||!AU.c)return;const c=AU.c,{g,srcs}=curSnd;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,tc);srcs.forEach(s=>{try{s.stop(c.currentTime+tc*8)}catch(e){}});curSnd=null}
+function playRec(id,hold){
+  const r=prep(id);if(!r)return 0;const c=AU.c;stopRec(.02);
+  const g=c.createGain(),t=c.currentTime+.01,srcs=[];g.gain.setValueAtTime(0,c.currentTime);g.gain.setTargetAtTime(1,t,.006);g.connect(AU.mix);
+  if(hold&&r.loop){const h=c.createBufferSource();h.buffer=r.head;h.connect(g);h.start(t);const l=c.createBufferSource();l.buffer=r.loop;l.loop=true;l.connect(g);l.start(t+r.head.duration);srcs.push(h,l)}
+  else{const s=c.createBufferSource();s.buffer=r.buf;s.connect(g);s.start(t);srcs.push(s)}
+  curSnd={g,srcs};return r.buf.duration;
+}
+// Play a sound once. Resolves when done.
+async function tapSound(k){
+  const id=sid(k);hush();
+  if(has(id)&&ctx()){const d=playRec(id,false);await wait(Math.min(d,1.3)*1000);if(d>1.3)stopRec(.06);await wait(60);return}
+  await say(SND[k]||k,.85);
+}
+// Hold a sound while a finger is down
+let held=null;
+function holdStart(k){const id=sid(k);hush();if(has(id)&&ctx()){held=id;playRec(id,true)}else say(SND[k]||k,.85)}
+function holdEnd(){if(held){if(STRETCHY.has(held))stopRec(.05);held=null}}
+const silence=()=>{stopRec(.03);held=null};
+
+// ---- turning a grown-up's recording into sounds ----
+async function decode(file){
+  const c=ctx();if(!c)throw new Error('no audio');
+  const ab=await file.arrayBuffer();
+  const b=await decodeP(ab);
+  const n=b.length,ch=b.numberOfChannels,d=new Float32Array(n);
+  for(let k=0;k<ch;k++){const x=b.getChannelData(k);for(let i=0;i<n;i++)d[i]+=x[i]/ch}
+  return{sr:b.sampleRate,data:d};
+}
+function finish(sr,out){let pk=0;for(const v of out)pk=Math.max(pk,Math.abs(v));if(pk>0){const g=.9/pk;for(let i=0;i<out.length;i++)out[i]*=g}
+  const f=Math.min(Math.floor(sr*.012),out.length>>2);for(let i=0;i<f;i++){out[i]*=i/f;out[out.length-1-i]*=i/f}return{sr,data:out}}
+function split({sr,data},gapMs=300){
+  const F=Math.floor(sr*.02),nf=Math.floor(data.length/F),e=new Float32Array(nf);
+  for(let f=0;f<nf;f++){let s=0;for(let i=f*F;i<(f+1)*F;i++)s+=data[i]*data[i];e[f]=Math.sqrt(s/F)}
+  const so=Array.from(e).sort((a,b)=>a-b),floor=so[Math.floor(nf*.1)]||0,peak=so[Math.floor(nf*.98)]||0,th=Math.max(floor*2.5,peak*.025);
+  const segs=[];let on=-1,q=0;
+  for(let f=0;f<nf;f++){if(e[f]>th){if(on<0)on=f;q=0}else if(on>=0){q++;if(q*20>=gapMs){segs.push([on,f-q+1]);on=-1;q=0}}}
+  if(on>=0)segs.push([on,nf]);
+  return segs.filter(([a,b])=>(b-a)*20>=60).map(([a,b])=>[Math.max(0,(a-2)*F),Math.min(data.length,(b+3)*F)]);
+}
+const cut=(r,[s,t])=>finish(r.sr,r.data.slice(s,t));
+async function saveRec(id,v){REC[id]={sr:v.sr,data:v.data};try{await DB.put(id,{sr:v.sr,data:v.data})}catch(e){}}
+
+
+// ================= words, sentences and levels =================
+const VOW='aeiou';
+const TEAMS={sh:['s','h'],ch:['c','h'],th:['t','h'],ck:['c','k'],ng:['n','g'],qu:['q','u'],er:['e','r'],ar:['a','r'],or:['o','r'],ee:['e','e'],oo:['o','o']};
+const TEAMW={sh:'ship',ch:'chip',th:'thin',ck:'duck',ng:'ring',qu:'queen',er:'her',ar:'car',or:'fork',ee:'bee',oo:'moon'};
+// sounds taught at each reading level, in teaching order
+const LEVELS={1:['s','a','t','p','i','n','m','d','g','o','c'],2:['e','h','b','r','u','l','f'],3:['k','j','v','w','x','y','z'],4:['sh','ch','th','ck','ng']};
+const LEVEL_NAMES={1:'s a t p i n m d g o c',2:'+ e h b r u l f',3:'+ k j v w x y z',4:'+ sh ch th ck ng'};
+const UNITLEVEL={};for(const l in LEVELS)LEVELS[l].forEach(u=>UNITLEVEL[u]=+l);
+const units=w=>{const u=[];for(let i=0;i<w.length;){const two=w.slice(i,i+2);if(two.length===2&&TEAMS[two]&&UNITLEVEL[two]){u.push(two);i+=2}else{u.push(w[i]);i++}}return u};
+const SIGHT={the:'the',is:'is',a:'uh',to:'to',i:'I',has:'has',of:'of',was:'was',he:'he',she:'she',go:'go',no:'no'};
+const wordLevel=w=>SIGHT[w]?0:Math.max(...units(w).map(u=>UNITLEVEL[u]||9));
+const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pin','📌'],['dog','🐕'],['tap','🚰'],['can','🥫'],['cap','🧢'],['pot','🍲'],
+['hat','🎩'],['bat','🦇'],['rat','🐀'],['sun','☀️'],['bus','🚌'],['bug','🐛'],['cup','☕'],['nut','🥜'],['hen','🐔'],['bed','🛏️'],['net','🥅'],['ten','🔟'],['leg','🦵'],['log','🪵'],['red','🔴'],['bun','🍞'],
+['fox','🦊'],['box','📦'],['six','6️⃣'],['van','🚐'],['web','🕸️'],['kid','🧒'],['yak','🐃'],['jam','🍓'],['zip','🤐'],
+['ship','🚢'],['fish','🐟'],['shop','🏪'],['chip','🍟'],['duck','🦆'],['sock','🧦'],['ring','💍'],['king','🤴'],['moth','🦋'],['bath','🛁'],['chick','🐤'],['rock','🪨'],['lock','🔒']].map(([w,p])=>({w,p,l:wordLevel(w)}));
+const PICS={star:'⭐',car:'🚗',fork:'🍴',corn:'🌽',bee:'🐝',tree:'🌳',moon:'🌙',boot:'👢',queen:'👸',ram:'🐏',ant:'🐜',egg:'🥚',ox:'🐂',pup:'🐶',cub:'🐻',hut:'🛖',gum:'🍬',sad:'😢',hot:'🔥',wet:'💧',big:'🐘',mum:'👩',mom:'👩',dad:'👨',bag:'👜',jet:'✈️',tub:'🛁',run:'🏃',hop:'🐇',dig:'⛏️',hug:'🤗',nap:'😴',pen:'🖊️',lid:'🫙',her:'👧',farm:'🚜',arm:'💪',horn:'📯',storm:'⛈️',feet:'🦶',sheep:'🐑',zoo:'🦁',food:'🍽️',cool:'😎',thin:'🥢',sit:'🪑',mud:'🟤',dish:'🍽️',chin:'🙂'};
+WORDS.forEach(x=>PICS[x.w]=x.p);
+const REAL=new Set(Object.keys(PICS).concat('at an am as in it is on up us if and but not yes get got let met set had has him his hid hit job jog jug kit lap lit lot man men mix nod nip pet pit pop rag rib rid rip rob rod rot rub rug sat sip sob top tip ton vat wax win yet zap bit fit fat fun gap gas hem hum lad lag mad mat mob mop pad pal pat peg pod sap sum tab tan tug wag wig yam tin vet tag shed shin shot shut chat chop much such rich this that then them with path back neck pick kick luck sick sing song long rung hang fern term herb bar jar far tar art cart dark hard park card sharp for torn sort port born short see free seen keep deep need week too boo mood room soon pool tooth'.split(' ')));
+const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a pin in a cap','📌🧢'],['a pig and a cat','🐖🐈'],['a cat sat on a pan','🐈🍳'],
+['a hen in a bed','🐔🛏️'],['a bug on a log','🐛🪵'],['a rat in a hat','🐀🎩'],['the sun is hot','☀️🔥'],['a big red bus','🚌'],['ten nuts in a cup','🥜☕'],
+['a fox in a box','🦊📦'],['six bugs on a web','🐛🕸️'],['a cat in a van','🐈🚐'],['a kid and a dog','🧒🐕'],
+['a fish in a ship','🐟🚢'],['a duck on a rock','🦆🪨'],['the king has a ring','🤴💍'],['a chick in a sock','🐤🧦']].map(([s,p])=>({s,p,l:Math.max(...s.split(' ').map(wordLevel))}));
+// pre-reader cards: [level, sound, picture, word]
+const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','🐝','bee'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
+[2,'n','👃','nose'],[2,'i','🐜','insect'],[2,'o','🐙','octopus'],[2,'g','🐐','goat'],[2,'c','🐈','cat'],[2,'e','🥚','egg'],[2,'u','☂️','umbrella'],[2,'r','🐇','rabbit'],
+[3,'h','🏠','house'],[3,'l','🍋','lemon'],[3,'j','🧃','juice'],[3,'k','🔑','key'],[3,'v','🎻','violin'],[3,'w','🍉','watermelon'],[3,'y','🧶','yarn'],[3,'z','🦓','zebra']];
+const COLS=['#ff6b4a','#ffb703','#e85fa8','#7b6cff','#ff8c1a','#3ab7e8','#d94848'];
+const PRAISE=['Yes!','Great reading!','You did it!','Super!','Brilliant!','Well done!','Wow!','Fantastic!'];
+const TRY=['Try again.','Have another go.','Listen again.'];
+const LEVEL_UP={sprouts:14,seedlings:16}; // flowers needed per level
+const MAXL={sprouts:4,seedlings:3};
+
+// ================= state =================
+const KEY='soundgarden.v1';
+let S={kids:[{name:'Reader 1',track:'sprouts'},{name:'Reader 2',track:'sprouts'},{name:'Little one',track:'seedlings'}]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let K=null,L=null,started=0,breakShown=false;
+const knownUnits=k=>{const s=[];for(let l=1;l<=k.level;l++)s.push(...LEVELS[l]);return s};
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// practice tracking: kind 'u' (sounds) or 'w' (words); [right, wrong]
+const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;save()};
+const recent=[];
+// weighted pick: missed items come back more often, mastered ones less, newest level a little more, no quick repeats
+function wpick(arr,kind,keyf,lvf){
+  const m=K.st[kind]||{};let tot=0;
+  const ws=arr.map(x=>{const k=keyf(x),[r,w]=m[k]||[0,0];let v=Math.max(.25,1+w*1.5-r*.3);if(lvf&&lvf(x)===K.level&&K.level>1)v*=1.6;if(recent.includes(k))v*=.05;tot+=v;return v});
+  let t=Math.random()*tot;for(let i=0;i<arr.length;i++){t-=ws[i];if(t<=0){const k=keyf(arr[i]);recent.unshift(k);recent.length=Math.min(recent.length,3);return arr[i]}}
+  return arr[arr.length-1];
+}
+const tricky=k=>Object.entries(k.st.u).filter(([,v])=>v[1]>=2&&v[1]>v[0]/2).sort((a,b)=>b[1][1]-a[1][1]).slice(0,4).map(x=>x[0]);
+
+// ================= drawing =================
+const flower=i=>`<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M20 62V30" stroke="#2e7d32" stroke-width="3"/><path d="M20 50c-7-7-14-4-14-4s5 9 14 6" fill="#43a047"/>${[0,72,144,216,288].map(a=>`<ellipse cx="20" cy="12" rx="6.5" ry="9" fill="${COLS[i%COLS.length]}" transform="rotate(${a} 20 21)"/>`).join('')}<circle cx="20" cy="21" r="6" fill="#ffe066" stroke="#c9a227"/></svg>`;
+const bugSvg=`<svg class="bug" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="44" rx="30" ry="28" fill="#c9302c"/><path d="M40 16v56" stroke="#2a1a1a" stroke-width="3"/><circle cx="40" cy="18" r="14" fill="#2a1a1a"/><circle cx="35" cy="14" r="4" fill="#fff"/><circle cx="45" cy="14" r="4" fill="#fff"/><circle cx="35" cy="14" r="2" fill="#111"/><circle cx="45" cy="14" r="2" fill="#111"/>${[[26,36],[54,36],[24,54],[56,54],[33,64],[47,64]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#2a1a1a"/>`).join('')}<ellipse cx="28" cy="32" rx="7" ry="4" fill="#fff" opacity=".35"/></svg>`;
+const bed=(n,max)=>{if(!n)return'<span class="empty">Your first flower grows here</span>';let h='';for(let i=0;i<Math.min(n,max);i++)h+=flower(i);if(n>max)h+=`<b style="align-self:center;margin-left:6px">+${n-max}</b>`;return h};
+const cls=u=>u.length>1?'tm':VOW.includes(u)?'vow':'';
+const SPROUT='🌱';
+
+const app=document.getElementById('app');
+const toast=(html,ms=2200)=>{document.querySelectorAll('.toast').forEach(e=>e.remove());const t=document.createElement('div');t.className='toast pop';t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)};
+function petals(el){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const r=(el||app).getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';const a=Math.random()*Math.PI*2,d=90+Math.random()*120;
+    p.style.cssText=`left:${cx}px;top:${cy}px;background:${COLS[i%COLS.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${Math.random()*360}deg`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),950)}
+}
+const counter=()=>`<div class="count" id="cnt" aria-label="flowers">${flower(K.flowers)}<span id="fc">${K.flowers}</span></div>`;
+function grow(){
+  K.flowers++;save();
+  const fc=document.getElementById('fc');if(fc){fc.textContent=K.flowers;const c=document.getElementById('cnt');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+  const need=LEVEL_UP[K.track];
+  if(K.level<MAXL[K.track]&&K.flowers-K.levelAt>=need){K.level++;K.levelAt=K.flowers;save();
+    const newU=K.track==='sprouts'?LEVELS[K.level]:SEEDS.filter(s=>s[0]===K.level).map(s=>s[1]);
+    setTimeout(()=>{toast(`New sounds!<br>${newU.map(u=>`<span class="${cls(u)}">${u}</span>`).join(' ')}`,3500);add('New sounds in your garden!')},1200)}
+}
+const praise=()=>pickR(PRAISE);
+const dotsBar=()=>{if(!L)return'';const tot=L.plan.reduce((a,b)=>a+b[1],0);let done=0;for(let i=0;i<L.si;i++)done+=L.plan[i][1];done+=L.k;return`<div class="dots" aria-label="lesson progress">${Array.from({length:tot},(_,i)=>`<i class="${i<done?'d':i===done?'c':''}"></i>`).join('')}</div>`};
+const top=title=>`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${title}</h2>${dotsBar()}${counter()}</div>`;
+const leave=()=>{hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
+const wireBack=fn=>document.getElementById('bk').onclick=()=>{leave();if(L){L=null;menu()}else fn()};
+// "Next": in a lesson it moves the lesson on, otherwise it repeats the activity
+const wireNext=again=>{const b=document.getElementById('nx');if(b)b.onclick=()=>{leave();L?advance():again()}};
+const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('ready');b.textContent=L?'Next ➜':b.textContent}};
+
+// ================= lesson =================
+const PLAN={sprouts:[['warm',3],['blend',4],['build',3],['read',2]],stories:[['warm',3],['blend',3],['build',2],['story',1]],seedlings:[['cards',1],['spy',4]]};
+function startLesson(){L={plan:PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track],si:0,k:0,words:0};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
+function advance(){if(!L)return;L.k++;if(L.k>=L.plan[L.si][1]){L.si++;L.k=0}if(L.si>=L.plan.length){lessonDone();return}ACT[L.plan[L.si][0]]()}
+function lessonDone(){
+  const words=L.words;L=null;K.lessons++;save();leave();
+  app.innerHTML=`${top('Lesson done!')}<div class="stage"><div class="done">
+    <div class="bigf pop">${flower(K.flowers)}</div>
+    <p class="say">${K.track==='sprouts'?`You read ${words} word${words===1?'':'s'} today!`:'Great listening today!'}</p>
+    <div class="garden">${bed(K.flowers,40)}</div>
+    <p class="hint">That's today's lesson. Come back tomorrow to grow more flowers.</p>
+    <div class="ctl"><button class="go big" id="gm">Back to the garden</button></div></div></div>`;
+  wireBack(menu);document.getElementById('gm').onclick=menu;
+  petals(document.querySelector('.bigf'));say(K.track==='sprouts'?`Amazing! You read ${words} words today!`:'Great listening! Well done!');
+}
+
+// ================= slide-to-blend engine =================
+function slider(track,tiles,us,onDone){
+  const b=track.querySelector('.bug');
+  let lit=0,drag=false,cur=null;
+  const place=x=>{const r=track.getBoundingClientRect(),m=b.getBoundingClientRect().width/2+4;x=Math.max(m,Math.min(r.width-m,x));b.style.left=x+'px';return x};
+  const reset=()=>{lit=0;cur=null;tiles.forEach(l=>l.classList.remove('on'));place(0)};
+  place(0);
+  const enter=i=>{const u=us[i];tiles[i].classList.add('on');const id=sid(u);
+    if(has(id)&&ctx())playRec(id,STRETCHY.has(id));else add(SND[u]||u,.85);
+    cur=u};
+  const stopV=()=>{drag=false;if(cur&&STRETCHY.has(sid(cur)))stopRec(.05);cur=null};
+  const move=e=>{
+    if(!drag)return;
+    const r=track.getBoundingClientRect(),x=place(e.clientX-r.left);
+    while(lit<tiles.length){const lr=tiles[lit].getBoundingClientRect();if(e.clientX>=lr.left+6){enter(lit);lit++}else break}
+    if(lit===tiles.length&&tiles.length){const lr=tiles[lit-1].getBoundingClientRect();if(e.clientX>lr.right-4||x>=r.width-50){stopV();onDone()}}
+  };
+  track.onpointerdown=e=>{e.preventDefault();ctx();hush();drag=true;try{track.setPointerCapture(e.pointerId)}catch(_){}reset();move(e)};
+  track.onpointermove=move;
+  track.onpointerup=track.onpointercancel=()=>{if(drag)stopV()};
+}
+
+// ================= home =================
+function home(edit=-1){
+  leave();K=null;L=null;
+  app.innerHTML=`<div class="top"><h1 class="grow">Sound Garden</h1></div>
+  <div class="kids">${S.kids.map((k,i)=>edit===i?editCard(k,i):`<div class="kid">
+    <div class="nm">${esc(k.name)}</div><div class="tr">${k.track==='sprouts'?'Reading words':'Letter sounds'} · level ${k.level} · ${k.flowers} flower${k.flowers===1?'':'s'}</div>
+    <div class="bed">${bed(k.flowers,14)}</div>
+    <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
+  </div>`).join('')}</div>
+  <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
+   <span>Letter sounds: built-in${LIST.some(x=>REC[x[0]])?`, ${LIST.filter(x=>REC[x[0]]).length} in your voice`:''}</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button></div>`;
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
+  app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
+  document.getElementById('recb').onclick=recScreen;
+  if(edit>=0)wireEdit(edit);
+}
+function editCard(k,i){
+  const tr=tricky(k),max=MAXL[k.track];
+  return`<div class="kid">
+    <span class="lab2">Name</span><input type="text" id="nm" maxlength="16" value="${esc(k.name)}">
+    <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
+    <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
+    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.join(' ')}</b>`:''}</div>
+    <div class="row"><button class="go" id="dn">Done</button></div></div>`;
+}
+function wireEdit(i){
+  const k=S.kids[i];
+  document.querySelectorAll('#tk [data-t]').forEach(b=>b.onclick=()=>{k.track=b.dataset.t;k.level=Math.min(k.level,MAXL[k.track]);k.levelAt=k.flowers;keepName(k);save();home(i)});
+  document.querySelectorAll('#lv [data-l]').forEach(b=>b.onclick=()=>{k.level=+b.dataset.l;k.levelAt=k.flowers;keepName(k);save();home(i)});
+  const inp=document.getElementById('nm');const done=()=>{keepName(k);save();home()};
+  document.getElementById('dn').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
+}
+const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
+
+// ================= grown-ups: record the letter sounds =================
+function recScreen(){
+  leave();
+  const n=LIST.filter(x=>REC[x[0]]).length;
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">Record the letter sounds</h2></div>
+  <div class="stage" style="justify-content:flex-start;align-items:stretch">
+    <div class="how">
+      <p><b>The app comes with built-in letter sounds. Your own voice is even better</b>, and the kids know it. Recording takes about 3 minutes, once.</p>
+      <ol>
+        <li>Open Voice Memos (or any recorder) and read down the list below, in order.</li>
+        <li><b>Stretchy sounds:</b> hold each one for about 2 seconds ("mmmmmm", "aaaaa" as in apple).</li>
+        <li><b>Bouncy sounds:</b> say them short and crisp, with no "uh" on the end ("t", not "tuh").</li>
+        <li>Leave a one-second pause between sounds. You can stop part way and do the rest later, one at a time.</li>
+        <li>Save the memo to Files, then upload it here.</li>
+      </ol>
+      <div class="row" style="align-items:center"><label class="btn go" for="fall">Upload recording</label><input type="file" accept="audio/*" id="fall" class="vh"><span id="st" class="hint" style="text-align:left">${n} of ${LIST.length} sounds recorded</span></div>
+    </div>
+    <div class="rl">${LIST.map(([k,w,st],i)=>`<div class="rr"><b class="${cls(k)}">${k}</b><span>as in <i>${w}</i></span><small>${st?'stretchy':'bouncy'}</small>
+      <button data-pl="${k}" aria-label="Play ${k}">▶</button><label class="btn" for="f${i}">${REC[k]?'Replace':'Add'}</label><input type="file" accept="audio/*" id="f${i}" data-one="${k}" class="vh"><span class="ok">${REC[k]?'✓':''}</span></div>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="hint" style="text-align:left">✓ marks sounds in your voice. The rest use the built-in sounds. Recordings stay on this tablet.</span><button id="wipe" style="min-height:48px;font-size:16px">Delete all recordings</button></div>
+  </div>`;
+  document.getElementById('bk').onclick=()=>{leave();home()};
+  const st=document.getElementById('st');
+  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{ctx();tapSound(b.dataset.pl)});
+  document.getElementById('fall').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;st.textContent='Listening to your recording…';
+    try{const r=await decode(f),segs=split(r);
+      if(!segs.length){st.textContent='No sounds found in that file. Try recording a little louder.';return}
+      if(segs.length>LIST.length){st.textContent=`Found ${segs.length} sounds but the list has ${LIST.length}. Try longer pauses between sounds, or add them one at a time.`;return}
+      for(let i=0;i<segs.length;i++)await saveRec(LIST[i][0],cut(r,segs[i]));
+      recScreen();document.getElementById('st').textContent=`Found ${segs.length} sounds and matched them to the list from "${LIST[0][0]}" to "${LIST[segs.length-1][0]}". Tap ▶ to check them.`;
+    }catch(err){st.textContent='Could not read that file. Try saving it as .m4a, .mp3 or .wav.'}
+  };
+  app.querySelectorAll('[data-one]').forEach(inp=>inp.onchange=async e=>{
+    const f=e.target.files[0],k=inp.dataset.one;if(!f)return;
+    try{const r=await decode(f),segs=split(r,600);if(!segs.length){st.textContent='No sound found in that file.';return}
+      await saveRec(k,cut(r,[segs[0][0],segs[segs.length-1][1]]));recScreen();ctx();tapSound(k)}
+    catch(err){st.textContent='Could not read that file. Try .m4a, .mp3 or .wav.'}
+  });
+  document.getElementById('wipe').onclick=async()=>{const b=document.getElementById('wipe');if(b.dataset.sure){for(const k in REC)delete REC[k];try{await DB.clear()}catch(e){}recScreen()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};
+}
+
+
+
+// ================= menu =================
+function menu(){
+  leave();L=null;
+  const sp=K.track==='sprouts';
+  const acts=sp
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['read','📖','Read a sentence','Read it yourself'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
+   :[['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
+  app.innerHTML=`${top(esc(K.name)+"'s garden")}
+  <div class="stage">
+    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
+    <p class="free">Free play</p>
+    <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
+    <div class="garden">${bed(K.flowers,40)}</div></div>`;
+  wireBack(home);
+  document.getElementById('ls').onclick=startLesson;
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
+  if(started&&!breakShown&&Date.now()-started>13*60e3){breakShown=true;toast('Great work today!<br><span class="hint">Time for a little break?</span>',4000);say('Great work today! Time for a little break?')}
+}
+
+// ================= sound keyboard =================
+const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
+function keys(){
+  leave();
+  const big=K.track==='sprouts';
+  const line=[],pot=[];
+  app.innerHTML=`${top('Sound keyboard')}
+  <div class="stage kb-stage">
+    ${big?`<div class="work">
+      <div class="zone pot" data-z="pot"><span class="lab">Team-up pot</span><div class="ps"><div class="cell" id="p0"></div>+<div class="cell" id="p1"></div></div></div>
+      <div class="zone line" data-z="line"><div class="zhead"><span class="lab">Word line: drag letters here, then slide the ladybug</span><div class="lineinfo" id="info"></div><button id="clr" style="min-height:44px;font-size:16px;padding:0 14px">Clear</button></div>
+        <div class="cells" id="cells"></div>
+        <div class="track" id="ltrk">${bugSvg}<span class="arrow">➜</span></div></div>
+    </div>`:`<p class="say">Press and hold a letter</p>`}
+    <div class="keys" id="kb"></div>
+    <div class="legend"><span><i></i>stretchy: hold it</span><span><i class="b"></i>bouncy: quick</span>${big?'<span class="tm" style="font-weight:700">team sounds</span>':''}${L?'':''}</div>
+    ${L?'<div class="ctl"><button class="go" id="nx">Next ➜</button></div>':''}
+  </div>`;
+  wireBack(menu);wireNext(keys);
+  const kb=document.getElementById('kb');
+  let ghost=null,dragK=null,overZ=null;
+  const zoneAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el?.closest?.('[data-z]')||null};
+  function wireKey(btn){
+    btn.onpointerdown=e=>{e.preventDefault();ctx();const k=btn.dataset.k;try{btn.setPointerCapture(e.pointerId)}catch(_){}
+      const sx=e.clientX,sy=e.clientY;btn.classList.add('down');holdStart(k);dragK=null;
+      btn.onpointermove=m=>{
+        if(!big)return;
+        if(!dragK&&Math.hypot(m.clientX-sx,m.clientY-sy)>22){dragK=k;holdEnd();btn.classList.remove('down');ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=k;document.body.appendChild(ghost)}
+        if(dragK){ghost.style.left=m.clientX+'px';ghost.style.top=m.clientY+'px';const z=zoneAt(m.clientX,m.clientY);if(z!==overZ){overZ?.classList.remove('over');z?.classList.add('over');overZ=z}}
+      };
+      btn.onpointerup=btn.onpointercancel=u=>{btn.onpointermove=null;btn.onpointerup=btn.onpointercancel=null;btn.classList.remove('down');
+        if(dragK){ghost?.remove();ghost=null;overZ?.classList.remove('over');overZ=null;const z=u.type==='pointerup'?zoneAt(u.clientX,u.clientY):null;if(z)drop(z.dataset.z,dragK);dragK=null}
+        else holdEnd()};
+    };
+    btn.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();btn.classList.add('down');holdStart(btn.dataset.k)}};
+    btn.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){btn.classList.remove('down');holdEnd();if(big)drop('line',btn.dataset.k)}};
+    btn.oncontextmenu=e=>e.preventDefault();
+  }
+  const drawKeys=()=>{const all=ABC.concat(big?K.teams:[]);kb.innerHTML=all.map(c=>`<button class="key ${STRETCHY.has(sid(c))?'st':'bo'} ${c.length>1?'tk':VOW.includes(c)?'vow':''}" data-k="${c}" aria-label="${c}">${c}</button>`).join('');kb.querySelectorAll('.key').forEach(wireKey)};
+  drawKeys();
+  if(!big)return;
+  const p0=document.getElementById('p0'),p1=document.getElementById('p1');
+  const drawPot=()=>{[p0,p1].forEach((c,i)=>{c.textContent=pot[i]||'';c.className='cell'+(pot[i]?' f '+cls(pot[i]):'')})};
+  [p0,p1].forEach((c,i)=>c.onclick=()=>{if(pot[i]&&pot.length<2){pot.splice(i,1);drawPot()}});
+  async function mix(){
+    const [a,b]=pot,team=Object.keys(TEAMS).find(t=>TEAMS[t][0]===a&&TEAMS[t][1]===b);
+    if(team){
+      const isNew=!K.teams.includes(team);
+      toast(`${a} + ${b} = <span class="tm">${team}</span>${PICS[TEAMW[team]]?` ${PICS[TEAMW[team]]}`:''}${isNew?'<br><span class="hint">New team key!</span>':''}`,3400);petals(p0);
+      await say(`${a} and ${b} team up!`);
+      await tapSound(team);await wait(120);await tapSound(team);
+      await say(`like ${TEAMW[team]}`);
+      if(isNew){K.teams.push(team);save();drawKeys();grow()}
+    }else{
+      toast(`${esc(a)} + ${esc(b)}<br><span class="hint">two sounds</span>`,2600);
+      await tapSound(a);await tapSound(b);
+      await say(`They stay as two sounds.`);
+    }
+    pot.length=0;drawPot();
+  }
+  const cells=document.getElementById('cells'),info=document.getElementById('info'),ltrk=document.getElementById('ltrk');
+  const done=async()=>{
+    const w=line.join('');if(line.length<2)return;
+    await wait(250);
+    if(REAL.has(w)){info.innerHTML=`${PICS[w]?`<span class="p pop">${PICS[w]}</span>`:'✓'} <span>${esc(w)}</span>`;say(w,.8);petals(info);
+      if(!K.made.includes(w)){K.made.push(w);K.read++;save();grow()}}
+    else{info.innerHTML=`<span class="p pop">👾</span><span>a silly word!</span>`;add('A silly word!')}
+  };
+  const drawLine=()=>{
+    cells.innerHTML=line.map((u,i)=>`<div class="cell f ${cls(u)}" data-i="${i}">${u}</div>`).join('')||'<span class="hint">Drag letters up here</span>';
+    cells.querySelectorAll('[data-i]').forEach(c=>c.onclick=()=>{line.splice(+c.dataset.i,1);drawLine()});
+    info.innerHTML='';
+    slider(ltrk,[...cells.querySelectorAll('[data-i]')],line.slice(),done);
+  };
+  document.getElementById('clr').onclick=()=>{line.length=0;drawLine()};
+  drawLine();
+  function drop(z,k){
+    if(z==='pot'){if(pot.length<2){pot.push(k);drawPot();if(pot.length===2)setTimeout(mix,250)}}
+    else if(z==='line'){if(line.length<6){line.push(k);drawLine()}}
+  }
+}
+
+// ================= slide to blend =================
+const wordsFor=()=>WORDS.filter(x=>x.l<=K.level);
+function blend(){
+  leave();
+  const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w);
+  app.innerHTML=`${top('Slide to blend')}
+  <div class="stage">
+    <div class="pic" id="pic">${SPROUT}</div>
+    <div style="display:flex;flex-direction:column;gap:18px;align-items:stretch;min-width:min(88vw,560px)">
+      <div class="word">${us.map(c=>`<div class="lt ${cls(c)}">${c}</div>`).join('')}</div>
+      <div class="track" id="trk" aria-label="Slide the ladybug to read the word">${bugSvg}<span class="arrow">➜</span></div>
+    </div>
+    <p class="hint" id="hn">Slide the ladybug slowly to stretch the sounds.</p>
+    <div class="ctl"><button id="fast">Say it fast</button><button class="go next" id="nx">Next word</button></div>
+  </div>`;
+  wireBack(menu);wireNext(blend);
+  const picEl=document.getElementById('pic'),lts=[...document.querySelectorAll('.lt')];
+  let got=false,tries=0;
+  slider(document.getElementById('trk'),lts,us,async()=>{
+    tries++;await wait(200);add(w,.8);picEl.textContent=it.p;picEl.classList.remove('pop');void picEl.offsetWidth;picEl.classList.add('pop');
+    if(!got){got=true;mark('w',w,true);K.read++;if(L)L.words++;grow();petals(picEl);setTimeout(()=>add(praise()),400);document.getElementById('hn').textContent='Now slide faster to say it fast!';ready()}
+  });
+  document.getElementById('fast').onclick=()=>{lts.forEach(l=>l.classList.add('on'));say(w,.8);setTimeout(()=>lts.forEach(l=>l.classList.remove('on')),900)};
+}
+
+// ================= build a word =================
+function build(){
+  leave();
+  const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w);
+  const ids=new Set(us.map(sid));
+  const extra=shuffle(knownUnits(K).filter(u=>!ids.has(sid(u))&&!(u==='x'))).slice(0,us.length>3?2:3);
+  const tiles=shuffle([...us,...extra]);
+  app.innerHTML=`${top('Build a word')}
+  <div class="stage">
+    <div class="row" style="align-items:center;justify-content:center;gap:24px"><div class="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div><button id="hear" class="big">🔊 Hear it</button></div>
+    <div class="slots">${us.map((_,i)=>`<div class="slot" id="s${i}"></div>`).join('')}</div>
+    <div class="tiles">${tiles.map(c=>`<button data-c="${c}" class="${cls(c)}">${c}</button>`).join('')}</div>
+    <div class="ctl"><button class="go next" id="nx">Next word</button></div>
+  </div>`;
+  wireBack(menu);wireNext(build);
+  let pos=0,busy=false,miss=0,anyMiss=false;
+  const hear=()=>say(w,.75);
+  document.getElementById('hear').onclick=hear;
+  setTimeout(hear,250);
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{
+    if(pos>=us.length||busy)return;
+    const c=b.dataset.c;
+    if(sid(c)===sid(us[pos])&&!b.classList.contains('used')){
+      const s=document.getElementById('s'+pos);s.textContent=us[pos];s.className='slot full '+cls(us[pos]);b.classList.add('used');app.querySelectorAll('.hintme').forEach(x=>x.classList.remove('hintme'));
+      mark('u',us[pos],true);pos++;miss=0;
+      if(pos===us.length){busy=true;mark('w',w,!anyMiss);K.read++;if(L)L.words++;grow();petals(document.querySelector('.slots'));await tapSound(c);await say(`${w}! ${praise()}`,.85);busy=false;ready()}
+      else tapSound(c);
+    }else{
+      miss++;anyMiss=true;mark('u',us[pos],false);
+      b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+      busy=true;await tapSound(c);
+      if(miss>=2){const right=[...app.querySelectorAll('[data-c]')].find(x=>sid(x.dataset.c)===sid(us[pos])&&!x.classList.contains('used'));right?.classList.add('hintme');await say('Listen. '+w,.75)}
+      busy=false;
+    }
+  });
+}
+
+// ================= read a sentence =================
+function read(){
+  leave();
+  const it=wpick(SENT.filter(s=>s.l<=K.level),'w',x=>x.s,x=>x.l),ws=it.s.split(' ');
+  app.innerHTML=`${top('Read a sentence')}
+  <div class="stage">
+    <div class="pic" id="pic">${SPROUT}</div>
+    <div class="sent">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
+    <p class="hint">Read it yourself. Tap a word if you need help. Yellow words are tricky words.</p>
+    <div class="ctl"><button class="go big" id="did">I read it!</button><button class="next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(read);
+  let gen=0,helped=0,got=false;
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
+    const x=ws[+b.dataset.i],my=++gen;helped++;
+    app.querySelectorAll('[data-i]').forEach(o=>o.classList.remove('on'));b.classList.add('on');
+    hush();silence();
+    if(SIGHT[x]||x.length<2){say(SIGHT[x]||x,.8);return}
+    for(const u of units(x)){if(gen!==my)return;await tapSound(u)}
+    if(gen===my)say(x,.8);
+  });
+  document.getElementById('did').onclick=async()=>{gen++;silence();const p=document.getElementById('pic');p.textContent=it.p;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+    if(!got){got=true;mark('w',it.s,helped<2);const n=ws.filter(x=>!SIGHT[x]).length;K.read+=n;if(L)L.words+=n;grow();petals(p);ready()}
+    await say(it.s,.85);add(praise())};
+}
+
+// ================= picture stories (decodable: only taught sounds plus a few tricky words) =================
+const STORIES=[
+ {t:'The red hen',c:'🐔',pages:[['meg has a red hen','👧🐔'],['the hen sat in the sun','🐔☀️'],['a big dog ran up','🐕💨'],['the hen hid in a log','🐔🪵'],['the dog did not get the hen','🐕❓']],
+  q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']]},
+ {t:'A bug on a bus',c:'🐛',pages:[['a bug got on a bus','🐛🚌'],['the bus is red','🚌🔴'],['the bug sat on a hat','🐛🎩'],['the hat fell off','🎩⬇️'],['the bug ran to bed','🐛🛏️']],
+  q:['What colour was the bus?',['🔴','red'],['🟢','green']]},
+ {t:'Pip the pup',c:'🐶',pages:[['pip is a pup','🐶'],['pip can dig in the mud','🐶🟤'],['pip gets a bun','🐶🍞'],['mum gets pip in a tub','👩🛁'],['pip is a fun pup','🐶❤️']],
+  q:['Where did Pip dig?',['🟤','in the mud'],['🌳','up a tree']]},
+ {t:'The fox and the van',c:'🦊',pages:[['a red fox sat in a box','🦊📦'],['a vet has a van','🚐'],['the fox hid in the van','🦊🚐'],['the van went up a hill','🚐⛰️'],['six kids met the fox','6️⃣🧒🦊']],
+  q:['Where did the fox hide?',['🚐','in the van'],['🛏️','in a bed']]},
+ {t:'Jen and the yak',c:'🐃',pages:[['jen has a pet yak','👧🐃'],['the yak is big and wet','🐃💧'],['jen can sit on the yak','👧🐃'],['the yak can run up a hill','🐃⛰️'],['jen and the yak nap in the sun','😴☀️']],
+  q:['What pet does Jen have?',['🐃','a yak'],['🐕','a dog']]},
+ {t:'The duck and the ship',c:'🦆',pages:[['a duck sat on a rock','🦆🪨'],['a big ship got stuck','🚢'],['the duck swims to the ship','🦆🌊'],['the duck can help the ship','🦆🚢'],['the ship and the duck sing a song','🚢🦆🎵']],
+  q:['Where did the duck sit?',['🪨','on a rock'],['🌳','in a tree']]},
+ {t:'The king and the chick',c:'🤴',pages:[['the king has a dish of chips','🤴🍟'],['a chick sat on the dish','🐤🍽️'],['the chick got a chip','🐤🍟'],['the king is not cross','🤴🙂'],['the king and the chick munch the chips','🤴🐤🍟']],
+  q:['What did the chick eat?',['🍟','a chip'],['🍕','pizza']]}
+].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
+const storyKey=s=>'story:'+s.t;
+const storiesFor=()=>STORIES.filter(s=>s.l<=K.level);
+function shelf(){
+  leave();
+  const lv=K.level;
+  app.innerHTML=`${top('Stories')}
+  <div class="stage">
+    ${lv<2?`<p class="say">🔒 Stories unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Stories open soon!</p>`:''}
+    <div class="menu">${STORIES.map((s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0];
+      return`<button class="act story" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}<small>${open?(times?`read ${times}×  ⭐`:'new!'):'level '+s.l}</small></button>`}).join('')}</div>
+  </div>`;
+  wireBack(menu);
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This story opens at level ${s.l}. Keep reading!`)});
+}
+function story(s,pg=0){
+  leave();
+  if(!s){const list=storiesFor();if(!list.length){L?advance():menu();return}s=wpick(list,'w',storyKey)}
+  if(pg>=s.pages.length){storyEnd(s);return}
+  const [sent,pic]=s.pages[pg],ws=sent.split(' ');
+  app.innerHTML=`${top(esc(s.t))}
+  <div class="stage">
+    <div class="pic" id="pic">${SPROUT}</div>
+    <div class="sent sm">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
+    <p class="hint">Page ${pg+1} of ${s.pages.length}. Tap a word if you need help.</p>
+    <div class="ctl"><button class="go big" id="did">I read it!</button><button class="next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
+  </div>`;
+  wireBack(L?menu:shelf);
+  let gen=0,got=false;
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
+    const x=ws[+b.dataset.i],my=++gen;
+    app.querySelectorAll('[data-i]').forEach(o=>o.classList.remove('on'));b.classList.add('on');hush();silence();
+    if(SIGHT[x]||x.length<2){say(SIGHT[x]||x,.8);return}
+    for(const u of units(x)){if(gen!==my)return;await tapSound(u)}
+    if(gen===my)say(x,.8);
+  });
+  document.getElementById('did').onclick=async()=>{gen++;silence();const p=document.getElementById('pic');p.textContent=pic;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+    if(!got){got=true;const n=ws.filter(x=>!SIGHT[x]).length;K.read+=n;if(L)L.words+=n;save();document.getElementById('np').classList.add('ready')}
+    await say(sent,.85)};
+  document.getElementById('np').onclick=()=>story(s,pg+1);
+}
+function storyEnd(s){
+  leave();
+  const [q,a,b]=s.q,opts=shuffle([a,b]);
+  app.innerHTML=`${top(esc(s.t))}
+  <div class="stage">
+    <p class="say">The end! 📖</p>
+    <button id="hear" class="big">🔊 ${esc(q)}</button>
+    <div class="two">${opts.map((o,i)=>`<button data-o="${o===a?1:0}" aria-label="${esc(o[1])}">${o[0]}</button>`).join('')}</div>
+    <div class="ctl"><button id="again">Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+  </div>`;
+  wireBack(L?menu:shelf);
+  const hear=()=>say(q,.9);document.getElementById('hear').onclick=hear;setTimeout(hear,300);
+  let got=false;
+  app.querySelectorAll('[data-o]').forEach(btn=>btn.onclick=async()=>{
+    if(got)return;
+    if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready()}
+    else{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');say('Hmm, think about the story. Try again!')}
+  });
+  document.getElementById('again').onclick=()=>story(s,0);
+  document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+}
+
+// ================= sound hunt =================
+function warm(){
+  leave();
+  const ks=knownUnits(K).filter(u=>u.length===1&&u!=='k'&&u!=='x');
+  const ans=wpick(ks,'u',x=>x,x=>UNITLEVEL[x]);
+  const others=shuffle(ks.filter(u=>sid(u)!==sid(ans))).slice(0,2),opts=shuffle([ans,...others]);
+  app.innerHTML=`${top('Sound hunt')}
+  <div class="stage">
+    <p class="say">Which letter makes this sound?</p>
+    <button id="hear" class="big">🔊 Hear the sound</button>
+    <div class="tiles">${opts.map(c=>`<button data-c="${c}" class="${cls(c)}">${c}</button>`).join('')}</div>
+    <div class="ctl"><button class="go next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(warm);
+  const hear=()=>tapSound(ans);
+  document.getElementById('hear').onclick=()=>{ctx();hear()};setTimeout(hear,250);
+  let got=false,miss=0;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{
+    const c=b.dataset.c;if(got)return;
+    if(c===ans){got=true;b.classList.add('go');mark('u',ans,miss===0);grow();petals(b);await say(praise());await tapSound(c);ready();setTimeout(()=>{if(b.isConnected){leave();L?advance():warm()}},1400)}
+    else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await tapSound(c);await say(pickR(TRY));
+      if(miss>=2)app.querySelector(`[data-c="${ans}"]`)?.classList.add('hintme');await hear()}
+  });
+}
+
+// ================= seedlings: letter sound cards =================
+function cards(){
+  leave();
+  const list=SEEDS.filter(s=>s[0]<=K.level);let taps=0;const seen=new Set();
+  app.innerHTML=`${top('Letter sounds')}
+  <div class="stage"><div class="cards">${list.map(([,c,p],i)=>`<button class="card" data-i="${i}"><b>${c}</b><span>${p}</span></button>`).join('')}</div>
+  ${L?'<div class="ctl"><button class="go next" id="nx">Next ➜</button></div>':''}</div>`;
+  wireBack(menu);wireNext(cards);
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
+    const [,c,,word]=list[+b.dataset.i];
+    b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+    seen.add(c);if(++taps%6===0){grow();petals(b)}
+    if(L&&seen.size>=6)ready();
+    await tapSound(c);await say(word,.85);
+  });
+}
+
+// ================= seedlings: I spy =================
+function spy(){
+  leave();
+  const list=SEEDS.filter(s=>s[0]<=K.level);
+  const a=wpick(list,'u',x=>x[1],x=>x[0]),b=pickR(list.filter(x=>sid(x[1])!==sid(a[1]))),opts=shuffle([a,b]);
+  app.innerHTML=`${top('I spy a sound')}
+  <div class="stage">
+    <button id="hear" class="big">🔊 Which one starts with…</button>
+    <div class="two">${opts.map(o=>`<button data-c="${o[1]}" aria-label="${o[3]}">${o[2]}</button>`).join('')}</div>
+    <div class="ctl"><button class="go next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(spy);
+  const hear=async()=>{await say('Which one starts with',.85);await tapSound(a[1])};
+  document.getElementById('hear').onclick=()=>{ctx();hear()};setTimeout(hear,250);
+  let got=false,miss=0;
+  app.querySelectorAll('[data-c]').forEach(btn=>btn.onclick=async()=>{
+    if(got)return;
+    const o=list.find(x=>x[1]===btn.dataset.c);
+    if(o===a){got=true;btn.classList.add('yes','pop');mark('u',a[1],miss===0);grow();petals(btn);await say(`${praise()} ${a[3]}!`,.85);await tapSound(a[1]);await say(a[3],.85);ready();setTimeout(()=>{if(btn.isConnected){leave();L?advance():spy()}},900)}
+    else{miss++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');await say(`That's a ${o[3]}. It starts with`,.85);await tapSound(o[1]);await say('Try again!',.9)}
+  });
+}
+
+const ACT={keys,blend,build,read,warm,cards,spy,shelf,story:()=>story()};
+recReady.then(()=>{if(!K)home()});
+home();
+}
+</script>
+</body>
+</html>
