@@ -28,6 +28,8 @@ What this means for the app:
 5. **Decodable text.** Early books should use only the letter-sounds already taught plus a handful of taught tricky words. Children should read at about 90–95% accuracy or higher. Guessing from pictures or context ("three-cueing") is not taught. Decodable texts are written so that a very large share of the words use only the letter-sound links already taught, with a few taught high-frequency words to make the text make sense (NSW Department of Education, *Decodable texts*). In Sound Garden we hold this at 100%: every word is decodable at its level or is a listed tricky word.
 
    *What counts as "taught".* A word is only decodable if both its sounds **and** its spelling pattern have been taught. Two consonant sounds side by side (CVCC *went*, *help*; CCVC *stuck*, *swim*) are their own later step in synthetic phonics programmes (Letters and Sounds Phase 4), so a child who knows every single sound in *stuck* may still not be ready to read it. Sound Garden also places double letters (ff ll ss zz) and the plural *-s* ending (*bugs*, *nuts*) with adjacent consonants at level 5. The in-app check `soundgardenCheck()` enforces this.
+
+   *Adjacent consonants, sound by sound.* At level 5 each consonant in a cluster stays its own sound: *frog* is blended f-r-o-g, not "fr"-o-g. In synthetic phonics, blends do not need to be taught as separate units; children work through each letter-sound from left to right, and Moats (2010) advises that blends should not be described as one sound (summarised by Five from Five). The double letters ff, ll, ss and zz are different: they are two letters for one sound (*h-i-ll* is three sounds), and Letters and Sounds teaches ff, ll and ss as graphemes of their own (Oxford Owl). Sound Garden shows them as one tile. Plural *-s* words in the app use the /s/ sound (*cats*, *ducks*) so that blending the letters gives the real word.
 6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
 
    *How Sound Garden does it.* Most common irregular words have only one or two letters that don't follow the expected sounds, so the child decodes the rest and learns just those letters "by heart" (UFLI Foundations). A word can be **permanently** irregular (the spelling is unique to it or a very few words, like the *e* in *the* or *o* in *of*) or **temporarily** irregular (the child has not yet been taught that sound, like *th* before level 4). The app marks both with a heart, and a temporary heart disappears once the sound is taught. The routine follows UFLI: say the word, sound out the regular parts, point out the heart part, then practise recognising it. Farrell, Hunter and Osenga (Reading Rockets) fold "2 or 3" irregular words into a phonics lesson and check them by having the child find the word in a list and in text; Sound Garden introduces at most two per lesson, just before the first sentence or story that needs them, and reviews missed ones more often. UFLI notes many children remember an irregular word after 1–4 exposures, while a struggling reader may need 20 or more, which is why heart words keep coming back in review.
@@ -64,7 +66,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 | Pre-reader | 2–4 | Listening, rhyme, syllables, first sounds, letter-sound cards | Seedlings track |
 | Early alphabetic | 4–6 | Single letter-sounds, blending CVC words, first decodable sentences | Sprouts levels 1–3 |
 | Digraphs | 5–6 | sh ch th ng ck, qu, first tricky words | Sprouts level 4 |
-| Adjacent consonants | 5–6 | CVCC and CCVC (frog, milk, stamp) | Not yet |
+| Adjacent consonants | 5–6 | CVCC and CCVC (frog, milk, stamp) | Sprouts level 5 |
 | Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Partly (sounds exist, no level) |
 | Alternative spellings | 6–7 | a-e, i-e, ay, ea, ie, ue, ew, ph... | Not yet |
 | Multisyllable and morphology | 7–9 | Syllable types, suffixes (-ed, -ing), prefixes | Not yet |
@@ -106,6 +108,8 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - Foorman, B. et al. (2016). *Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade* (WWC practice guide). https://ies.ed.gov/ncee/wwc/PracticeGuide/21
 - Rose, J. (2006). *Independent Review of the Teaching of Early Reading*. UK DfES.
 - NSW Department of Education. *Decodable texts*. https://education.nsw.gov.au/teaching-and-learning/curriculum/literacy-and-numeracy/teaching-and-learning-resources/literacy/effective-reading-in-the-early-years-of-school/decodable-texts
+- Five from Five. *Teaching consonant blends* (cites Moats, L. (2010), *Speech to Print*). https://fivefromfive.com.au/?p=827
+- Oxford Owl. *What is Letters and Sounds?* (Phase 2 graphemes ff, ll, ss; Phase 4 adjacent consonants). https://home.oxfordowl.co.uk/reading/what-is-letters-and-sounds/
 - DfES (2007). *Letters and Sounds: Principles and Practice of High Quality Phonics*, Phase 4 (adjacent consonants). Summary: https://spellzone.com/curriculum/letters-and-sounds/phase-4.cfm
 - UK Department for Education. *Validation of systematic synthetic phonics programmes: core criteria*. https://www.gov.uk/government/publications/phonics-teaching-materials-core-criteria-and-self-assessment/validation-of-systematic-synthetic-phonics-programmes-supporting-documentation
 - Education Endowment Foundation. *Teaching and Learning Toolkit: Phonics*. https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/phonics
@@ -117,7 +121,6 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - Kilpatrick, D. (2015). *Essentials of Assessing, Preventing, and Overcoming Reading Difficulties*. Wiley.
 - Dunlosky, J. et al. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest*, 14(1).
 - Cepeda, N. et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*, 132(3).
-
 - ElevenLabs. *Pronunciation*, *Voice changer*, *Voice isolator* and *Can I publish the content I generate on the platform?* (checked 2026-12-18). https://elevenlabs.io/docs/product/prompting/pronunciation, https://elevenlabs.io/docs/overview/capabilities/voice-changer, https://elevenlabs.io/docs/overview/capabilities/voice-isolator, https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
 - OpenAI. *Text to speech* guide (usage policy on disclosure; model shutdown dates; checked 2026-12-18). https://developers.openai.com/api/docs/guides/text-to-speech
 - Microsoft Q&A. *Inconsistencies in IPA pronunciation in text to speech*. https://learn.microsoft.com/en-us/answers/questions/2116545/inconsistencies-in-ipa-pronunciation-in-text-to-sp
@@ -130,4 +133,5 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-17: First version.
 - 2026-12-17: §2.5 now says what counts as "taught" (sounds and spelling patterns), with the NSW decodable texts guidance and Letters and Sounds Phase 4 as sources.
 - 2026-12-18: §2.6 now says how heart words are taught in the app (permanent and temporary heart parts, at most two new per lesson, find-the-word practice), citing UFLI and Farrell, Hunter & Osenga.
+- 2026-12-18: §2.5 now says how level 5 handles adjacent consonants (blended sound by sound) and double letters (one sound, one tile), citing Five from Five (Moats 2010) and Oxford Owl on Letters and Sounds. §6 table updated.
 - 2026-12-18: New §8 "Sounds, voices and AI tools": what a good built-in sound is, what AI voice tools can and can't do for phonics sounds, rules for AI voices and media, and a ranking of other AI uses. Detail and recipe in research/ai-sounds.md; review page in tools/sound-review.html.
