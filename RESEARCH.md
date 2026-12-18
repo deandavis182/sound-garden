@@ -25,6 +25,11 @@ What this means for the app:
 2. **Pure sounds.** Say /s/ not "suh", /m/ not "muh". Stretchy sounds (s, m, f, l, n, r, v, z, sh, th and all vowels) can be held. Bouncy sounds (b, d, g, p, t, k) should be clipped short with no added "uh". Extra "uh" makes blending harder ("cuh-a-tuh" does not sound like "cat").
 3. **Blending to read** (all-through-the-word, left to right). Continuous blending ("ssssaaaat") is easier for beginners than segmented blending.
 4. **Segmenting to spell.** Spelling is the reverse of blending, and practising both helps both. Building or writing words from sounds (encoding) is a core part of the lesson, not an extra.
+
+   *How Sound Garden does it.* In "Say it, spell it" the child hears a word and builds it from letter tiles in sound boxes, one box per sound (Elkonin boxes, a widely used way to make segmenting concrete; Reading Rockets, UFLI). Encoding instruction like this improved both spelling and reading for beginning and at-risk readers in a best-evidence synthesis (Weiser & Mathes, 2011). The picture gives meaning only. Distractor tiles are taught sounds that are easy to confuse with the word's sounds, and a tile with the same sound as one in the word (c/k/ck) is never offered, because choosing between spellings of one sound is a later skill. A mistake gets the missing sound named straight away (§4).
+
+   *Forming letters by hand.* Writing letters helps children learn them. Kindergartners who learned new letters by handwriting (copying or tracing) named and wrote them more accurately than those who learned by typing (Ibaibarriaga, Acha & Perea, 2025). In an fMRI study, 5-year-olds who printed letters freehand later showed reading-related brain activity when seeing letters, while those who traced or typed them did not (James & Engelhardt, 2012), which suggests the varied, self-made shapes of free writing matter. A tablet stylus did not beat pencil and paper in kindergarten literacy training (Mayer et al., 2020). Sound Garden therefore uses tracing (start dot, arrows) as a scaffold, follows it with freehand writing with no guide, and doesn't replace pencil and paper.
+
 5. **Decodable text.** Early books should use only the letter-sounds already taught plus a handful of taught tricky words. Children should read at about 90–95% accuracy or higher. Guessing from pictures or context ("three-cueing") is not taught. Decodable texts are written so that a very large share of the words use only the letter-sound links already taught, with a few taught high-frequency words to make the text make sense (NSW Department of Education, *Decodable texts*). In Sound Garden we hold this at 100%: every word is decodable at its level or is a listed tricky word.
 
    *What counts as "taught".* A word is only decodable if both its sounds **and** its spelling pattern have been taught. Two consonant sounds side by side (CVCC *went*, *help*; CCVC *stuck*, *swim*) are their own later step in synthetic phonics programmes (Letters and Sounds Phase 4), so a child who knows every single sound in *stuck* may still not be ready to read it. Sound Garden also places double letters (ff ll ss zz) and the plural *-s* ending (*bugs*, *nuts*) with adjacent consonants at level 5. The in-app check `soundgardenCheck()` enforces this.
@@ -48,6 +53,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 - **Spaced and retrieval practice** (Dunlosky et al., 2013; Cepeda et al., 2006): spreading practice over days and making the child *recall* (not just look at) a sound or word is more effective than cramming. The app's weighted review (missed items return more often) applies this.
 - **Cumulative review.** Each lesson mixes new items with older ones, so earlier sounds are not forgotten.
 - **Mastery before moving on.** Move to the next set of sounds when the current set is mostly accurate, not just after a fixed amount of time.
+- **Placement.** Start each child at the first set of sounds they don't yet know securely. Structured programmes place children by testing set by set and stopping once the child starts missing (UFLI Foundations Assessment, 2025). A short, well-chosen sample of letters gives a reliable estimate of what a child knows (Tortorelli, Bowles & Skibbe, 2017), so a placement check can stay a few minutes long. A grown-up makes the final call.
 - **Immediate, specific feedback.** Say the correct sound or word right away after a mistake, then let the child try again.
 - **Motivation.** Low-pressure rewards (flowers) that track effort and reading volume are fine. Avoid timers and pressure for beginners.
 
@@ -127,6 +133,14 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - OpenAI developer forum. *Any idea why text-to-speech hallucinate when using phonetic symbols?* https://community.openai.com/t/any-idea-why-text-to-speech-hallucinate-when-using-phonetic-symbols/1276716
 - Mandis, G. (2025). *Exploring phonics with OpenAI*. https://george.mand.is/2025/06/exploring-phonics-with-openai/
 - Schwartz, S. (2026). *Using AI-generated text in reading class? Watch for these pitfalls*. Education Week. https://www.edweek.org/technology/using-ai-generated-text-in-reading-class-watch-for-these-pitfalls/2026/09
+- Weiser, B. & Mathes, P. (2011). Using encoding instruction to improve the reading and spelling performances of elementary students at risk for literacy difficulties: a best-evidence synthesis. *Review of Educational Research*, 81(2). https://www.jstor.org/stable/23014367
+- Reading Rockets. *Elkonin boxes*. https://www.readingrockets.org/classroom/classroom-strategies/elkonin-boxes
+- UFLI. *Using Elkonin boxes*. https://ufli.education.ufl.edu/wp-content/uploads/2022/01/Using-Elkonin-Boxes-Handout.pdf
+- UFLI Foundations Assessment (University of Florida Literacy Institute, 2025). https://ufli.education.ufl.edu/wp-content/uploads/2025/08/UFLIAssessment_081025_v2.pdf
+- Tortorelli, L. S., Bowles, R. P., & Skibbe, L. E. (2017). Easy as AcHGzrjq: The Quick Letter Name Knowledge Assessment. *The Reading Teacher*, 71(2), 145–156. https://files.eric.ed.gov/fulltext/ED613936.pdf
+- James, K. H. & Engelhardt, L. (2012). The effects of handwriting experience on functional brain development in pre-literate children. *Trends in Neuroscience and Education*, 1(1), 32–42. https://pmc.ncbi.nlm.nih.gov/articles/PMC4274624
+- Ibaibarriaga, G., Acha, J. & Perea, M. (2025). The impact of handwriting and typing practice in children's letter and word learning: implications for literacy development. *Journal of Experimental Child Psychology*, 253, 106195. https://www.uv.es/mperea/HandwritingJECP.pdf
+- Mayer, C., Wallner, S., Budde-Spengler, N., Braunert, S., Arndt, P. A. & Kiefer, M. (2020). Literacy training of kindergarten children with pencil, keyboard or tablet stylus. *Frontiers in Psychology*, 10, 3054. https://pmc.ncbi.nlm.nih.gov/articles/PMC6987467
 
 ## Change log
 
@@ -135,3 +149,6 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §2.6 now says how heart words are taught in the app (permanent and temporary heart parts, at most two new per lesson, find-the-word practice), citing UFLI and Farrell, Hunter & Osenga.
 - 2026-12-18: §2.5 now says how level 5 handles adjacent consonants (blended sound by sound) and double letters (one sound, one tile), citing Five from Five (Moats 2010) and Oxford Owl on Letters and Sounds. §6 table updated.
 - 2026-12-18: New §8 "Sounds, voices and AI tools": what a good built-in sound is, what AI voice tools can and can't do for phonics sounds, rules for AI voices and media, and a ranking of other AI uses. Detail and recipe in research/ai-sounds.md; review page in tools/sound-review.html.
+- 2026-12-18: §2.4 now says how the dictation activity works (sound boxes, confusable distractors, missing sound named), citing Weiser & Mathes (2011), Reading Rockets and UFLI on Elkonin boxes.
+- 2026-12-18: §4 now covers placement (start at the first set not yet secure, short sampled check, grown-up decides), citing the UFLI Foundations Assessment and Tortorelli, Bowles & Skibbe (2017).
+- 2026-12-18: §2.4 now covers forming letters by hand (tracing as a scaffold, then free writing), citing James & Engelhardt (2012), Ibaibarriaga et al. (2025) and Mayer et al. (2020).

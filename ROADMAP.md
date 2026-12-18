@@ -1,16 +1,16 @@
 # Sound Garden roadmap
 
-A ranked list of what to build next. The daily run builds the **top unchecked item** that is not marked *needs Dean*, opens one pull request, and moves the item to **Done** once Dean merges it. Each item points to the research principle in [RESEARCH.md](RESEARCH.md) that justifies it.
+A ranked list of what to build next. The daily run builds the **top unchecked item** that is not marked *needs Dean*, merges it into the `staging` branch with its Done line, and adds it to the open staging → main pull request for Dean to review (see [CLAUDE.md](CLAUDE.md)). Each item points to the research principle in [RESEARCH.md](RESEARCH.md) that justifies it.
 
 Rules for this list:
 - Items are sized to fit one pull request (about a day of work). Split anything bigger.
 - Dean can reorder, edit or delete anything. His order wins.
-- Every item has a GitHub issue with goal, research reason and "done when" checks. The daily run's PR says `Closes #N` for its item.
-- **This list is the approval.** An item is buildable only once it is on this list in a version Dean merged. Issues labelled `roadmap` that are not listed here are drafts.
+- Every item has a GitHub issue with goal, research reason and "done when" checks. The staging → main PR says `Closes #N` for every item it carries.
+- **This list is the approval.** An item is buildable only once it is on this list in a version Dean merged into `main`, or once Dean asks for it directly. Issues labelled `roadmap` that are not listed here are drafts.
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (heart words, pure-sound audit, AI sounds research and level 5 done)
+Last updated: 2026-12-18 (dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -18,10 +18,10 @@ Last updated: 2026-12-18 (heart words, pure-sound audit, AI sounds research and 
 2. [x] **Pure-sound audit.** Check every built-in sound and the speech fallback (`SND`, e.g. `buh`, `kuh`, `tuh`) for an added "uh" and trim or replace them. Bouncy sounds should be short and clipped. *Why:* RESEARCH §2.2. [#5](https://github.com/deandavis182/sound-garden/issues/5)
 3. [x] **Research: better letter sounds (and more) with AI tools.** Work out a tested method for making pure, consistent phonics sounds with AI voice tools, a license checklist, a recipe Dean can follow, and a small `tools/sound-review.html` page to compare candidate sounds. Also rank other AI uses (story narration, illustrations, drafting decodable stories). *Why:* pure sounds make blending work, RESEARCH §2.2. [#27](https://github.com/deandavis182/sound-garden/issues/27)
 4. [x] **Level 5: adjacent consonants.** CVCC and CCVC words (frog, stop, milk, hand, crab), sentences and two new decodable stories. Teach double letters ff ll ss zz here too. Once *and*, *-s* plurals and double letters are taught, the original story lines that were simplified on 2026-12-17 (*the hat fell off*, *the van went up a hill*, *a big ship got stuck*, *munch the chips*) can come back as level 5 versions. *Why:* teaching order, RESEARCH §2.1 and §6. [#6](https://github.com/deandavis182/sound-garden/issues/6)
-5. [ ] **Say the word, then spell it (dictation).** A mode where the child hears a word (no picture of the spelling) and builds it from tiles, then hears it blended back. *Why:* segmenting to spell, RESEARCH §2.4; WWC strong evidence. [#7](https://github.com/deandavis182/sound-garden/issues/7)
-6. [ ] **Trace the letter.** Finger-trace each letter with start dots and arrows after hearing its sound. *Why:* forming letters links sounds to spelling, RESEARCH §2.4. [#20](https://github.com/deandavis182/sound-garden/issues/20)
-7. [ ] **Any family can use it.** Let a grown-up add, rename and remove readers, choose a starting track, and do a quick placement check (which sounds the child already knows). Today the app has three fixed readers. *Why:* public launch; mastery-based start, RESEARCH §4. [#8](https://github.com/deandavis182/sound-garden/issues/8)
-8. [ ] **Record sounds right in the app.** Tap Add next to a letter to record it with the microphone, and a guided walk-through that records every sound one by one, with playback and redo. File upload stays as a fallback. Requested by Dean. *Why:* pure, familiar sounds, RESEARCH §2.2; makes recording easy enough that parents do it. [#33](https://github.com/deandavis182/sound-garden/issues/33)
+5. [x] **Say the word, then spell it (dictation).** A mode where the child hears a word (no picture of the spelling) and builds it from tiles, then hears it blended back. *Why:* segmenting to spell, RESEARCH §2.4; WWC strong evidence. [#7](https://github.com/deandavis182/sound-garden/issues/7)
+6. [x] **Trace the letter.** Finger-trace each letter with start dots and arrows after hearing its sound. *Why:* forming letters links sounds to spelling, RESEARCH §2.4. [#20](https://github.com/deandavis182/sound-garden/issues/20)
+7. [x] **Any family can use it.** Let a grown-up add, rename and remove readers, choose a starting track, and do a quick placement check (which sounds the child already knows). Today the app has three fixed readers. *Why:* public launch; mastery-based start, RESEARCH §4. [#8](https://github.com/deandavis182/sound-garden/issues/8)
+8. [x] **Record sounds right in the app.** Tap Add next to a letter to record it with the microphone, and a guided walk-through that records every sound one by one, with playback and redo. File upload stays as a fallback. Requested by Dean. *Why:* pure, familiar sounds, RESEARCH §2.2; makes recording easy enough that parents do it. [#33](https://github.com/deandavis182/sound-garden/issues/33)
 9. [ ] **Back up and move progress.** Export and import a progress file so families don't lose progress when they change tablets. *Why:* design rule 8 keeps data on the device. [#24](https://github.com/deandavis182/sound-garden/issues/24)
 10. [ ] **Read it again.** After a story, offer a second read with each word lighting up as the child taps it, and count re-reads in the garden. *Why:* repeated reading builds fluency, RESEARCH §5. [#9](https://github.com/deandavis182/sound-garden/issues/9)
 11. [ ] **Level 6: vowel teams, part 1.** ai, ee, igh, oa, oo (long and short). Needs new sounds for ai, igh, oa. *Why:* teaching order, RESEARCH §6. [#10](https://github.com/deandavis182/sound-garden/issues/10)
@@ -50,6 +50,14 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Record sounds in the app (#33). Grown-ups record letter sounds with the microphone: Add/Replace records one sound, "Record all the sounds" walks through the list one at a time with play back, keep, try again and skip, and picks up at the first unrecorded sound. Takes get the same clean-up and "uh" trimming as uploads; the mic is asked for only on tap; upload stays as a fallback.
+
+- 2026-12-18: Trace the letter (#20). New "Trace a letter" activity: hear the sound, trace the lowercase letter with a finger (start dot, arrows, one stroke at a time, forgiving for small fingers), hear the sound again, then write it freehand with no guide. All 26 letters, opened in teaching order. One trace step in the Sprouts lesson replaces one warm-up turn. Each child's saved progress now counts letters traced and written.
+
+- 2026-12-18: Any family can use it (#8). New tablets start empty with an "Add a reader" card. Grown-ups add a reader (name, Reading words or Letter sounds, level), rename it, or remove it with a confirm step. A 2-minute sound check (hear a sound, tap the letter, four per level, stops at the first level not yet known) suggests a starting level. Saved readers and progress load unchanged; names are spoken only by on-device voices.
+
+- 2026-12-18: Say it, spell it (#7). A dictation activity and lesson step: hear a word (or hear it slowly, sound by sound), build it from tiles that include easy-to-confuse taught sounds, hear the missing sound named after a mistake, then hear the word blended back. Uses the same review data as blending and building.
 
 - 2026-12-18: Level 5: adjacent consonants (#6). 31 words, 14 sentences and three stories with two consonants side by side (frog, milk) and the double letters ff ll ss zz as one-sound tiles. Clusters blend sound by sound. Two story lines simplified on 2026-12-17 are back. `soundgardenCheck()` now also catches vowel teams and r-controlled vowels.
 
