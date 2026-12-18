@@ -29,7 +29,7 @@ Last updated: 2026-12-18 (works offline; Seedlings rhyme and syllable games; dic
 13. [x] **Grown-ups' progress page.** Per child: sounds known, tricky sounds (already computed by `tricky()`), words read, stories finished, and a plain-English "what to practise next". *Why:* mastery before moving on, RESEARCH §4. [#12](https://github.com/deandavis182/sound-garden/issues/12)
 14. [x] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
 15. [x] **Works offline and installs to the home screen.** Add a web app manifest and a service worker that caches the page and sounds. *Why:* design rule 8; families with poor internet. [#13](https://github.com/deandavis182/sound-garden/issues/13)
-16. [ ] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
+16. [x] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
 17. [x] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
 18. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
 19. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Easier to read settings (#23). "Easier to read" in the grown-ups box on the home screen: text size (Normal, Bigger, Biggest) for instructions, buttons and grown-up text; letters in Andika or Playpen Sans, both with the one-storey a and b d p q that are easy to tell apart; "More space" between letters; and "Less motion", which also turns on by itself when the tablet's reduce-motion setting is on. A preview shows the change straight away. Saved per tablet under its own key (`soundgarden.display`), so backups and saved progress are unchanged, and the default look is exactly as before.
 
 - 2026-12-18: Seedlings: rhyme and syllable games (#14). Two listening games for Letter sounds readers, with pictures and no letters. "👍 Does it rhyme?": the app says two picture words and the child taps thumbs up or down; about half the pairs rhyme. "👏 Clap the beats": the app says a picture word, the child taps the big clap button once per beat, and the app claps it back part by part. A miss is never a dead end: the app says or claps the answer together and lets the child try again. Level 1 claps words of one or two beats, three-beat words come in from level 2. Both open the Seedlings lesson (beats, rhyme, then letter sounds and I spy, still about 5 minutes). Saved progress gains a small per-reader `ears` count (right first time), shown on the progress page; older saves load unchanged.
 
