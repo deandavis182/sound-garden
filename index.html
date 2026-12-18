@@ -108,6 +108,15 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .slot.cur{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 22%,transparent)}
 .slot.on{background:var(--hl);color:#1f2b20;transform:translateY(-6px);transition:transform .15s,background .15s}
 /* == end dictation == */
+/* == chains == */
+.chtrail{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;font-size:clamp(26px,4vw,40px);font-weight:700;min-height:1.3em}
+.chtrail .chw{background:var(--tile);border-radius:14px;padding:0 12px;box-shadow:0 3px 0 var(--line)}
+.chtrail .chg{background:var(--hl);color:#1f2b20;border-radius:8px;padding:0 2px}
+.charr{color:var(--soft);font-size:.8em}
+.chslots .slot{box-shadow:none;color:inherit}
+.slot.chg{border-color:var(--team);background:color-mix(in srgb,var(--hl) 45%,var(--tile));outline:5px solid var(--hl);outline-offset:3px}
+.chtiles{min-height:clamp(80px,14vh,108px)}
+/* == end chains == */
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .sent{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:960px}
@@ -130,6 +139,25 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .two button{width:clamp(150px,26vw,240px);height:clamp(150px,26vw,240px);font-size:clamp(90px,15vw,150px);border-radius:36px;padding:0}
 .two button.yes{background:var(--hl)}
 .big{font-size:calc(28px*var(--ts));min-height:80px;padding:0 30px}
+/* == abc == letter names (roadmap #19): name parts are purple, sound parts are the usual red/yellow */
+.nmseg{justify-content:center}
+.nmcards .card{padding:0;gap:0;overflow:hidden;min-height:170px}
+.nmc .cn,.nmc .cs,.abcbig button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;flex:1}
+.nmc small,.abcbig small{font-size:calc(14px*var(--ts));color:var(--soft);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.nmc .cn{background:color-mix(in srgb,var(--team) 14%,var(--tile));border-bottom:3px dashed var(--line);padding:6px 0}
+.nmc .cn em,.abcn em{font-style:normal;font-weight:800;color:var(--team);font-size:48px;line-height:1.05}
+.nmc .cs{padding:4px 0 8px}.nmc .cs b,.abcs b{color:var(--red);font-size:inherit;font-weight:800;vertical-align:middle}.card .cs i b{font-size:44px}.nmc .cs i,.abcs i{font-style:normal;font-size:44px;line-height:1.1}
+.nmc .on,.abcbig .on{background:var(--hl)!important}
+.abcbig{display:flex;gap:16px;justify-content:center;width:100%;max-width:560px}
+.abcbig button{min-height:150px;border-radius:28px;padding:6px}
+.abcn{background:color-mix(in srgb,var(--team) 14%,var(--tile))}.abcn em{font-size:84px}
+.abcs i{font-size:72px}.abcs.later i{opacity:.55}
+.abcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(64px*var(--ts)),1fr));gap:8px;width:100%;max-width:1000px}
+.abcgrid button{min-height:70px;padding:2px;font-size:32px;font-weight:800;color:var(--team);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.abcgrid button small{font-size:22px;color:var(--ink);font-weight:700}
+.abcgrid button.cur{outline:4px solid var(--team);outline-offset:-4px}
+.abcgrid button.on{background:var(--hl)}
+@media(max-height:640px){.abcbig button{min-height:110px}.abcn em{font-size:60px}.abcs i{font-size:52px}.abcgrid button{min-height:56px;font-size:26px}}
 /* == ears == */
 .ears .two button.on{background:var(--hl)}
 .thumbs{display:flex;gap:clamp(24px,6vw,72px);justify-content:center}
@@ -194,6 +222,12 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .toast .hint{font-size:calc(18px*var(--ts))}
 .petal{position:fixed;z-index:11;width:18px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;animation:fly .9s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.talk{display:flex;flex-direction:column;gap:14px;width:100%;max-width:760px}
+.talk button{text-align:left;line-height:1.25;padding:14px 24px;white-space:normal}
+.talk button.on{background:var(--hl);color:#1f2b20}
+.talknote{max-width:760px;flex-wrap:nowrap;margin-top:0}
+.talknote>span:first-child{font-size:32px;flex:none}
+.talkpic{font-size:clamp(56px,11vh,110px)}
 .done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
 .done .bigf svg{width:120px;height:190px}
 .done .bigf.emo{font-size:110px;line-height:1.2}
@@ -516,7 +550,12 @@ function soundgardenCheck(){
   SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
   STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
   // alien words (made-up words for the decoding check): taught at their own level, and not a word the app uses as real
-  const real=new Set([...REAL,...WORDS.map(x=>x.w),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  const real=new Set([...REAL,...WORDS.map(x=>x.w),...CHAINS.flat(),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  // word chains: every word decodable at the chain's level, each link changes exactly one sound, enough chains at every level
+  CHAINS.forEach(c=>{const where=`word chain "${c.join(' ')}"`;
+    c.forEach((w,i)=>{look(where,w,max);if(TRICKY[w])out.push({where,word:w,level:TRICKY[w].l,why:'heart word'});if(c.indexOf(w)!==i)out.push({where,word:w,level:wordLevel(w),why:'used twice'})});
+    for(let i=1;i<c.length;i++)if(chainDiff(c[i-1],c[i])<0)out.push({where,word:c[i],level:wordLevel(c[i]),why:`not exactly one sound changed from "${c[i-1]}"`})});
+  for(let l=1;l<=max;l++)if(chainsFor(l).length<3)out.push({where:'word chains',word:'',level:l,why:`fewer than 3 chains at level ${l}`});
   ALIEN_W.forEach(x=>{look(`alien word (level ${x.l})`,x.w,x.l);const l=wordLevel(x.w);
     if(l<x.l)out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:`only needs level ${l}`});
     if(real.has(x.w))out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:'a real word the app uses'})});
@@ -578,7 +617,7 @@ const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a p
 ['the oil is hot','🛢️🔥'],['turn left at the church','↩️⛪'],['the cat has soft fur','🐈'],['she has a fern in the soil','👧🌿'],['the herd ran down the hill','🐄🐄⛰️'],
 ['point to the star','👉⭐']].map(([s,p])=>({s,p,l:Math.max(...s.split(' ').map(wordLevel))}));
 // pre-reader cards: [level, sound, picture, word]
-const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','🐝','bee'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
+const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','⚽','ball'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
 [2,'n','👃','nose'],[2,'i','🐜','insect'],[2,'o','🐙','octopus'],[2,'g','🐐','goat'],[2,'c','🐈','cat'],[2,'e','🥚','egg'],[2,'u','☂️','umbrella'],[2,'r','🐇','rabbit'],
 [3,'h','🏠','house'],[3,'l','🍋','lemon'],[3,'j','🧃','juice'],[3,'k','🔑','key'],[3,'v','🎻','violin'],[3,'w','🍉','watermelon'],[3,'y','🧶','yarn'],[3,'z','🦓','zebra']];
 const COLS=['#ff6b4a','#ffb703','#e85fa8','#7b6cff','#ff8c1a','#3ab7e8','#d94848'];
@@ -666,7 +705,7 @@ const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('re
 
 // ================= lesson =================
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3)
+const PLAN={sprouts:[['warm',3],['blend',3],['build',1],['spell',2],['chain',1],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',1],['chain',1],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -1323,6 +1362,9 @@ function pgAlien(k){const a=Array.isArray(k.alien)?k.alien.slice(-5).reverse():[
 function pgEars(k){const e=k.ears&&typeof k.ears==='object'?k.ears:{},row=(g,t)=>{const v=Array.isArray(e[g])?e[g]:[0,0],n=(+v[0]||0)+(+v[1]||0);return n?`<li>${t}: right first time <b>${+v[0]||0} of ${n}</b></li>`:''};
   const r=row('rhyme','👍 Does it rhyme?')+row('beats','👏 Clap the beats');
   return`<h3>Listening games <small>rhymes and beats</small></h3>${r?`<ul class="pgst">${r}</ul>`:''}<p class="stats">${r?'':'Not played yet. '}Hearing rhymes and clapping beats come before hearing single sounds. Most children can do both by about age 5, so before then it is play, not a test: rhyming books, songs and clapping names all help.</p>`}
+// Letter names (roadmap #19): letters heard by name in ABC or on name cards, and how often they said the ABC
+function pgNames(k){const n=k.names&&typeof k.names==='object'?Object.keys(k.names).filter(c=>/^[a-z]$/.test(c)).sort():[],g=+k.sung||0;
+  return`<h3>Letter names <small>${n.length} of 26 heard</small></h3>${n.length?`<p>${n.map(c=>c.toUpperCase()).join(' ')}</p>`:''}<p class="stats">${n.length||g?`Said the ABC along with the app: <b>${g}×</b>. `:'Not played yet. '}Knowing letter names helps later reading, and many names hold the sound (B, bee, says /b/). Sounds still come first: in 🔤 Letter sounds, "Names and sounds" shows both, kept apart.</p>`}
 function pgScreen(i){
   leave();K=null;L=null;
   const k=S.kids[i];if(!k)return home();
@@ -1346,9 +1388,10 @@ function pgScreen(i){
     ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
     ${sp?`<h3>Stories finished <small>${d.stories.length} of ${STORIES.length}${ag?`, read again ${ag}×`:''}</small></h3>
     ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    ${+k.chains?`<p class="stats">🔗 Word chains finished (change a sound): <b>${+k.chains}</b></p>`:''}
     ${pgAlien(k)}
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
-    :`${pgEars(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
+    :`${pgEars(k)}${pgNames(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
     ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
     <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
     <div class="row"><button class="go" id="pgdone">Done</button></div>
@@ -1364,12 +1407,12 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
-   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
+   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
-    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
+    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
     <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
@@ -1614,6 +1657,128 @@ function spell(){
 }
 /* == end dictation == */
 
+// ================= change a sound (word chains) =================
+/* == chains == */
+// Change a sound (roadmap #15): phoneme manipulation with letters (RESEARCH 3). The child sees a word in tiles,
+// hears a new word that differs by one sound, taps the sound that changes, then picks the new sound from a few
+// tiles. Each link changes exactly one sound, so every letter position matters, the middle vowel included
+// (word building, McCandliss et al. 2003). A chain is cut at its first word above the reader's level, so every
+// word is decodable at that level (design rule 1). soundgardenCheck() checks the words and that each link
+// changes one sound only.
+const CHAINS=[
+ // level 1: s a t p i n m d g o c
+ 'cat can pan pin pig dig','sat sit pit pot pop mop','tap tip dip dig dog dot','map mat pat pit pin tin','man mad sad sap tap top','top tip tin pin pan man',
+ // level 2: + e h b r u l f
+ 'cat hat hot hop top tip','bed bad bag big bug hug','hen pen pet pit fit fin','sun bun bud bed red rod','log leg beg bag rag rug','fun fan fat bat bit bin','cup cut hut hit hip lip','mug bug big pig pin',
+ // level 3: + k j v w x y z
+ 'jam ham him hip zip zap','fox fix six sit set wet','web wet jet yet yes','kid kit bit bat vat van','wig wag wax tax tap',
+ // level 4: + sh ch th ck ng
+ 'ship shop chop chip chin thin','fish dish wish with','duck luck lock rock sock sick','king sing song long lung','chat chap chip ship shop shot','bath path pat pack back',
+ // level 5: two consonants side by side, ff ll ss zz
+ 'clap clip slip slap snap','hand band bend bent tent','bell bill hill fill fell','truck track trick brick','swim slim slam slap flap','gift lift left',
+ // level 6: ai ee igh oa oo
+ 'rain main mail nail tail sail','seed feed feet meet','night light might fight right sight','boat coat goat goal','toad road load loaf','sheep sheet meet feet feed','moon noon soon','book look hook cook',
+ // level 7: ar or ur ow oi er
+ 'card hard harm farm form fort','soil boil foil fail tail','burn turn torn corn horn born','perch porch torch torn horn','park dark dart cart','town down gown'
+].map(s=>s.split(' '));
+// the one sound unit that changes from a to b, or -1 if it is not exactly one (sounds alike, like c and k, don't count)
+const chainDiff=(a,b)=>{const x=units(a),y=units(b);if(x.length!==y.length)return -1;const d=x.map((u,i)=>u!==y[i]?i:-1).filter(i=>i>=0);return d.length===1&&sid(x[d[0]])!==sid(y[d[0]])&&show(x[d[0]])!==show(y[d[0]])?d[0]:-1};
+const chainsFor=lv=>CHAINS.map(c=>{const i=c.findIndex(w=>wordLevel(w)>lv);return i<0?c:c.slice(0,i)}).filter(c=>c.length>=3);
+const chainPic=w=>(WORDS.find(x=>x.w===w)||{}).p||PICS[w]||'';
+const chainPos=(i,n)=>i===0?'first':i===n-1?'last':n===3?'middle':['first','second','third','fourth'][i]||'next';
+// the new sound, the sound it replaces, and easy-to-confuse taught sounds: never two that sound or look the same
+function chainTiles(want,old){
+  const pool=knownUnits(K).filter(u=>u!=='x'&&sid(u)!==sid(want)&&show(u)!==show(want)),take=[];
+  const add1=u=>{if(u&&take.length<3&&pool.includes(u)&&!take.some(x=>sid(x)===sid(u)||show(x)===show(u)))take.push(u)};
+  add1(old);shuffle(DICT_NEAR[sid(want)]||[]).forEach(add1);shuffle(pool).forEach(add1);
+  return shuffle([want,...take]);
+}
+const chainRecent=[];
+function chain(){
+  leave();
+  const all=chainsFor(K.level),fresh=all.filter(c=>!chainRecent.includes(c[0]));
+  // newest level's chains a little more often, like the other activities
+  const pool=fresh.length?fresh:all,top2=pool.filter(c=>Math.max(...c.map(wordLevel))===K.level);
+  const c=(top2.length&&Math.random()<.5?pickR(top2):pickR(pool)).slice(0,L?3:5); // in a lesson: 2 changes; free play: up to 4
+  chainRecent.unshift(c[0]);chainRecent.length=Math.min(chainRecent.length,3);
+  app.innerHTML=`${top('Change a sound')}
+  <div class="stage">
+    <div class="chtrail" id="trail" aria-label="words made"></div>
+    <div class="row" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(56px,11vh,96px)">${chainPic(c[0])||SPROUT}</div>
+      <div class="dict-help"><button id="hear" class="big">🔊 Hear it</button></div></div>
+    <p class="say" id="ask"></p>
+    <div class="slots chslots" id="sl"></div>
+    <p class="hint" id="hn"></p>
+    <div class="tiles chtiles" id="tl"></div>
+    <div class="ctl"><button class="go next" id="nx">New chain</button></div>
+  </div>`;
+  wireBack(menu);wireNext(chain);
+  const $=id=>document.getElementById(id),sl=$('sl'),tl=$('tl'),pic=$('pic');
+  let step=0,us=units(c[0]),phase='',d=-1,miss=0,anyMiss=false,busy=false,gen=0;
+  const me=()=>{const my=++gen;hush();silence();return()=>gen===my&&sl.isConnected};
+  const from=()=>c[step],to=()=>c[step+1];
+  const shake=b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
+  // the words made so far, with the sound that changed in each one marked
+  const trail=()=>{$('trail').innerHTML=c.slice(0,step+1).map((w,i)=>{const x=i?chainDiff(c[i-1],w):-1;
+    return`<span class="chw">${units(w).map((u,j)=>`<span class="${cls(u)}${j===x?' chg':''}">${show(u)}</span>`).join('')}</span>`}).join('<span class="charr">➜</span>')};
+  const slots=(chg=-1,empty=-1)=>{sl.innerHTML=us.map((u,i)=>`<button class="slot ${i===empty?'cur':'full '+cls(u)}${i===chg?' chg':''}" data-s="${i}" aria-label="${i===empty?'empty':show(u)}">${i===empty?'':show(u)}</button>`).join('');
+    sl.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickSlot(+b.dataset.s,b))};
+  const pickPic=w=>{const p=chainPic(w);pic.textContent=p||SPROUT;pic.classList.remove('pop');void pic.offsetWidth;pic.classList.add('pop')};
+  async function link(){
+    phase='slot';d=chainDiff(from(),to());miss=0;anyMiss=false;tl.innerHTML='';slots();trail();
+    $('ask').innerHTML=`Change <b>${esc(from())}</b> to <b>${esc(to())}</b>`;
+    $('hn').textContent='Tap the sound that changes.';
+    const live=me();await say(`Change ${from()}`,.85);if(live())await say(`to ${to()}`,.8);
+  }
+  async function pickSlot(i,b){
+    if(busy||!to())return;
+    if(phase==='tile'&&i===d){const live=me();await say(to(),.75);return}
+    if(phase!=='slot')return;
+    if(i===d){
+      phase='tile';miss=0;slots(-1,d);
+      $('hn').textContent=`Which sound makes ${to()}?`;
+      tl.innerHTML=chainTiles(units(to())[d],units(from())[d]).map(x=>`<button data-c="${x}" class="${cls(x)}">${show(x)}</button>`).join('');
+      tl.querySelectorAll('[data-c]').forEach(t=>t.onclick=()=>pickTile(t.dataset.c,t));
+      const live=me();await say(to(),.75);
+    }else{
+      // that sound stays: play it, say both words, and after two misses show the one that changes
+      miss++;anyMiss=true;shake(b);busy=true;const live=me();
+      await tapSound(us[i]);if(live())await say(`That sound stays. ${from()}, ${to()}.`,.85);
+      if(miss>=2&&live())sl.querySelector(`[data-s="${d}"]`)?.classList.add('hintme');
+      busy=false;
+    }
+  }
+  async function pickTile(x,b){
+    if(busy||phase!=='tile')return;
+    const want=units(to())[d];
+    if(sid(x)===sid(want)){
+      busy=true;phase='';us=units(to());mark('u',want,miss===0);mark('w',to(),!anyMiss);K.read++;if(L)L.words++;
+      tl.innerHTML='';slots(d);grow();pickPic(to());petals(sl);step++;trail();
+      $('hn').textContent=`You changed the ${chainPos(d,us.length)} sound!`;
+      const live=me();await tapSound(want);if(!live())return;
+      await stretchWord(us,live,i=>sl.querySelectorAll('.slot').forEach((s,j)=>s.classList.toggle('on',j===i)));
+      if(!live())return;sl.querySelectorAll('.slot').forEach(s=>s.classList.remove('on'));
+      await say(`${c[step]}!`,.85);if(!live())return;
+      busy=false;
+      if(step<c.length-1){await wait(900);if(live())link();return}
+      // the whole chain is made
+      K.chains=(+K.chains||0)+1;save();
+      $('ask').innerHTML=`You made ${c.length-1} new word${c.length===2?'':'s'}!`;$('hn').textContent='';ready();
+      add(praise());
+    }else{
+      // name the sound that's needed straight away (RESEARCH 4: immediate, specific feedback)
+      miss++;anyMiss=true;mark('u',want,false);shake(b);busy=true;const live=me();
+      await tapSound(x);if(!live()){busy=false;return}
+      await say(`The ${chainPos(d,us.length)} sound in ${to()} is`,.9);if(live())await tapSound(want);
+      if(miss>=2)tl.querySelector(`[data-c="${CSS.escape(want)}"]`)?.classList.add('hintme');
+      busy=false;
+    }
+  }
+  $('hear').onclick=async()=>{ctx();const live=me();if(to()){await say(from(),.8);if(live())await say(`to ${to()}`,.8)}else say(c[step],.8)};
+  setTimeout(async()=>{if(!sl.isConnected)return;slots();trail();$('ask').innerHTML=`This is <b>${esc(c[0])}</b>`;const live=me();await say(`This is ${c[0]}.`,.85);if(live())link()},250);
+}
+/* == end chains == */
+
 // ================= read a sentence =================
 function read(){
   leave();
@@ -1641,43 +1806,62 @@ function read(){
 }
 
 // ================= picture stories (decodable: only taught sounds plus a few tricky words) =================
+// q: a picture question about the story (recall). talk: one or two open questions for a grown-up and child to
+// talk about after it (story talk, RESEARCH 5). Both are spoken to the child, not read by them, so they are not
+// held to the level rule.
 const STORIES=[
  {t:'The red hen',c:'🐔',pages:[['meg has a red hen','👧🐔'],['the hen sat in the sun','🐔☀️'],['a big dog ran up','🐕💨'],['the hen hid in a log','🐔🪵'],['the dog did not get the hen','🐕❓']],
-  q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']]},
+  q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']],
+  talk:["Why do you think the hen hid in the log?", "What do you think the hen did when the dog went away?"]},
  {t:'A bug on a bus',c:'🐛',pages:[['a bug got on a bus','🐛🚌'],['the bus is red','🚌🔴'],['the bug sat on a hat','🐛🎩'],['the hat is in the mud','🎩🟤'],['the bug ran to bed','🐛🛏️']],
-  q:['What colour was the bus?',['🔴','red'],['🟢','green']]},
+  q:['What colour was the bus?',['🔴','red'],['🟢','green']],
+  talk:["Why do you think the bug ran to bed?", "If you got on a bus, where would you like it to go?"]},
  {t:'Pip the pup',c:'🐶',pages:[['pip is a pup','🐶'],['pip can dig in the mud','🐶🟤'],['pip has a bun','🐶🍞'],['mum got pip in a tub','👩🛁'],['pip is a fun pup','🐶❤️']],
-  q:['Where did Pip dig?',['🟤','in the mud'],['🌳','up a tree']]},
+  q:['Where did Pip dig?',['🟤','in the mud'],['🌳','up a tree']],
+  talk:["Why do you think Mum put Pip in the tub?", "What would you like to do with a pup like Pip?"]},
  {t:'The fox in the van',id:'The fox and the van',c:'🦊',pages:[['a red fox sat in a box','🦊📦'],['a vet has a van','🚐'],['the fox hid in the van','🦊🚐'],['the van got to a big hut','🚐🛖'],['a kid met the fox','🧒🦊']],
-  q:['Where did the fox hide?',['🚐','in the van'],['🛏️','in a bed']]},
+  q:['Where did the fox hide?',['🚐','in the van'],['🛏️','in a bed']],
+  talk:["Why do you think the fox hid in the van?", "What do you think the kid and the fox did next?"]},
  {t:'Jen has a yak',id:'Jen and the yak',c:'🐃',pages:[['jen has a pet yak','👧🐃'],['the big yak is wet','🐃💧'],['jen can sit on the yak','👧🐃'],['the yak can run to the top','🐃⛰️'],['jen has a nap on the yak','😴🐃☀️']],
-  q:['What pet does Jen have?',['🐃','a yak'],['🐕','a dog']]},
+  q:['What pet does Jen have?',['🐃','a yak'],['🐕','a dog']],
+  talk:["Why do you think the yak was wet?", "If you had a pet yak, what would you do with it?"]},
  {t:'The duck on the rock',id:'The duck and the ship',c:'🦆',pages:[['a duck sat on a rock','🦆🪨'],['a big ship hit the rock','🚢🪨'],['the duck got to the ship','🦆🌊'],['the duck can tug the ship','🦆🚢'],['the duck can sing a song to the ship','🦆🚢🎵']],
-  q:['Where did the duck sit?',['🪨','on a rock'],['🌳','in a tree']]},
+  q:['Where did the duck sit?',['🪨','on a rock'],['🌳','in a tree']],
+  talk:["Why do you think the duck sang a song to the ship?", "What do you think the ship did next?"]},
  {t:'A chick on the dish',id:'The king and the chick',c:'🤴',pages:[['the king has a dish of fish','🤴🐟'],['a chick sat on the dish','🐤🍽️'],['the chick got a bit of fish','🐤🐟'],['the king is not mad','🤴🙂'],['the king has fish with the chick','🤴🐤🐟']],
-  q:['What did the chick eat?',['🐟','fish'],['🍕','pizza']]},
+  q:['What did the chick eat?',['🐟','fish'],['🍕','pizza']],
+  talk:["Why do you think the king was not cross with the chick?", "Would you share your food with a little chick? Why?"]},
  // level 5: adjacent consonants, ff ll ss, and, plural -s. The ship story brings back the lines that
  // were simplified on 2026-12-17 because level 4 could not use them.
  {t:'Fluff and the crab',c:'🦀',pages:[['fluff is a cat','🐈'],['fluff can sniff a big crab','🐈🦀'],['the crab nips fluff','🦀🐈'],['fluff can jump up on the bed','🐈🛏️'],['fluff is cross with the crab','🐈😾'],['she will not sniff a crab','🐈🙅']],
-  q:['What nipped Fluff?',['🦀','a crab'],['🐕','a dog']]},
+  q:['What nipped Fluff?',['🦀','a crab'],['🐕','a dog']],
+  talk:["Why do you think the crab nipped Fluff?", "What will Fluff do next time she sees a crab?"]},
  {t:'Camp on the hill',c:'🏕️',pages:[['mum and dad got in the van','👩👨🚐'],['the van went up a hill','🚐⛰️'],['dad set up the tent','⛺'],['mum lit the lamp','💡'],['a frog hid in the tent','🐸⛺'],['the frog had a sip of milk','🐸🥛']],
-  q:['What hid in the tent?',['🐸','a frog'],['🐈','a cat']]},
+  q:['What hid in the tent?',['🐸','a frog'],['🐈','a cat']],
+  talk:["Why do you think the frog hid in the tent?", "If you went camping, what would you take with you?"]},
  {t:'The ship got stuck',c:'🚢',pages:[['a big ship got stuck','🚢'],['the ship is stuck on the sand','🚢🏖️'],['a duck can swim to the ship','🦆🌊'],['the duck can help the ship','🦆🚢'],['the duck and the ship sing a song','🦆🚢🎵']],
-  q:['Who helped the ship?',['🦆','the duck'],['🐸','a frog']]},
+  q:['Who helped the ship?',['🦆','the duck'],['🐸','a frog']],
+  talk:["How do you think the duck helped the ship?", "Can you think of a time you helped someone?"]},
  // level 6: vowel teams ai ee igh oa, long and short oo
  {t:'The goat in the boat',c:'🐐',pages:[['a goat sat in a boat','🐐⛵'],['the boat had a red sail','⛵'],['rain fell on the goat','🌧️🐐'],['the goat had no coat','🐐🥶'],['a sheep got the goat a coat','🐑🧥'],['the goat sat in the boat in a green coat','🐐🧥⛵']],
-  q:['What did the sheep get for the goat?',['🧥','a coat'],['🍕','a pizza']]},
+  q:['What did the sheep get for the goat?',['🧥','a coat'],['🍕','a pizza']],
+  talk:["Why did the goat need a coat?", "Why do you think the sheep helped the goat?"]},
  {t:'Night at the zoo',c:'🌙',pages:[['the moon is up','🌙'],['it is night at the zoo','🌃🦁'],['a cook has a big pot of food','🧑‍🍳🍲'],['a chimp took a spoon','🐒🥄'],['the chimp had the food','🐒🍽️'],['the cook can see the chimp in a tree','🧑‍🍳🐒🌳']],
-  q:['What did the chimp take?',['🥄','a spoon'],['📖','a book']]},
+  q:['What did the chimp take?',['🥄','a spoon'],['📖','a book']],
+  talk:["Why do you think the chimp took the spoon?", "What do you think the cook said to the chimp?"]},
  {t:'The snail and the train',c:'🐌',pages:[['a snail sat on a rail','🐌🛤️'],['a big train is on the track','🚆'],['the snail can see the light','🐌💡'],['the snail went to the green grass','🐌🌿'],['the train went past the snail','🚆🐌'],['the snail had a sleep in the rain','🐌😴🌧️']],
-  q:['Where did the snail go?',['🌿','to the grass'],['🏠','to a house']]},
+  q:['Where did the snail go?',['🌿','to the grass'],['🏠','to a house']],
+  talk:["Why do you think the snail went to the grass?", "Where do you think the train was going?"]},
  // level 7: ar or ur ow oi er
  {t:'A storm on the farm',c:'⛈️',pages:[['a cow is on the farm','🐄🚜'],['a storm hit the farm','⛈️🚜'],['the cow ran to the barn','🐄💨'],['the hen and the pig ran to the barn','🐔🐖'],['the storm went on and on','⛈️'],['then the sun was up','☀️'],['the cow went back to the farm','🐄🌞']],
-  q:['Where did the cow go in the storm?',['🛖','to the barn'],['🌊','to the sea']]},
+  q:['Where did the cow go in the storm?',['🛖','to the barn'],['🌊','to the sea']],
+  talk:["Why do you think the animals ran to the barn?", "What do you do when there is a storm?"]},
  {t:'The owl and the coin',c:'🦉',pages:[['an owl sat in an oak','🦉🌳'],['the owl can see a coin in the soil','🦉🪙'],['the owl got down to the soil','🦉⬇️'],['the owl took the coin','🦉🪙'],['now the owl has a coin','🦉🪙✨'],['the coin is for the owl','🪙🦉']],
-  q:['What did the owl find?',['🪙','a coin'],['🍎','an apple']]},
+  q:['What did the owl find?',['🪙','a coin'],['🍎','an apple']],
+  talk:["What do you think the owl will do with the coin?", "If you found a coin, what would you do with it?"]},
  {t:'The fox and the thorn',c:'🦊',pages:[['a fox ran in the wood','🦊🌲'],['the fox got a thorn in the foot','🦊🌵'],['it hurt a lot','🦊🤕'],['an owl can see the fox','🦉🦊'],['the owl can tug the thorn','🦉🌵'],['now the fox can run','🦊💨'],['the fox and the owl sit in the sun','🦊🦉☀️']],
-  q:['Who helped the fox?',['🦉','the owl'],['🐄','a cow']]}
+  q:['Who helped the fox?',['🦉','the owl'],['🐄','a cow']],
+  talk:["How do you think the fox felt with a thorn in its foot?", "Why do you think the owl helped the fox?"]}
 ].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
 // id keeps the old title for stories that were renamed, so saved re-read counts carry over
 const storyKey=s=>'story:'+(s.id||s.t);
@@ -1735,7 +1919,9 @@ function storyEnd(s){
   let got=false;
   app.querySelectorAll('[data-o]').forEach(btn=>btn.onclick=async()=>{
     if(got)return;
-    if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready()}
+    if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready();
+      // then story talk: open questions with no wrong answer
+      if(s.talk?.length&&btn.isConnected){await wait(400);if(btn.isConnected)storyTalk(s)}}
     else{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');say('Hmm, think about the story. Try again!')}
   });
   document.getElementById('again').onclick=()=>reread(s);
@@ -1799,14 +1985,40 @@ function rereadEnd(s,run){
     <p class="say">You read it again!</p>
     <p class="hint">${total===1?'That is your first time reading it again.':`You have read “${esc(s.t)}” again ${total} times.`} Every read makes reading smoother.</p>`
     :`<p class="say">The end! 📖</p><p class="hint">Tap every word as you read it to count this read.</p>`}
-    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl">${s.talk?.length?'<button id="talk">💬 Talk about it</button>':''}<button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
   </div></div>`;
   wireBack(L?menu:shelf);
   if(counted){if(flowerNow)grow();petals(document.getElementById('bf'));say(`You read it again! ${praise()}`);ready()}
+  const tk=document.getElementById('talk');if(tk)tk.onclick=()=>storyTalk(s);
   document.getElementById('again').onclick=()=>reread(s);
   document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
 }
 /* == end read it again == */
+
+/* == story talk == */
+// Language comprehension (RESEARCH 1 and 5): after the picture question, one or two open "why" or "what next"
+// questions for a grown-up and child to talk about together (dialogic reading's open-ended and distancing prompts).
+// Each is read aloud; there is no right answer, so nothing is marked, scored or saved, and nothing is recorded.
+function storyTalk(s){
+  leave();
+  const qs=s.talk||[];
+  app.innerHTML=`${top('💬 '+esc(s.t))}
+  <div class="stage">
+    <div class="pic talkpic">${s.c}</div>
+    <p class="say">Let's talk about it!</p>
+    <div class="talk">${qs.map((q,i)=>`<button class="big" data-q="${i}"><span aria-hidden="true">🔊</span> ${esc(q)}</button>`).join('')}</div>
+    <p class="adult talknote"><span aria-hidden="true">👪</span><span><b>Grown-ups:</b> a talk-together moment. There is no wrong answer. Listen, then ask “What makes you say that?” or add a little to what your child said.</span></p>
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+  </div>`;
+  wireBack(L?menu:shelf);
+  const btns=[...app.querySelectorAll('[data-q]')];
+  const ask=i=>{hush();silence();btns.forEach(b=>b.classList.toggle('on',+b.dataset.q===i));return say(qs[i],.9)};
+  btns.forEach(b=>b.onclick=()=>ask(+b.dataset.q));
+  setTimeout(()=>{if(btns[0]?.isConnected)ask(0)},300);
+  document.getElementById('again').onclick=()=>reread(s);
+  document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+}
+/* == end story talk == */
 
 // ================= heart words (tricky words, taught on purpose) =================
 // Heart words the child's level needs that they have not met yet, in teaching order
@@ -1901,19 +2113,30 @@ function warm(){
 }
 
 // ================= seedlings: letter sound cards =================
+// Sound first (RESEARCH 3). With "Names and sounds" on (per reader), each card shows the letter's name and its
+// sound in two separate parts: "This is B" lights the name part, then "it says /b/, ball" lights the sound part.
 function cards(){
   leave();
-  const list=SEEDS.filter(s=>s[0]<=K.level);let taps=0;const seen=new Set();
+  const list=SEEDS.filter(s=>s[0]<=K.level);let taps=0;const seen=new Set();const nm=!!K.nameCards;
   app.innerHTML=`${top('Letter sounds')}
-  <div class="stage"><div class="cards">${list.map(([,c,p],i)=>`<button class="card" data-i="${i}"><b>${c}</b><span>${p}</span></button>`).join('')}</div>
+  <div class="stage"><div class="seg nmseg" role="group" aria-label="Cards show"><button data-nm="0" aria-pressed="${!nm}">🔊 Sounds</button><button data-nm="1" aria-pressed="${nm}">🔤 Names and sounds</button></div>
+  <div class="cards${nm?' nmcards':''}">${list.map(([,c,p],i)=>nm
+    ?`<button class="card nmc" data-i="${i}" aria-label="${c.toUpperCase()}, says ${c}"><span class="cn"><small>name</small><em>${c.toUpperCase()}${c}</em></span><span class="cs"><small>sound 🔊</small><i><b>${c}</b> ${p}</i></span></button>`
+    :`<button class="card" data-i="${i}"><b>${c}</b><span>${p}</span></button>`).join('')}</div>
   ${L?'<div class="ctl"><button class="go next" id="nx">Next ➜</button></div>':''}</div>`;
   wireBack(menu);wireNext(cards);
+  app.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{K.nameCards=b.dataset.nm==='1';save();cards()});
+  let my=0;
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
-    const [,c,,word]=list[+b.dataset.i];
+    const [,c,,word]=list[+b.dataset.i],me=++my;
     b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
     seen.add(c);if(++taps%6===0){grow();petals(b)}
     if(L&&seen.size>=6)ready();
-    await tapSound(c);await say(word,.85);
+    if(!nm){await tapSound(c);await say(word,.85);return}
+    app.querySelectorAll('.nmc .on').forEach(e=>e.classList.remove('on'));
+    const cn=b.querySelector('.cn'),cs=b.querySelector('.cs');
+    cn.classList.add('on');abcHeard(c);await say(`This is ${c.toUpperCase()}.`,.85);cn.classList.remove('on');if(me!==my||!b.isConnected)return;
+    cs.classList.add('on');await say('It says',.9);await tapSound(c);await say(word,.85);cs.classList.remove('on');
   });
 }
 
@@ -2166,6 +2389,55 @@ function beats(){
 }
 // ================= end ears =================
 
+// ================= seedlings: letter names and the alphabet (== abc ==, roadmap #19) =================
+// Letter names come alongside sounds for the youngest, never instead of them (RESEARCH 3, letter names): the big
+// card keeps the name (left) and the sound (right) apart, and a sound is only played for letters on the child's
+// cards. "Say the ABC" says the 26 names in the rhythm of the alphabet song, lighting each letter.
+// Sprouts (Reading words) don't get this: they stay sound-first.
+// Each child keeps letters heard by name and how often they said the ABC (older saves have none: start empty).
+S.kids.forEach(k=>{if(!k.names||typeof k.names!=='object'||Array.isArray(k.names))k.names={};k.sung=+k.sung||0});
+function abcHeard(c){if(!K)return;K.names=K.names&&typeof K.names==='object'?K.names:{};K.names[c]=(K.names[c]||0)+1;save()}
+// pauses (ms) after a letter, in the rhythm of the song: ABCD EFG, HIJK LMNOP, QRS TUV, WX, Y and Z
+const ABC_GAP={d:250,g:700,k:250,p:700,s:250,v:700,x:350,y:0};
+function abc(){
+  leave();
+  const seeds=SEEDS.filter(s=>s[0]<=K.level),seed=c=>seeds.find(s=>s[1]===c);
+  let cur=seeds.length?seeds[0][1]:'a',taps=0,run=0,sang=false;const seen=new Set();
+  app.innerHTML=`${top('ABC')}
+  <div class="stage abc">
+    <div class="abcbig"><button class="abcn" id="an" aria-label="Letter name"><small>name</small><em id="anl"></em></button><button class="abcs" id="as" aria-label="Letter sound"><small>sound 🔊</small><i><b id="asl"></b> <span id="asp"></span></i></button></div>
+    <button class="big" id="sing">🎵 Say the ABC</button>
+    <div class="abcgrid" id="ag">${ABC.map(c=>`<button data-l="${c}" aria-label="${c.toUpperCase()}">${c.toUpperCase()}<small>${c}</small></button>`).join('')}</div>
+    ${L?'<div class="ctl"><button class="go next" id="nx">Next ➜</button></div>':''}
+  </div>`;
+  wireBack(menu);wireNext(abc);
+  const an=document.getElementById('an'),as=document.getElementById('as'),tiles=[...app.querySelectorAll('[data-l]')];
+  const pick=c=>{cur=c;document.getElementById('anl').textContent=c.toUpperCase()+c;const s=seed(c);
+    document.getElementById('asp').textContent=s?s[2]:'🌱';document.getElementById('asl').textContent=s?c:'';as.classList.toggle('later',!s);as.setAttribute('aria-label',s?'Letter sound':'Sound comes later');
+    tiles.forEach(t=>t.classList.toggle('cur',t.dataset.l===c))};
+  const light=(el,on)=>el&&el.classList.toggle('on',on);
+  const sayName=async c=>{light(an,true);abcHeard(c);await say(`${c.toUpperCase()}.`,.8);light(an,false)};
+  const saySound=async c=>{const s=seed(c);if(!s){await say('You will learn its sound later.',.9);return}light(as,true);await say('It says',.9);await tapSound(c);await say(s[3],.85);light(as,false)};
+  const stopSong=()=>{run++;tiles.forEach(t=>t.classList.remove('on'));light(an,false);light(as,false)};
+  const tap=async(c,full)=>{stopSong();hush();pick(c);const me=run;seen.add(c);
+    if(++taps%6===0){grow();petals(an)}if(L&&(seen.size>=4||sang))ready();
+    await say('This is',.9);if(me!==run)return;await sayName(c);if(me!==run||!full)return;if(seed(c))await saySound(c)};
+  tiles.forEach(t=>t.onclick=()=>{ctx();tap(t.dataset.l,true)});
+  an.onclick=()=>{ctx();stopSong();hush();sayName(cur)};
+  as.onclick=()=>{ctx();stopSong();hush();saySound(cur)};
+  document.getElementById('sing').onclick=async()=>{
+    ctx();stopSong();hush();const me=run;
+    for(const c of ABC){if(me!==run||!app.contains(an))return;
+      tiles.forEach(t=>t.classList.toggle('on',t.dataset.l===c));pick(c);
+      if(c==='z')await say('and',1);await say(c.toUpperCase(),.95);await wait(ABC_GAP[c]??60)}
+    if(me!==run)return;tiles.forEach(t=>t.classList.remove('on'));
+    K.sung=(+K.sung||0)+1;save();if(!sang){sang=true;grow();petals(document.getElementById('sing'))}
+    await say("That's the alphabet! Well done!",.9);if(L)ready()};
+  pick(cur);
+  setTimeout(()=>{if(app.contains(an))tap(cur,true)},250);
+}
+// ================= end abc =================
+
 // ================= works offline and installs to the home screen (ROADMAP #13, design rule 8) =================
 // sw.js saves the page and the sounds on the tablet. The page is always fetched fresh when the internet is on,
 // so a new version arrives on the next visit; the saved copy is used only offline.
@@ -2202,10 +2474,11 @@ function offInstall(){
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&Date.now()-OFF.loaded>36e5&&navigator.onLine&&!K&&app.querySelector('.kids')&&!app.querySelector('input,textarea'))location.reload()});
 
-const ACT={keys,blend,build,spell,read,heart,warm,cards,spy,shelf,story:()=>story()};
+const ACT={keys,blend,build,spell,chain,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
+ACT.abc=abc; // == abc ==
 home();
 }
 </script>
