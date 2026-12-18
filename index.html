@@ -199,6 +199,15 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .famres span.no{border:3px dashed var(--line);color:var(--soft)}
 .famkey{display:flex;gap:16px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
 /* == end family == */
+/* == alien == */
+.alien{width:clamp(110px,22vh,190px);height:auto;flex:none}
+.alword{font-size:clamp(72px,13vw,140px);font-weight:700;letter-spacing:.04em;line-height:1.1;background:var(--tile);border-radius:28px;box-shadow:0 6px 0 var(--line);padding:6px clamp(24px,4vw,48px);min-height:1.3em;display:grid;place-items:center}
+.alguide{font-size:16px;color:var(--soft);text-align:center;max-width:60ch}
+.alguide b{color:var(--ink)}
+.almark{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.almark button{font-size:24px;min-width:200px;min-height:72px}
+.alres span{font-size:26px}
+/* == end alien == */
 /* == backup == */
 .bkw{margin-top:0!important;display:flex;flex-direction:column;gap:10px;max-width:760px}.bkw h3{margin:12px 0 0;font-size:22px}
 .bkchk{display:flex;gap:12px;align-items:center;min-height:52px;font-size:17px;cursor:pointer}.bkchk input{width:28px;height:28px;flex:none}
@@ -448,6 +457,11 @@ function soundgardenCheck(){
   WORDS.forEach(x=>look('word',x.w,max));
   SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
   STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
+  // alien words (made-up words for the decoding check): taught at their own level, and not a word the app uses as real
+  const real=new Set([...REAL,...WORDS.map(x=>x.w),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  ALIEN_W.forEach(x=>{look(`alien word (level ${x.l})`,x.w,x.l);const l=wordLevel(x.w);
+    if(l<x.l)out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:`only needs level ${l}`});
+    if(real.has(x.w))out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:'a real word the app uses'})});
   // heart words must be listed in teaching order, with real heart parts
   HEART_ORDER.forEach((w,i)=>{const t=TRICKY[w],n=units(w).length;
     if(i&&t.l<TRICKY[HEART_ORDER[i-1]].l)out.push({where:'heart words',word:w,level:t.l,why:'listed after a word from a later level'});
@@ -509,7 +523,7 @@ const KEY='soundgarden.v1';
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{}});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let K=null,L=null,started=0,breakShown=false;
 const knownUnits=k=>{const s=[];for(let l=1;l<=k.level;l++)s.push(...LEVELS[l]);return s};
@@ -630,7 +644,7 @@ function editCard(k,i){
     <span class="lab2">Name</span><input type="text" id="nm" maxlength="16" value="${esc(k.name)}">
     <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
     <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
-    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.map(show).join(' ')}</b>`:''}</div>
+    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.map(show).join(' ')}</b>`:''}${alienLine(k)}</div>
     <div class="row"><button class="go" id="dn">Done</button></div>${famEditRow(k,i)}</div>`;
 }
 function wireEdit(i){
@@ -900,16 +914,17 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{}});
+const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[]});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
 const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet. Moving from another tablet? Use “Back up or move progress” below.</small>'}</button>`;
 function famWireHome(){const b=document.getElementById('famadd');if(b)b.onclick=()=>famAdd()}
-const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
+const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button><button data-falien="${i}">👽 Alien words</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
 function famWireEdit(i){
   const k=S.kids[i];
   const chk=document.querySelector('[data-fchk]');if(chk)chk.onclick=()=>{keepName(k);save();famCheck(i)};
+  const al=document.querySelector('[data-falien]');if(al)al.onclick=()=>{keepName(k);save();alien(i)}; // == alien ==
   const rm=document.querySelector('[data-frm]');if(!rm)return;
   rm.onclick=()=>{keepName(k);save();const card=rm.closest('.kid');
     card.innerHTML=`<div class="nm">Remove ${esc(k.name)}?</div>
@@ -1025,6 +1040,103 @@ function famCheck(i){
   }
 }
 /* == end family == */
+/* == alien == */
+// Alien words check (roadmap #21). A grown-up-led check with made-up words, like the alien words in England's
+// Year 1 phonics screening check: a child can't have memorised them, so reading one shows real sounding out
+// (RESEARCH 4, "Checking real decoding"). Every word uses only sounds and patterns taught at its level (soundgardenCheck checks this) and
+// none is a real word or sounds like one. The words are never practised in lessons, so the check stays fair.
+// The child sees no score and no timer, and a missed word is sounded out for them straight away.
+// Results are saved per reader in k.alien, oldest first, for the grown-ups' progress page:
+// {date:'YYYY-MM-DD', level, n, right, words:[[word,1|0],...]}. The last ALIEN_KEEP checks are kept.
+const ALIEN={1:'pim mip nid gop dop gom nop pid pag pon tid som og ip',
+  2:'heb bup fep lom fub hib lep bof teb nuf hof dut mef bem lut fim rop rel bim pem',
+  3:'jex vot wup yop zom kep jid vab wib yat zun kib vem yeb jop vux keb wug zab yix',
+  4:'shom chep thid zeck jick vock wung sheb chab thog shug thep yeng shick thack chog thub vish fath ruch',
+  5:'blim frup skob trem glap plon snid drem stup lomp dulk nust himp vond spuff grell bluzz frish clob jelp',
+  6:'faip jaip chaib jeet seeb leem heeg veesh vight zight shight goam zoab noap snoaf loob thoob zoof plaip frooch'};
+const ALIEN_W=[];for(const l in ALIEN)ALIEN[l].split(' ').forEach(w=>ALIEN_W.push({w,l:+l}));
+const ALIEN_KEEP=20,ALIEN_GOOD=.8; // the screening check's expected standard is 32 of 40
+// About half the words from the reader's newest level, the rest from earlier levels; easier levels first
+function alienPick(k,n){
+  const cur=shuffle(ALIEN_W.filter(x=>x.l===k.level)),low=shuffle(ALIEN_W.filter(x=>x.l<k.level));
+  const out=cur.slice(0,low.length?Math.ceil(n/2):n);const c=out.length;
+  out.push(...low.slice(0,n-out.length));if(out.length<n)out.push(...cur.slice(c,c+n-out.length));
+  return out.sort((x,y)=>x.l-y.l)}
+const alienSvg=i=>{const c=['#7bd389','#b388ff','#4fc3f7','#ffb74d','#f06292','#aed581'][i%6],e=1+i%3,xs=e===1?[50]:e===2?[38,62]:[32,50,68];
+  return`<svg class="alien" viewBox="0 0 100 112" aria-hidden="true"><path d="M34 24 24 7M66 24l10-17" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="7" r="5.5" fill="#ffe066"/><circle cx="76" cy="7" r="5.5" fill="#ffe066"/><ellipse cx="50" cy="100" rx="27" ry="12" fill="${c}"/><ellipse cx="50" cy="54" rx="37" ry="34" fill="${c}"/>${xs.map(x=>`<circle cx="${x}" cy="47" r="9" fill="#fff"/><circle cx="${x}" cy="49" r="4.5" fill="#1f2b20"/>`).join('')}<path d="M38 70q12 10 24 0" stroke="#1f2b20" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
+const alienDay=d=>bkDay(d+'T12:00');
+const alienLast=k=>Array.isArray(k.alien)&&k.alien.length?k.alien[k.alien.length-1]:null;
+// one line on the grown-ups card
+const alienLine=k=>{const a=alienLast(k);return a?`<br>Alien words: <b>${a.right} of ${a.n}</b> (level ${a.level}, ${alienDay(a.date)})`:''};
+function alien(i){
+  leave();K=null;L=null;
+  const k=S.kids[i];if(!k)return home();
+  const R={q:[],res:[]},nm=esc(k.name),max=Math.min(20,ALIEN_W.filter(x=>x.l<=k.level).length);let n=Math.min(10,max);
+  const head=(title,back='Back')=>`<div class="top"><button class="back" id="bk" aria-label="${back}">←</button><h2 class="grow">${title}</h2></div>`;
+  function intro(){const last=alienLast(k);
+    app.innerHTML=`${head('Alien words: '+nm)}
+    <div class="stage"><div class="famform" style="max-width:680px">
+      <div style="display:flex;justify-content:center">${alienSvg(0)}</div>
+      <p class="say">Is ${nm} really sounding words out?</p>
+      <div class="how"><p>Each word is the name of a made-up alien, built only from sounds ${nm} has learned (up to level ${k.level}). ${nm} can't have seen these words before, so reading them shows real sounding out, not remembering.</p><ol>
+        <li>Sit with ${nm} and say: “These are names of aliens. They aren't real words, so sound them out.”</li>
+        <li>${nm} reads each name out loud. Sounding it out first is fine. Tap <b>✓ Read it</b> if they said every sound and put them together, or <b>Not yet</b>, and the app sounds it out for them.</li>
+        <li>No timer, and ${nm} sees no score. About 3 minutes. Results stay on this tablet.</li>
+      </ol>${last?`<p>Last time: <b>${last.right} of ${last.n}</b> on ${alienDay(last.date)}.</p>`:''}</div>
+      ${max>10?`<span class="lab2">How many words</span><div class="seg" id="alnum"><button data-n="10" aria-pressed="${n===10}">10 words</button><button data-n="${max}" aria-pressed="${n===max}">${max} words</button></div>`:''}
+      <div class="row" style="justify-content:center"><button class="go big" id="algo">Start</button></div>
+    </div></div>`;
+    document.getElementById('bk').onclick=()=>home(i);
+    app.querySelectorAll('#alnum [data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;intro()});
+    document.getElementById('algo').onclick=()=>{ctx();R.q=alienPick(k,n);R.res=[];item()}}
+  function item(){
+    if(!R.q.length)return result();
+    const it=R.q.shift(),w=it.w,us=units(w),no=R.res.length+1,tot=no+R.q.length;
+    const notes=[];if(us.some(u=>u==='oo'||u==='oo-short'))notes.push('oo can say <i>moon</i> or <i>book</i>: either is right');if(us.includes('th'))notes.push('th can be soft (<i>thin</i>) or buzzy (<i>this</i>): either is right');
+    app.innerHTML=`${head('Alien words','Stop the check')}
+    <div class="stage">
+      <p class="hint">${no} of ${tot}</p>
+      ${alienSvg(no)}
+      <div class="alword" id="alw" lang="zxx">${esc(w)}</div>
+      <p class="alguide">For the grown-up: <b>${us.map(show).join(' · ')}</b>${notes.map(t=>'. '+t).join('')}</p>
+      <div class="almark" id="alm"><button class="go" id="alok">✓ Read it</button><button id="alno">Not yet</button></div>
+    </div>`;
+    document.getElementById('bk').onclick=()=>{leave();result()};
+    let done=false;
+    document.getElementById('alok').onclick=()=>{if(done)return;done=true;R.res.push([w,1,it.l]);say(pickR(['Yes!','Great!','Well done!']));item()};
+    document.getElementById('alno').onclick=async()=>{if(done)return;done=true;R.res.push([w,0,it.l]);
+      const box=document.getElementById('alw'),m=document.getElementById('alm');
+      box.className='word';box.innerHTML=us.map(c=>`<div class="lt ${cls(c)}">${show(c)}</div>`).join('');m.innerHTML='';
+      const lts=[...box.children],live=()=>box.isConnected;
+      await stretchWord(us,live,j=>lts.forEach((l,x)=>l.classList.toggle('on',x===j)));
+      if(!live())return;lts.forEach(l=>l.classList.remove('on'));
+      m.innerHTML='<button class="go" id="alnx">Next ➜</button>';document.getElementById('alnx').onclick=()=>{leave();item()}};
+  }
+  function result(){
+    leave();
+    if(!R.res.length)return home(i);
+    const res=R.res;R.res=[];
+    const right=res.filter(r=>r[1]).length,nn=res.length,miss=res.filter(r=>!r[1]).map(r=>r[0]),prev=alienLast(k);
+    k.alien=Array.isArray(k.alien)?k.alien:[];
+    k.alien.push({date:dayKey(),level:k.level,n:nn,right,words:res.map(r=>[r[0],r[1]])});
+    if(k.alien.length>ALIEN_KEEP)k.alien.splice(0,k.alien.length-ALIEN_KEEP);save();
+    const teams=[...new Set(miss.flatMap(w=>units(w).filter(u=>u.length>1).map(show)))],side=miss.some(w=>wordPatterns(w).includes('adjacent'));
+    const good=right>=nn*ALIEN_GOOD;
+    app.innerHTML=`${head('Alien words: '+nm)}
+    <div class="stage"><div class="famform" style="align-items:center;text-align:center">
+      <p class="say">${nm} read ${right} of ${nn} alien words.</p>
+      <div class="famres alres">${res.map(([w,ok])=>`<span class="${ok?'':'no'}" aria-label="${w} ${ok?'read':'not yet'}">${w}</span>`).join('')}</div>
+      <div class="famkey"><span>Solid box: read it</span><span>Dashed box: not yet</span></div>
+      <p class="stats" style="font-size:18px">${good?`${nm} is sounding out new words well at level ${k.level}. Reading words they've never seen is the skill that matters.`:`${nm} is still learning to sound out words they haven't seen before. <b>Slide to blend</b> and <b>Say it, spell it</b> help most. If ${nm} reads the words in lessons easily but not these, they may be remembering words rather than sounding them out.`}${teams.length?` The missed words had the sound${teams.length>1?'s':''} <b>${teams.join(', ')}</b> in them: worth a little extra practice.`:''}${side?' Some missed words had two sounds side by side (like <i>frog</i>).':''}</p>
+      ${prev?`<p class="stats">Last time: ${prev.right} of ${prev.n} (level ${prev.level}, ${alienDay(prev.date)}).</p>`:''}
+      <div class="row" style="justify-content:center"><button class="go" id="aldone">Done</button></div>
+    </div></div>`;
+    document.getElementById('bk').onclick=()=>home(i);
+    document.getElementById('aldone').onclick=()=>home(i);
+  }
+  intro();
+}
+/* == end alien == */
 
 
 // ================= menu =================
