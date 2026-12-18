@@ -90,6 +90,12 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .tiles button.used{visibility:hidden}
 .hintme{animation:glow 1s ease-in-out infinite;background:var(--hl)!important;color:#1f2b20}
 @keyframes glow{50%{transform:translateY(-6px)}}
+/* == dictation == */
+.dict-help{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dict-help button{font-size:22px;min-height:72px}
+.slot.cur{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 22%,transparent)}
+.slot.on{background:var(--hl);color:#1f2b20;transform:translateY(-6px);transition:transform .15s,background .15s}
+/* == end dictation == */
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .sent{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:960px}
@@ -486,7 +492,7 @@ const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('re
 
 // ================= lesson =================
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',3],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',2],['heart',1],['story',1]],seedlings:[['cards',1],['spy',4]]};
+const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['cards',1],['spy',4]]};
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -536,10 +542,11 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}</div>
   <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><a href="https://github.com/deandavis182/sound-garden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="font-size:16px">Ideas or problems? Tell us</a></div>`;
+   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
+  document.getElementById('mailb').onclick=mailUs;
   if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
 }
@@ -561,6 +568,13 @@ function wireEdit(i){
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
 
+// Feedback email. The address is put together only when a grown-up taps the button,
+// so it never sits in the page source where spam bots harvest addresses.
+function mailUs(){
+  const a=['info','sound-garden'].join('@')+'.org';
+  const t=document.getElementById('mailt');if(t)t.textContent='Email '+a;
+  location.href='mailto:'+a+'?subject='+encodeURIComponent('Sound Garden feedback');
+}
 // What the grown-ups box says about the letter sounds
 function sndLine(){const n=LIST.filter(x=>REC[x[0]]).length,m=LIST.filter(x=>!REC[x[0]]).filter(x=>rawMissing&&!RAW[x[0]]&&!DEF[x[0]]).length;
   return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}`}
@@ -614,9 +628,9 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
    :[['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
-  acts.push(['trace','✍️','Trace a letter','Hear it, then write it']); // == trace ==
+  acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
@@ -772,6 +786,85 @@ function build(){
     }
   });
 }
+
+// ================= say it, spell it (dictation) =================
+/* == dictation == */
+// Segmenting to spell (RESEARCH 2.4): the child hears a word, never sees it, and builds it sound by
+// sound from tiles. The picture is there for meaning only; the spelling is never shown until it is built.
+// Tiles are the word's sounds plus a few taught sounds that are easy to mix up with them (b/d, e/i, m/n...),
+// so the child has to listen to each sound. A tile that sounds the same as one in the word (c, k and ck;
+// l and ll) is never a distractor, so every word has one right answer.
+const DICT_NEAR={a:['e','u','o'],e:['i','a','u'],i:['e','a'],o:['u','a'],u:['o','a'],b:['d','p'],d:['b','t'],p:['b','t'],t:['d','p'],
+  m:['n'],n:['m','ng'],g:['c','d'],c:['g','t'],f:['v','th'],v:['f','b'],s:['z','sh'],z:['s'],r:['l','w'],l:['r'],w:['r','v'],h:['f'],
+  j:['ch','g'],y:['l'],sh:['ch','s'],ch:['sh','j'],th:['f','v'],ng:['n','g']};
+function dictTiles(us){
+  const ids=new Set(us.map(sid)),pool=knownUnits(K).filter(u=>u!=='x'&&!ids.has(sid(u))),take=[];
+  const add1=u=>{if(take.length<3&&pool.includes(u)&&!take.some(x=>sid(x)===sid(u)))take.push(u)};
+  shuffle(us).forEach(u=>add1(shuffle(DICT_NEAR[sid(u)]||[]).find(x=>pool.includes(x)&&!take.some(t=>sid(t)===sid(x)))));
+  shuffle(pool).forEach(add1);
+  return shuffle([...us,...take]);
+}
+// Say a word slowly, sound by sound with no gaps ("mmmaaap"), the way the ladybug blends it.
+// on(i) is called as each sound starts, so the built word can light up as it plays back.
+async function stretchWord(us,live,on){
+  if(ctx()&&!us.every(u=>has(sid(u))))await until(loadDefaults(),2500);
+  for(let i=0;i<us.length;i++){if(!live())return;on?.(i);const id=sid(us[i]);
+    if(has(id)&&ctx()){const d=playRec(id,STRETCHY.has(id));await wait(STRETCHY.has(id)?650:Math.min(d,.45)*1000+60)}
+    else await fallback(us[i])}
+  if(live())stopRec(.06);await wait(250);
+}
+function spell(){
+  leave();
+  const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w),tiles=dictTiles(us);
+  app.innerHTML=`${top('Say it, spell it')}
+  <div class="stage">
+    <div class="row" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div>
+      <div class="dict-help"><button id="hear" class="big">🔊 Hear it</button><button id="slow">🐢 Say it slowly</button></div></div>
+    <div class="slots">${us.map((_,i)=>`<div class="slot${i?'':' cur'}" id="s${i}"></div>`).join('')}</div>
+    <p class="hint" id="hn">Listen to the word. Tap its sounds in order.</p>
+    <div class="tiles">${tiles.map(c=>`<button data-c="${c}" class="${cls(c)}">${c}</button>`).join('')}</div>
+    <div class="ctl"><button class="go next" id="nx">Next word</button></div>
+  </div>`;
+  wireBack(menu);wireNext(spell);
+  let pos=0,busy=false,miss=0,anyMiss=false,gen=0;
+  const me=()=>{const my=++gen;hush();silence();return()=>gen===my&&document.getElementById('s0')};
+  const hear=async()=>{const live=me();await say(w,.75);return live};
+  const slow=async()=>{const live=me();await stretchWord(us,live);if(live())say(w,.8)};
+  const slots=us.map((_,i)=>document.getElementById('s'+i));
+  const cur=()=>slots.forEach((s,i)=>s.classList.toggle('cur',i===pos));
+  document.getElementById('hear').onclick=()=>{ctx();hear()};
+  document.getElementById('slow').onclick=()=>{ctx();slow()};
+  setTimeout(async()=>{if(!slots[0].isConnected)return;const live=me();await say('Spell',.9);if(live())await say(w,.75)},250);
+  // the slot of the sound to find next: "first", "last" or "next"
+  const which=()=>pos===0?'first':pos===us.length-1?'last':'next';
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{
+    if(pos>=us.length||busy||b.classList.contains('used'))return;
+    const c=b.dataset.c;gen++;
+    if(sid(c)===sid(us[pos])){
+      slots[pos].textContent=us[pos];slots[pos].className='slot full '+cls(us[pos]);b.classList.add('used');
+      app.querySelectorAll('.hintme').forEach(x=>x.classList.remove('hintme'));
+      mark('u',us[pos],true);pos++;miss=0;cur();
+      if(pos<us.length){tapSound(c);return}
+      // built: hear it blended back, sound by sound and then the whole word
+      busy=true;mark('w',w,!anyMiss);K.read++;if(L)L.words++;grow();
+      document.getElementById('hn').textContent='You spelled it! Listen:';
+      const live=me();await wait(300);
+      await stretchWord(us,live,i=>{slots.forEach(s=>s.classList.remove('on'));slots[i].classList.add('on')});
+      if(!slots[0].isConnected)return;
+      slots.forEach(s=>s.classList.add('on'));petals(document.querySelector('.slots'));busy=false;ready();
+      if(live())await say(`${w}! ${praise()}`,.85);
+    }else{
+      // say the sound they are missing, not just "try again" (RESEARCH 4: immediate, specific feedback)
+      miss++;anyMiss=true;mark('u',us[pos],false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+      busy=true;const live=me();
+      await tapSound(c);if(!live()){busy=false;return}
+      await say(`The ${which()} sound in ${w} is`,.9);if(live())await tapSound(us[pos]);
+      if(miss>=2)[...app.querySelectorAll('[data-c]')].find(x=>sid(x.dataset.c)===sid(us[pos])&&!x.classList.contains('used'))?.classList.add('hintme');
+      busy=false;
+    }
+  });
+}
+/* == end dictation == */
 
 // ================= read a sentence =================
 function read(){
@@ -1156,7 +1249,7 @@ function trace(pick,again){
 }
 // ================= end trace =================
 
-const ACT={keys,blend,build,read,heart,warm,cards,spy,shelf,story:()=>story()};
+const ACT={keys,blend,build,spell,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 home();
