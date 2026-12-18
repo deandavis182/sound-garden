@@ -181,8 +181,12 @@ const LIST=[['s','sun',1],['a','apple',1],['t','top',0],['p','pig',0],['i','inse
 const STRETCHY=new Set(LIST.filter(x=>x[2]).map(x=>x[0]));
 const ALIAS={k:'c',ck:'c',q:'qu'};
 const sid=k=>ALIAS[k]||k;
-// What the speaking voice says for a sound that has no recording yet
-const SND={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'ffff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz',sh:'shh',ch:'ch',th:'thh',ck:'kuh',ng:'ng',qu:'kwuh',er:'er',ar:'ar',or:'or',ee:'ee',oo:'oo'};
+// What the speaking voice says for a sound only when no recording can play (no Web Audio, or the file did not load).
+// Only sounds a voice can say purely are listed: stretchy sounds and vowels ('uh' is the real u sound, as in umbrella).
+// Bouncy sounds (b c d g h j p t w y qu ch) have no spoken spelling without an added "uh", so they stay silent
+// rather than teach "buh" or "tuh" (RESEARCH §2.2, design rule 2).
+const SND={a:'ah',e:'eh',i:'ih',o:'aw',u:'uh',f:'ffff',l:'lll',m:'mmm',n:'nnn',r:'rrr',s:'sss',v:'vvv',z:'zzz',x:'ks',sh:'shh',th:'thh',ng:'ng',er:'er',ar:'ar',or:'or',ee:'ee',oo:'oo'};
+const fallback=(k,queue)=>{const t=SND[sid(k)];return t?(queue?add(t,.85):say(t,.85)):wait(250)};
 
 const AU={c:null,mix:null};
 function ctx(){
@@ -196,7 +200,11 @@ const REC={};
 // built-in sounds shipped with the app (used until a grown-up records their own)
 const DEF={};
 const decodeP=ab=>new Promise((res,rej)=>{const p=AU.c.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
-function loadDefaults(){if(loadDefaults.p)return loadDefaults.p;return loadDefaults.p=Promise.all(LIST.map(async([k])=>{try{const r=await fetch('sounds/'+k+'.mp3');if(!r.ok)return;const b=await decodeP(await r.arrayBuffer());DEF[k]={sr:b.sampleRate,data:b.getChannelData(0).slice()}}catch(e){}}))}
+// Download the built-in sound files as soon as the page opens; they are decoded once audio is allowed (first tap)
+const RAW={};let rawMissing=null;
+const rawP=Promise.all(LIST.map(([k])=>fetch('sounds/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)RAW[k]=b}).catch(()=>{}))).then(()=>{rawMissing=LIST.filter(([k])=>!RAW[k]).length});
+function loadDefaults(){if(loadDefaults.p)return loadDefaults.p;return loadDefaults.p=rawP.then(()=>Promise.all(LIST.map(async([k])=>{const ab=RAW[k];if(!ab)return;delete RAW[k];try{const b=await decodeP(ab);DEF[k]={sr:b.sampleRate,data:b.getChannelData(0).slice()}}catch(e){}})))}
+const until=(p,ms)=>Promise.race([p,wait(ms)]);
 const DB=(()=>{let p=null;
   const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('soundgarden',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const tx=(fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('rec','readwrite');fn(t.objectStore('rec'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
@@ -205,10 +213,42 @@ const DB=(()=>{let p=null;
 })();
 const recReady=DB.all().then(o=>{for(const k in o)REC[k]={sr:o[k].sr,data:o[k].data}}).catch(()=>{});
 const has=k=>!!(REC[sid(k)]||DEF[sid(k)]);
+// Pure sounds (RESEARCH §2.2): tidy a sound once before it plays. The saved recording is never changed.
+// - Bouncy: keep only a short burst of voicing after the voice starts (50 ms; 100 ms for the glides w and y),
+//   so a trailing "uh" is clipped off. Voiceless sounds (p t c h ch x) have no voicing and are left alone.
+// - Stretchy: keep the longest unbroken stretch, so a file that says the sound more than once plays it once.
+// Returns {d, cut} where cut says what was trimmed ('' if nothing).
+const GLIDE=new Set(['w','y']);
+function pure(id,sr,d){
+  const F=Math.floor(sr*.01),nf=Math.floor(d.length/F);if(nf<4)return{d,cut:''};
+  const rms=new Float32Array(nf);let pk=0;
+  for(let f=0;f<nf;f++){let s=0;for(let i=f*F;i<(f+1)*F;i++)s+=d[i]*d[i];rms[f]=Math.sqrt(s/F);pk=Math.max(pk,rms[f])}
+  if(!pk)return{d,cut:''};
+  const loud=f=>rms[f]>pk*.05,fade=(a,e,inToo)=>{const o=d.slice(a,e),m=Math.min(Math.floor(sr*.02),o.length>>2);for(let i=0;i<m;i++){if(inToo)o[i]*=i/m;o[o.length-1-i]*=i/m}return o};
+  if(STRETCHY.has(id)){
+    const segs=[];let s=-1,q=0;
+    for(let f=0;f<=nf;f++){if(f<nf&&loud(f)){if(s<0)s=f;q=0}else if(s>=0&&(++q>=5||f===nf)){segs.push([s,f-q+1]);s=-1;q=0}}
+    if(segs.length<2)return{d,cut:''};
+    const [a,e]=segs.reduce((b,x)=>x[1]-x[0]>b[1]-b[0]?x:b),pad=2;
+    return{d:fade(Math.max(0,(a-pad)*F),Math.min(d.length,(e+pad)*F),1),cut:`kept the longest of ${segs.length} parts`};
+  }
+  // voicing: the waveform repeats at a speaking pitch (70-400 Hz) in a loud 25 ms window
+  const W=Math.floor(sr*.025),lo=Math.floor(sr/400),hi=Math.floor(sr/70),st=sr>24000?2:1;
+  const voiced=f=>{const a=f*F;if(!loud(f)||a+W>d.length)return false;let m=0;for(let i=a;i<a+W;i+=st)m+=d[i];m/=W/st;
+    let e0=0;for(let i=a;i<a+W;i+=st)e0+=(d[i]-m)**2;if(!e0)return false;
+    for(let L=lo;L<=hi;L+=st){let s=0;for(let i=a;i+L<a+W;i+=st)s+=(d[i]-m)*(d[i+L]-m);if(s/e0>.6)return true}return false};
+  let v0=-1;for(let f=0;f<nf;f++)if(voiced(f)){v0=f;break}
+  if(v0<0)return{d,cut:''};
+  let last=nf-1;while(last>0&&!loud(last))last--;
+  const e=v0+(GLIDE.has(id)?10:5);
+  if(e>=last)return{d,cut:''};
+  return{d:fade(0,(e+2)*F),cut:`clipped ${Math.round((d.length-(e+2)*F)/sr*1000)} ms of vowel`};
+}
 // Build playable buffers; a stretchy sound gets a seamless loop cut from its steady middle
 function prep(id){
   const r=REC[id]||DEF[id];if(!r)return null;if(r.buf)return r;const c=ctx();if(!c)return null;
-  const d=r.data,n=d.length,mk=a=>{const b=c.createBuffer(1,a.length,r.sr);b.getChannelData(0).set(a);return b};
+  if(!r.p)r.p=pure(id,r.sr,r.data);
+  const d=r.p.d,n=d.length,mk=a=>{const b=c.createBuffer(1,a.length,r.sr);b.getChannelData(0).set(a);return b};
   r.buf=mk(d);
   if(STRETCHY.has(id)&&n>r.sr*.3){
     const a=Math.floor(n*.3),e=Math.floor(n*.72),X=Math.min(Math.floor(r.sr*.06),Math.floor((e-a)/3));
@@ -233,12 +273,17 @@ function playRec(id,hold){
 // Play a sound once. Resolves when done.
 async function tapSound(k){
   const id=sid(k);hush();
+  // the first tap can come before the built-in sounds are ready: wait for them rather than use the speaking voice
+  if(!has(id)&&ctx())await until(loadDefaults(),2500);
   if(has(id)&&ctx()){const d=playRec(id,false);await wait(Math.min(d,1.3)*1000);if(d>1.3)stopRec(.06);await wait(60);return}
-  await say(SND[k]||SND[id]||k,.85);
+  await fallback(k);
 }
-// Hold a sound while a finger is down
-let held=null;
-function holdStart(k){const id=sid(k);hush();if(has(id)&&ctx()){held=id;playRec(id,true)}else say(SND[k]||SND[id]||k,.85)}
+// Hold a sound while a finger is down. Bouncy sounds play once, however long the finger stays down.
+let held=null,press=0;
+function holdStart(k){const id=sid(k),my=++press;hush();held=id;
+  if(has(id)&&ctx()){playRec(id,true);return}
+  if(!ctx()){fallback(k);return}
+  until(loadDefaults(),2500).then(()=>{if(press!==my)return;if(has(id))playRec(id,held===id);else fallback(k)})}
 function holdEnd(){if(held){if(STRETCHY.has(held))stopRec(.05);held=null}}
 const silence=()=>{stopRec(.03);held=null};
 
@@ -321,6 +366,16 @@ function soundgardenCheck(){
     if(!t.h.length||t.h.some(j=>j<0||j>=n))out.push({where:'heart words',word:w,level:t.l,why:'heart part does not match the word'})});
   return out}
 window.soundgardenCheck=soundgardenCheck;
+// Grown-up/dev check for pure sounds (RESEARCH 2.2). Run await soundgardenSounds() in the browser console:
+// one row per letter sound, with where it comes from, how long it plays, what the tidy-up trimmed,
+// and what the speaking voice says if no recording can play ('silent' for bouncy sounds).
+async function soundgardenSounds(){
+  if(ctx())await loadDefaults();
+  return LIST.map(([k,w,st])=>{const r=REC[k]||DEF[k],p=r&&(r.p||(r.p=pure(k,r.sr,r.data)));
+    return{sound:k,as_in:w,kind:st?'stretchy':'bouncy',source:REC[k]?'your voice':DEF[k]?'built-in':'missing',
+      file_ms:r?Math.round(r.data.length/r.sr*1000):0,plays_ms:p?Math.round(p.d.length/r.sr*1000):0,trimmed:p?p.cut:'',
+      no_recording:SND[k]?`says "${SND[k]}"`:'silent'}})}
+window.soundgardenSounds=soundgardenSounds;
 const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pin','📌'],['dog','🐕'],['tap','🚰'],['can','🥫'],['cap','🧢'],['pot','🍲'],
 ['hat','🎩'],['bat','🦇'],['rat','🐀'],['sun','☀️'],['bus','🚌'],['bug','🐛'],['cup','☕'],['nut','🥜'],['hen','🐔'],['bed','🛏️'],['net','🥅'],['ten','🔟'],['leg','🦵'],['log','🪵'],['red','🔴'],['bun','🍞'],
 ['fox','🦊'],['box','📦'],['six','6️⃣'],['van','🚐'],['web','🕸️'],['kid','🧒'],['yak','🐃'],['jam','🍓'],['zip','🤐'],
@@ -434,7 +489,7 @@ function slider(track,tiles,us,onDone){
   const reset=()=>{lit=0;cur=null;tiles.forEach(l=>l.classList.remove('on'));place(0)};
   place(0);
   const enter=i=>{const u=us[i];tiles[i].classList.add('on');const id=sid(u);
-    if(has(id)&&ctx())playRec(id,STRETCHY.has(id));else add(SND[u]||SND[id]||u,.85);
+    if(has(id)&&ctx())playRec(id,STRETCHY.has(id));else fallback(u,true);
     cur=u};
   const stopV=()=>{drag=false;if(cur&&STRETCHY.has(sid(cur)))stopRec(.05);cur=null};
   const move=e=>{
@@ -458,10 +513,11 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}</div>
   <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span>Letter sounds: built-in${LIST.some(x=>REC[x[0]])?`, ${LIST.filter(x=>REC[x[0]]).length} in your voice`:''}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><a href="https://github.com/deandavis182/sound-garden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="font-size:16px">Ideas or problems? Tell us</a></div>`;
+   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><a href="https://github.com/deandavis182/sound-garden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="font-size:16px">Ideas or problems? Tell us</a></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
+  if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
 }
 function editCard(k,i){
@@ -482,6 +538,10 @@ function wireEdit(i){
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
 
+// What the grown-ups box says about the letter sounds
+function sndLine(){const n=LIST.filter(x=>REC[x[0]]).length,m=LIST.filter(x=>!REC[x[0]]).filter(x=>rawMissing&&!RAW[x[0]]&&!DEF[x[0]]).length;
+  return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}`}
+
 // ================= grown-ups: record the letter sounds =================
 function recScreen(){
   leave();
@@ -493,7 +553,7 @@ function recScreen(){
       <ol>
         <li>Open Voice Memos (or any recorder) and read down the list below, in order.</li>
         <li><b>Stretchy sounds:</b> hold each one for about 2 seconds ("mmmmmm", "aaaaa" as in apple).</li>
-        <li><b>Bouncy sounds:</b> say them short and crisp, with no "uh" on the end ("t", not "tuh").</li>
+        <li><b>Bouncy sounds:</b> say them short and crisp, with no "uh" on the end ("t", not "tuh"). The app trims a little "uh" if it hears one, but a crisp sound works best.</li>
         <li>Leave a one-second pause between sounds. You can stop part way and do the rest later, one at a time.</li>
         <li>Save the memo to Files, then upload it here.</li>
       </ol>
