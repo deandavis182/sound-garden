@@ -24,7 +24,7 @@ Last updated: 2026-12-18 (dictation, letter tracing, any family and in-app recor
 8. [x] **Record sounds right in the app.** Tap Add next to a letter to record it with the microphone, and a guided walk-through that records every sound one by one, with playback and redo. File upload stays as a fallback. Requested by Dean. *Why:* pure, familiar sounds, RESEARCH §2.2; makes recording easy enough that parents do it. [#33](https://github.com/deandavis182/sound-garden/issues/33)
 9. [x] **Back up and move progress.** Export and import a progress file so families don't lose progress when they change tablets. *Why:* design rule 8 keeps data on the device. [#24](https://github.com/deandavis182/sound-garden/issues/24)
 10. [x] **Read it again.** After a story, offer a second read with each word lighting up as the child taps it, and count re-reads in the garden. *Why:* repeated reading builds fluency, RESEARCH §5. [#9](https://github.com/deandavis182/sound-garden/issues/9)
-11. [ ] **Level 6: vowel teams, part 1.** ai, ee, igh, oa, oo (long and short). Needs new sounds for ai, igh, oa. *Why:* teaching order, RESEARCH §6. [#10](https://github.com/deandavis182/sound-garden/issues/10)
+11. [x] **Level 6: vowel teams, part 1.** ai, ee, igh, oa, oo (long and short). Needs new sounds for ai, igh, oa. *Why:* teaching order, RESEARCH §6. [#10](https://github.com/deandavis182/sound-garden/issues/10)
 12. [ ] **Level 7: vowel teams, part 2.** ar, or, ur, ow, oi, er, plus stories. *Why:* teaching order. [#11](https://github.com/deandavis182/sound-garden/issues/11)
 13. [ ] **Grown-ups' progress page.** Per child: sounds known, tricky sounds (already computed by `tricky()`), words read, stories finished, and a plain-English "what to practise next". *Why:* mastery before moving on, RESEARCH §4. [#12](https://github.com/deandavis182/sound-garden/issues/12)
 14. [ ] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Level 6: vowel teams, part 1 (#10). ai, ee, igh, oa and oo, with long oo (moon) and short oo (book) taught as two sounds with their own picture words. 35 words, 15 sentences and three stories (The goat in the boat, Night at the zoo, The snail and the train). The team-up pot takes three letters for igh, and Sound hunt now includes the new team sounds. No built-in recording exists yet for ai, igh, oa or short oo: the app asks a grown-up to record them and, until then, the speaking voice says ai, igh and oa. `soundgardenCheck()` now treats any other vowel pair (sea, pie) as untaught.
 
 - 2026-12-18: Read it again (#9). After a story, "🔁 Read it again" starts a second read: each word lights up as the child taps it and is said back, a stuck word can be tapped again to hear it sound by sound, and each finished page shows its picture and is read back smoothly. A re-read counts when most words were tapped; the first three re-reads of a story each day grow a flower. The story's shelf card shows "again N×" and the garden shows stories read again. No timers. Saved progress gains a per-reader `again` count and loads unchanged.
 
