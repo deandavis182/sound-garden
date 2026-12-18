@@ -151,6 +151,23 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
 .rr{display:grid;grid-template-columns:52px minmax(0,1fr) auto 52px auto 22px;gap:8px;align-items:center;background:var(--tile);border-radius:14px;padding:6px 10px;font-size:16px}
 .rr b{font-size:30px;text-align:center}.rr small{color:var(--soft)}.rr button{min-height:44px;padding:0;font-size:18px;border-radius:12px}.rr .btn{min-height:44px;font-size:15px;padding:0 10px;box-shadow:0 3px 0 var(--line)}.rr .ok{color:var(--go);font-weight:700}
+/* == family == */
+.famadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;border:4px dashed color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--card) 75%,transparent);border-radius:28px;font-size:26px;box-shadow:none}
+.famadd .ic{font-size:52px;line-height:1;color:var(--go)}
+.famadd small{font-size:16px;font-weight:400;color:var(--soft);max-width:32ch}
+.famform{width:100%;max-width:780px;display:flex;flex-direction:column;gap:10px}
+.famtr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.famtr button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;font-size:22px;border:4px solid transparent}
+.famtr button[aria-pressed=true]{border-color:var(--go);background:color-mix(in srgb,var(--go) 14%,var(--tile))}
+.famtr small{font-size:16px;font-weight:400;color:var(--soft)}
+.kid .fam button{flex:1;font-size:17px;padding:0 14px;min-height:56px}
+.famrm{color:var(--red)}
+.famns{font-size:18px;min-height:56px;color:var(--soft)}
+.famres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:820px}
+.famres span{min-width:60px;padding:4px 12px;border-radius:14px;background:var(--tile);font-size:30px;font-weight:700;text-align:center;border:3px solid var(--go)}
+.famres span.no{border:3px dashed var(--line);color:var(--soft)}
+.famkey{display:flex;gap:16px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
+/* == end family == */
 @media(max-width:760px){.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.work{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:640px){.pic{font-size:64px}.track{height:72px}.bug{width:60px;height:60px}.lt{height:84px;font-size:60px;min-width:70px}.act{min-height:96px}}
@@ -406,7 +423,9 @@ const MAXL={sprouts:5,seedlings:3};
 
 // ================= state =================
 const KEY='soundgarden.v1';
-let S={kids:[{name:'Reader 1',track:'sprouts'},{name:'Reader 2',track:'sprouts'},{name:'Little one',track:'seedlings'}]};
+// A new tablet starts with no readers: the home screen asks a grown-up to add them (family block below).
+// Saved readers and their progress load unchanged.
+let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
 S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -511,14 +530,15 @@ function home(edit=-1){
     <div class="nm">${esc(k.name)}</div><div class="tr">${k.track==='sprouts'?'Reading words':'Letter sounds'} · level ${k.level} · ${k.flowers} flower${k.flowers===1?'':'s'}</div>
     <div class="bed">${bed(k.flowers,14)}</div>
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
-  </div>`).join('')}</div>
+  </div>`).join('')}${famAddCard()}</div>
   <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
    <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><a href="https://github.com/deandavis182/sound-garden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="font-size:16px">Ideas or problems? Tell us</a></div>`;
-  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
   if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
+  famWireHome();
 }
 function editCard(k,i){
   const tr=tricky(k),max=MAXL[k.track];
@@ -527,7 +547,7 @@ function editCard(k,i){
     <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
     <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
     <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.join(' ')}</b>`:''}</div>
-    <div class="row"><button class="go" id="dn">Done</button></div></div>`;
+    <div class="row"><button class="go" id="dn">Done</button></div>${famEditRow(k,i)}</div>`;
 }
 function wireEdit(i){
   const k=S.kids[i];
@@ -535,6 +555,7 @@ function wireEdit(i){
   document.querySelectorAll('#lv [data-l]').forEach(b=>b.onclick=()=>{k.level=+b.dataset.l;k.levelAt=k.flowers;keepName(k);save();home(i)});
   const inp=document.getElementById('nm');const done=()=>{keepName(k);save();home()};
   document.getElementById('dn').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
+  famWireEdit(i);
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
 
@@ -584,6 +605,139 @@ function recScreen(){
   document.getElementById('wipe').onclick=async()=>{const b=document.getElementById('wipe');if(b.dataset.sure){for(const k in REC)delete REC[k];try{await DB.clear()}catch(e){}recScreen()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};
 }
 
+
+
+// ================= grown-ups: add, remove and place readers =================
+/* == family == */
+// Any family can set up its own readers (roadmap #8). Readers live in S.kids (localStorage soundgarden.v1),
+// and each reader's progress lives inside its own entry, so adding or removing one never touches another.
+// Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
+const FAM_MAX=8;
+const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[]});
+const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
+const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
+const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
+const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet.</small>'}</button>`;
+function famWireHome(){const b=document.getElementById('famadd');if(b)b.onclick=()=>famAdd()}
+const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
+function famWireEdit(i){
+  const k=S.kids[i];
+  const chk=document.querySelector('[data-fchk]');if(chk)chk.onclick=()=>{keepName(k);save();famCheck(i)};
+  const rm=document.querySelector('[data-frm]');if(!rm)return;
+  rm.onclick=()=>{keepName(k);save();const card=rm.closest('.kid');
+    card.innerHTML=`<div class="nm">Remove ${esc(k.name)}?</div>
+      <p class="stats">This deletes ${esc(k.name)}'s garden from this tablet: <b>${k.flowers} flower${k.flowers===1?'':'s'}</b>, <b>${k.lessons} lesson${k.lessons===1?'':'s'}</b> and everything they've practised. It can't be undone. Recorded letter sounds are shared by everyone and stay.</p>
+      <div class="row"><button class="go" id="fkeep">Keep ${esc(k.name)}</button><button class="famrm" id="fyes">Yes, remove</button></div>`;
+    document.getElementById('fkeep').onclick=()=>home(i);
+    document.getElementById('fyes').onclick=()=>{const j=S.kids.indexOf(k);if(j>=0)S.kids.splice(j,1);save();home()};
+    document.getElementById('fkeep').focus()};
+}
+// Add a reader: name, what they practise, and where to start (a level, or the sound check)
+function famAdd(){
+  leave();K=null;L=null;
+  let track='sprouts',level=1,name='';
+  const draw=()=>{
+    const sp=track==='sprouts',max=MAXL[track];
+    app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">Add a reader</h2></div>
+    <div class="stage" style="justify-content:flex-start"><div class="famform">
+      <label class="lab2" for="fnm">Name or nickname</label><input type="text" id="fnm" maxlength="16" autocomplete="off" placeholder="Reader ${S.kids.length+1}" value="${esc(name)}">
+      <span class="lab2">What they practise</span>
+      <div class="famtr">
+        <button data-t="sprouts" aria-pressed="${sp}"><span>📖 Reading words</span><small>Knows some letter sounds and is ready to blend them into words like <i>cat</i> and <i>ship</i>. Often ages 4 to 7.</small></button>
+        <button data-t="seedlings" aria-pressed="${!sp}"><span>🔤 Letter sounds</span><small>Just starting: hearing sounds and matching them to pictures. Often ages 2 to 4.</small></button>
+      </div>
+      <span class="lab2">Where to start</span>
+      <div class="seg" id="flv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${level===j+1}">Level ${j+1}</button>`).join('')}</div>
+      <p class="stats">Level ${level} sounds: <b>${famLevelSounds(track,level)}</b></p>
+      ${sp?`<p class="stats">Not sure? The <b>sound check</b> takes about 2 minutes. Your child hears a sound and taps its letter, and the app suggests a level. You can run it again any time from Grown-ups.</p>`:''}
+      <div class="row">${sp?`<button class="go" id="fchk">Add and do the sound check</button><button id="fadd">Add at level ${level}</button>`:`<button class="go" id="fadd">Add reader</button>`}</div>
+    </div></div>`;
+    const inp=document.getElementById('fnm');inp.oninput=()=>{name=inp.value};
+    document.getElementById('bk').onclick=()=>home();
+    app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{track=b.dataset.t;level=Math.min(level,MAXL[track]);draw()});
+    app.querySelectorAll('#flv [data-l]').forEach(b=>b.onclick=()=>{level=+b.dataset.l;draw()});
+    const make=()=>{const k=famNew(name.trim()||`Reader ${S.kids.length+1}`,track,level);S.kids.push(k);save();return S.kids.length-1};
+    document.getElementById('fadd').onclick=()=>{make();home()};
+    const c=document.getElementById('fchk');if(c)c.onclick=()=>famCheck(make());
+  };
+  draw();
+}
+// Sound check (placement): the child hears a sound and finds its letter among three. Four sounds per
+// level, from level 1 up; a level counts as known at 3 of 4. It stops at the first level that is not
+// yet known, so a beginner only hears a few sounds. The suggestion is the highest level whose sounds
+// the child knows, so lessons start with words built from sounds they are sure of (mastery before
+// moving on, RESEARCH 4). A miss is met with the right letter and its sound, never a buzzer
+// (immediate feedback, no loss states: RESEARCH 4, design rule 7).
+const FAM_PER=4,FAM_PASS=3,FAM_TOP=4;
+// k and ck sound like c, and x is two sounds, so they would make unfair choices
+const famPool=l=>LEVELS[l].filter(u=>!['k','ck','x'].includes(u));
+function famCheck(i){
+  leave();K=null;L=null;
+  const k=S.kids[i],R={lv:1,q:[],res:[]};if(!k)return home();
+  const fill=()=>{R.q=shuffle(famPool(R.lv)).slice(0,FAM_PER)};
+  const head=(title,back='Back')=>`<div class="top"><button class="back" id="bk" aria-label="${back}">←</button><h2 class="grow">${title}</h2></div>`;
+  app.innerHTML=`${head('Sound check: '+esc(k.name))}
+  <div class="stage"><div class="famform" style="max-width:640px">
+    <p class="say">Hand the tablet to ${esc(k.name)}.</p>
+    <div class="how"><ol>
+      <li>Tap <b>Start</b>. A sound plays, and ${esc(k.name)} taps the letter that makes it.</li>
+      <li>Let them answer on their own. If they don't know, tap <b>Not sure</b>. That's fine and helps the check.</li>
+      <li>It stops by itself once the sounds get new, about 2 minutes at most.</li>
+    </ol>
+    <p>${esc(k.name)} sees no score. You get a suggested level at the end, and you choose.</p></div>
+    <div class="row" style="justify-content:center"><button class="go big" id="fgo">Start</button></div>
+  </div></div>`;
+  document.getElementById('bk').onclick=()=>home(i);
+  document.getElementById('fgo').onclick=()=>{ctx();fill();item()};
+  const score=l=>R.res.filter(r=>r[2]===l&&r[1]).length;
+  function item(){
+    if(!R.q.length){if(score(R.lv)>=FAM_PASS&&R.lv<FAM_TOP){R.lv++;fill()}else return result()}
+    const ans=R.q.shift(),same=shuffle(famPool(R.lv)),lower=[];for(let l=1;l<R.lv;l++)lower.push(...famPool(l));
+    const others=[...same,...shuffle(lower)].filter((u,j,a)=>sid(u)!==sid(ans)&&a.indexOf(u)===j).slice(0,2),opts=shuffle([ans,...others]);
+    app.innerHTML=`${head('Sound check','Stop the sound check')}
+    <div class="stage">
+      <p class="say">Which letter makes this sound?</p>
+      <button id="hear" class="big">🔊 Hear the sound</button>
+      <div class="tiles">${opts.map(c=>`<button data-c="${c}" class="${cls(c)}">${c}</button>`).join('')}</div>
+      <button class="famns" id="fns">Not sure</button>
+    </div>`;
+    document.getElementById('bk').onclick=()=>{leave();result()};
+    const hear=()=>tapSound(ans);
+    document.getElementById('hear').onclick=()=>{ctx();hear()};setTimeout(hear,250);
+    let done=false;
+    const answer=async(c,b)=>{if(done)return;done=true;const ok=c===ans;R.res.push([ans,ok,R.lv]);
+      const right=app.querySelector(`[data-c="${ans}"]`);
+      if(ok){b.classList.add('go');await say(pickR(['Yes!','Great!','Got it!']))}
+      else{right?.classList.add('hintme');await tapSound(ans);await wait(500)}
+      if(right?.isConnected){leave();item()}};
+    app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c,b));
+    document.getElementById('fns').onclick=()=>answer(null,null);
+  }
+  function result(){
+    leave();
+    if(!R.res.length)return home(i);
+    let best=0;for(let l=1;l<=FAM_TOP;l++){if(R.res.some(r=>r[2]===l)&&score(l)>=FAM_PASS)best=l;else break}
+    const sug=Math.max(1,best),known=R.res.filter(r=>r[1]).map(r=>r[0]),missed=R.res.filter(r=>!r[1]).map(r=>r[0]);
+    // the check counts as practice, so sounds they missed come back a little more often in lessons
+    R.res.forEach(([u,ok])=>{const v=k.st.u[u]||(k.st.u[u]=[0,0]);v[ok?0:1]++});
+    k.check={date:new Date().toISOString().slice(0,10),known,missed,suggested:sug};save();
+    const few=score(1)<=1&&R.res.filter(r=>r[2]===1).length>=FAM_PER;
+    app.innerHTML=`${head('Sound check: '+esc(k.name))}
+    <div class="stage"><div class="famform" style="align-items:center;text-align:center">
+      <p class="say">${esc(k.name)} knew ${known.length} of ${R.res.length} sounds.</p>
+      <div class="famres">${R.res.map(([u,ok])=>`<span class="${ok?'':'no'} ${cls(u)}" aria-label="${u} ${ok?'known':'not yet'}">${u}</span>`).join('')}</div>
+      <div class="famkey"><span>Solid box: knew it</span><span>Dashed box: not yet</span></div>
+      <p class="stats" style="font-size:18px">Suggested start: <b>level ${sug}</b> (${LEVEL_NAMES[sug]}).<br>${best?`Lessons start with words made from sounds ${esc(k.name)} already knows. New sounds arrive as the garden grows.`:`Level 1 teaches the first sounds and how to blend them into words, so it's the right place to start.`}${best===FAM_TOP?` Level 5 adds words like <i>frog</i> and <i>milk</i>; you can choose it from Grown-ups once these feel easy.`:''}</p>
+      ${few?`<p class="stats" style="font-size:18px">Only a few letter sounds so far, which is normal for younger children. <b>Letter sounds</b> starts with hearing sounds and matching them to pictures.</p>`:''}
+      <div class="row" style="justify-content:center"><button class="go" id="fok">Start at level ${sug}</button>${k.level!==sug?`<button id="fkeep">Keep level ${k.level}</button>`:''}${few?`<button id="fseed">Switch to Letter sounds</button>`:''}</div>
+    </div></div>`;
+    document.getElementById('bk').onclick=()=>home(i);
+    document.getElementById('fok').onclick=()=>{if(k.level!==sug){k.level=sug;k.levelAt=k.flowers}save();home()};
+    const kp=document.getElementById('fkeep');if(kp)kp.onclick=()=>home();
+    const sd=document.getElementById('fseed');if(sd)sd.onclick=()=>{k.track='seedlings';k.level=1;k.levelAt=k.flowers;save();home()};
+  }
+}
+/* == end family == */
 
 
 // ================= menu =================
