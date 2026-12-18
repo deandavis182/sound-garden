@@ -96,7 +96,11 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .sent button{font-size:clamp(44px,7vw,72px);min-height:96px;padding:4px 24px}
 .sent.sm{gap:10px;max-width:1100px}.sent.sm button{font-size:clamp(36px,5.4vw,58px);min-height:78px;padding:2px 18px}
 .sent button.on{background:var(--hl);color:#1f2b20}
-.sent button.sight{box-shadow:0 5px 0 #c9a227;border:3px solid #f0d36a}
+.sent button.sight{box-shadow:0 5px 0 #c9a227;border:3px solid #f0d36a;position:relative}
+.sent button.sight::after{content:"❤️";position:absolute;top:-14px;right:-6px;font-size:22px;line-height:1}
+.lt{position:relative}.lt.heart{background:color-mix(in srgb,#ff8fb1 22%,var(--tile));cursor:pointer}.lt:not(.heart){cursor:pointer}
+.lt .hrt{position:absolute;top:-30px;left:50%;translate:-50% 0;font-size:clamp(26px,4vw,40px);line-height:1}
+.hw{margin-top:30px}
 .say{font-size:clamp(26px,4vw,36px);font-weight:700;text-align:center}
 .hint{font-size:18px;color:var(--soft);text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:14px;width:100%;max-width:1000px}
@@ -271,7 +275,18 @@ const LEVELS={1:['s','a','t','p','i','n','m','d','g','o','c'],2:['e','h','b','r'
 const LEVEL_NAMES={1:'s a t p i n m d g o c',2:'+ e h b r u l f',3:'+ k j v w x y z',4:'+ sh ch th ck ng'};
 const UNITLEVEL={};for(const l in LEVELS)LEVELS[l].forEach(u=>UNITLEVEL[u]=+l);
 const units=w=>{const u=[];for(let i=0;i<w.length;){const two=w.slice(i,i+2);if(two.length===2&&TEAMS[two]&&UNITLEVEL[two]){u.push(two);i+=2}else{u.push(w[i]);i++}}return u};
-const SIGHT={the:'the',is:'is',a:'uh',to:'to',i:'I',has:'has',of:'of',was:'was',he:'he',she:'she',go:'go',no:'no'};
+// Heart words (tricky words): taught on purpose, a few at a time (RESEARCH 2.6).
+// l: the level that first needs the word. h: which sound units are the "heart" part, the bit
+// that does not follow the sounds taught (e.g. the e in "the" says "uh"). Any unit not yet
+// taught at the child's level also gets a heart "for now" (UFLI: temporarily irregular).
+// say: what the voice says for the word on its own. Listed in teaching order: each word comes
+// just before the first sentence or story that needs it.
+const TRICKY={a:{l:1,h:[0],say:'uh'},the:{l:2,h:[1]},has:{l:2,h:[2]},is:{l:2,h:[1]},to:{l:2,h:[1]},of:{l:4,h:[0,1]},
+  // not used by any sentence or story yet; levelled for later so nothing uses them early
+  i:{l:5,h:[0],say:'I'},he:{l:5,h:[1]},she:{l:5,h:[1]},go:{l:5,h:[1]},no:{l:5,h:[1]},was:{l:5,h:[1,2]}};
+const HEART_ORDER=Object.keys(TRICKY);
+const SIGHT={};for(const w in TRICKY)SIGHT[w]=TRICKY[w].say||w;
+const heartAt=(w,lv)=>{const t=TRICKY[w];return units(w).map((u,i)=>t.h.includes(i)||(UNITLEVEL[u]||9)>lv)};
 // Spelling patterns that are not single sounds. Two consonant sounds side by side (frog, milk, nuts)
 // and double letters (hill, off, mess) open with adjacent consonants at level 5 (not built yet), so
 // any word that has them is levelled 5 and never shows up early (design rule 1, RESEARCH 2.5).
@@ -280,15 +295,19 @@ const VOWEL_UNITS=new Set(['a','e','i','o','u','er','ar','or','ee','oo']);
 const wordPatterns=w=>{const us=units(w),out=new Set();
   for(let i=1;i<us.length;i++){const a=us[i-1],b=us[i];if(VOWEL_UNITS.has(a)||VOWEL_UNITS.has(b))continue;out.add(a===b?'double':'adjacent')}
   return [...out]};
-const wordLevel=w=>SIGHT[w]?0:Math.max(...units(w).map(u=>UNITLEVEL[u]||9),...wordPatterns(w).map(p=>PATTERN_LEVEL[p]));
+const wordLevel=w=>TRICKY[w]?TRICKY[w].l:Math.max(...units(w).map(u=>UNITLEVEL[u]||9),...wordPatterns(w).map(p=>PATTERN_LEVEL[p]));
 // Grown-up/dev check: lists every word, sentence or story that is above the levels the app teaches.
 // Run soundgardenCheck() in the browser console; [] means everything is decodable at its level.
 function soundgardenCheck(){
-  const out=[],max=MAXL.sprouts,why=w=>{const r=[];units(w).forEach(u=>{if(!UNITLEVEL[u])r.push(`untaught sound "${u}"`)});wordPatterns(w).forEach(p=>r.push(p==='double'?'double letters':'adjacent consonants'));return r.join(', ')};
+  const out=[],max=MAXL.sprouts,why=w=>{if(TRICKY[w])return`heart word taught at level ${TRICKY[w].l}`;const r=[];units(w).forEach(u=>{if(!UNITLEVEL[u])r.push(`untaught sound "${u}"`)});wordPatterns(w).forEach(p=>r.push(p==='double'?'double letters':'adjacent consonants'));return r.join(', ')};
   const look=(where,text,lv)=>text.split(' ').forEach(w=>{const l=wordLevel(w);if(l>max||l>lv)out.push({where,word:w,level:l,why:why(w)||`above level ${lv}`})});
   WORDS.forEach(x=>look('word',x.w,max));
   SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
   STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
+  // heart words must be listed in teaching order, with real heart parts
+  HEART_ORDER.forEach((w,i)=>{const t=TRICKY[w],n=units(w).length;
+    if(i&&t.l<TRICKY[HEART_ORDER[i-1]].l)out.push({where:'heart words',word:w,level:t.l,why:'listed after a word from a later level'});
+    if(!t.h.length||t.h.some(j=>j<0||j>=n))out.push({where:'heart words',word:w,level:t.l,why:'heart part does not match the word'})});
   return out}
 window.soundgardenCheck=soundgardenCheck;
 const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pin','📌'],['dog','🐕'],['tap','🚰'],['can','🥫'],['cap','🧢'],['pot','🍲'],
@@ -316,7 +335,7 @@ const MAXL={sprouts:4,seedlings:3};
 const KEY='soundgarden.v1';
 let S={kids:[{name:'Reader 1',track:'sprouts'},{name:'Reader 2',track:'sprouts'},{name:'Little one',track:'seedlings'}]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let K=null,L=null,started=0,breakShown=false;
 const knownUnits=k=>{const s=[];for(let l=1;l<=k.level;l++)s.push(...LEVELS[l]);return s};
@@ -370,8 +389,12 @@ const wireNext=again=>{const b=document.getElementById('nx');if(b)b.onclick=()=>
 const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('ready');b.textContent=L?'Next ➜':b.textContent}};
 
 // ================= lesson =================
-const PLAN={sprouts:[['warm',3],['blend',4],['build',3],['read',2]],stories:[['warm',3],['blend',3],['build',2],['story',1]],seedlings:[['cards',1],['spy',4]]};
-function startLesson(){L={plan:PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track],si:0,k:0,words:0};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
+// 'heart' comes just before reading, so a new heart word is met right before the text that needs it
+const PLAN={sprouts:[['warm',3],['blend',3],['build',3],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',2],['heart',1],['story',1]],seedlings:[['cards',1],['spy',4]]};
+function startLesson(){
+  // two new heart words at most per lesson, one per step (RESEARCH 2.6)
+  const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
+  L={plan,si:0,k:0,words:0};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
 function advance(){if(!L)return;L.k++;if(L.k>=L.plan[L.si][1]){L.si++;L.k=0}if(L.si>=L.plan.length){lessonDone();return}ACT[L.plan[L.si][0]]()}
 function lessonDone(){
   const words=L.words;L=null;K.lessons++;save();leave();
@@ -429,7 +452,7 @@ function editCard(k,i){
     <span class="lab2">Name</span><input type="text" id="nm" maxlength="16" value="${esc(k.name)}">
     <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
     <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
-    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.join(' ')}</b>`:''}</div>
+    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.join(' ')}</b>`:''}</div>
     <div class="row"><button class="go" id="dn">Done</button></div></div>`;
 }
 function wireEdit(i){
@@ -490,7 +513,7 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['read','📖','Read a sentence','Read it yourself'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
    :[['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
@@ -651,12 +674,12 @@ function build(){
 // ================= read a sentence =================
 function read(){
   leave();
-  const it=wpick(SENT.filter(s=>s.l<=K.level),'w',x=>x.s,x=>x.l),ws=it.s.split(' ');
+  const it=wpick(heartReady(SENT.filter(s=>s.l<=K.level),x=>[x.s]),'w',x=>x.s,x=>x.l),ws=it.s.split(' ');
   app.innerHTML=`${top('Read a sentence')}
   <div class="stage">
     <div class="pic" id="pic">${SPROUT}</div>
     <div class="sent">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
-    <p class="hint">Read it yourself. Tap a word if you need help. Yellow words are tricky words.</p>
+    <p class="hint">Read it yourself. Tap a word if you need help. ❤️ words are heart words.</p>
     <div class="ctl"><button class="go big" id="did">I read it!</button><button class="next" id="nx">Next</button></div>
   </div>`;
   wireBack(menu);wireNext(read);
@@ -708,7 +731,7 @@ function shelf(){
 }
 function story(s,pg=0){
   leave();
-  if(!s){const list=storiesFor();if(!list.length){L?advance():menu();return}s=wpick(list,'w',storyKey)}
+  if(!s){const list=heartReady(storiesFor(),x=>x.pages.map(p=>p[0]));if(!list.length){L?advance():menu();return}s=wpick(list,'w',storyKey)}
   if(pg>=s.pages.length){storyEnd(s);return}
   const [sent,pic]=s.pages[pg],ws=sent.split(' ');
   app.innerHTML=`${top(esc(s.t))}
@@ -752,6 +775,69 @@ function storyEnd(s){
   });
   document.getElementById('again').onclick=()=>story(s,0);
   document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+}
+
+// ================= heart words (tricky words, taught on purpose) =================
+// Heart words the child's level needs that they have not met yet, in teaching order
+const newHearts=()=>HEART_ORDER.filter(w=>TRICKY[w].l<=K.level&&!K.hearts.includes(w));
+// In a lesson, prefer texts whose heart words the child has already met. Free play keeps everything open.
+function heartReady(list,texts){
+  if(!L)return list;
+  // texts with the fewest heart words the child has not met yet (none, once they have met them all)
+  const miss=x=>new Set(texts(x).flatMap(t=>t.split(' ')).filter(w=>TRICKY[w]&&!K.hearts.includes(w))).size;
+  const best=Math.min(...list.map(miss));
+  return list.filter(x=>miss(x)===best);
+}
+// Choices for "find the word": same first letter where possible, so the child looks at the whole word
+function heartChoices(w){
+  const lv=K.level,pool=new Set([...K.hearts,...WORDS.filter(x=>x.l<=lv).map(x=>x.w),...[...REAL].filter(x=>x.length<=4&&wordLevel(x)<=lv)]);
+  pool.delete(w);const all=[...pool].filter(x=>!TRICKY[x]||K.hearts.includes(x));
+  const near=shuffle(all.filter(x=>x[0]===w[0]&&Math.abs(x.length-w.length)<=1)),far=shuffle(all.filter(x=>x[0]!==w[0]&&Math.abs(x.length-w.length)<=1));
+  return shuffle([w,...near.slice(0,1),...far].slice(0,3));
+}
+function heart(){
+  leave();
+  const fresh=newHearts(),isNew=fresh.length>0;
+  const met=K.hearts.filter(w=>TRICKY[w].l<=K.level);
+  if(!isNew&&!met.length){L?advance():menu();return}
+  const w=isNew?fresh[0]:wpick(met,'w',x=>'heart:'+x,x=>TRICKY[x].l),us=units(w),hs=heartAt(w,K.level);
+  const spoken=SIGHT[w];
+  app.innerHTML=`${top('Heart words')}
+  <div class="stage">
+    <p class="say" id="tt">${isNew?'A new heart word!':'Heart word'}</p>
+    <div class="word hw">${us.map((u,i)=>`<div class="lt ${cls(u)}${hs[i]?' heart':''}" data-i="${i}">${hs[i]?'<span class="hrt" aria-hidden="true">❤️</span>':''}${u}</div>`).join('')}</div>
+    <p class="hint" id="hn">${isNew?'Sound out the letters. Learn the ❤️ part by heart.':'Tap the letters to hear them again.'}</p>
+    <div class="ctl" id="c1"><button id="hear" class="big">🔊 Hear it</button><button class="go next" id="fd">Find it ➜</button></div>
+    <div id="find" style="display:contents"></div>
+  </div>`;
+  wireBack(menu);
+  const lts=[...app.querySelectorAll('.hw .lt')];let gen=0;
+  const walk=async(intro)=>{const my=++gen;hush();silence();
+    if(intro)await say(`This is a heart word. ${spoken}.`,.85);else await say(spoken,.8);
+    for(let i=0;i<us.length;i++){if(gen!==my)return;lts.forEach(l=>l.classList.remove('on'));lts[i].classList.add('on');
+      if(hs[i])await say(intro?'This part is tricky. Learn it by heart.':'heart part',.9);else await tapSound(us[i]);await wait(150)}
+    if(gen!==my)return;lts.forEach(l=>l.classList.add('on'));await say(spoken,.8);await wait(500);lts.forEach(l=>l.classList.remove('on'))};
+  document.getElementById('hear').onclick=()=>{ctx();walk(false)};
+  lts.forEach((l,i)=>l.onclick=()=>{gen++;hush();silence();lts.forEach(x=>x.classList.remove('on'));l.classList.add('on');if(hs[i])say(spoken,.8);else tapSound(us[i])});
+  setTimeout(()=>walk(isNew),300);
+  if(isNew){K.hearts.push(w);save()}
+  document.getElementById('fd').onclick=()=>{
+    gen++;hush();silence();
+    document.getElementById('c1').remove();document.querySelector('.hw').remove();document.getElementById('hn').textContent='Tap the heart word you hear.';
+    const tt=document.getElementById('tt');tt.innerHTML=`<button id="hear2" class="big">🔊 Find the word</button>`;
+    const opts=heartChoices(w),find=document.getElementById('find');
+    find.innerHTML=`<div class="sent">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+      <div class="ctl"><button class="go next" id="nx">Next</button></div>`;
+    wireNext(heart);
+    const ask=()=>say(`Find. ${spoken}.`,.85);document.getElementById('hear2').onclick=ask;setTimeout(ask,250);
+    let got=false,miss=0;
+    find.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{
+      if(got)return;const o=b.dataset.o;
+      if(o===w){got=true;b.classList.add('on','pop');mark('w','heart:'+w,miss===0);grow();petals(b);await say(`${spoken}! ${praise()}`,.85);ready()}
+      else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await say(`That says ${SIGHT[o]||o}.`,.85);
+        if(miss>=2)find.querySelector(`[data-o="${CSS.escape(w)}"]`)?.classList.add('hintme');await ask()}
+    });
+  };
 }
 
 // ================= sound hunt =================
@@ -819,7 +905,7 @@ function spy(){
   });
 }
 
-const ACT={keys,blend,build,read,warm,cards,spy,shelf,story:()=>story()};
+const ACT={keys,blend,build,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 home();
 }

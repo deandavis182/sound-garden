@@ -2,7 +2,7 @@
 
 This file is the authority for teaching decisions in Sound Garden. Every lesson, level and feature should trace back to a principle here. When a principle changes or a new one is added, cite the source and note the date.
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-18
 
 ## 1. The big picture
 
@@ -29,6 +29,8 @@ What this means for the app:
 
    *What counts as "taught".* A word is only decodable if both its sounds **and** its spelling pattern have been taught. Two consonant sounds side by side (CVCC *went*, *help*; CCVC *stuck*, *swim*) are their own later step in synthetic phonics programmes (Letters and Sounds Phase 4), so a child who knows every single sound in *stuck* may still not be ready to read it. Sound Garden also places double letters (ff ll ss zz) and the plural *-s* ending (*bugs*, *nuts*) with adjacent consonants at level 5. The in-app check `soundgardenCheck()` enforces this.
 6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
+
+   *How Sound Garden does it.* Most common irregular words have only one or two letters that don't follow the expected sounds, so the child decodes the rest and learns just those letters "by heart" (UFLI Foundations). A word can be **permanently** irregular (the spelling is unique to it or a very few words, like the *e* in *the* or *o* in *of*) or **temporarily** irregular (the child has not yet been taught that sound, like *th* before level 4). The app marks both with a heart, and a temporary heart disappears once the sound is taught. The routine follows UFLI: say the word, sound out the regular parts, point out the heart part, then practise recognising it. Farrell, Hunter and Osenga (Reading Rockets) fold "2 or 3" irregular words into a phonics lesson and check them by having the child find the word in a list and in text; Sound Garden introduces at most two per lesson, just before the first sentence or story that needs them, and reviews missed ones more often. UFLI notes many children remember an irregular word after 1–4 exposures, while a struggling reader may need 20 or more, which is why heart words keep coming back in review.
 7. **Daily, short, fast-paced sessions** with lots of practice and review. About 10–20 minutes for young children.
 
 ## 3. Phonemic awareness
@@ -93,6 +95,8 @@ These follow from the research above. A change that breaks one needs a good reas
 - Gough, P. & Tunmer, W. (1986). Decoding, reading, and reading disability. *Remedial and Special Education*, 7(1).
 - Scarborough, H. (2001). Connecting early language and literacy to later reading (dis)abilities. In *Handbook of Early Literacy Research*.
 - Ehri, L. (2005). Learning to read words: theory, findings, and issues. *Scientific Studies of Reading*, 9(2). Ehri, L. (2014). Orthographic mapping in the acquisition of sight word reading. *Scientific Studies of Reading*, 18(1).
+- UFLI Foundations (University of Florida Literacy Institute). *Irregular and high-frequency words*. https://ufli.education.ufl.edu/resources/teaching-resources/instructional-activities/irregular-and-high-frequency-words/
+- Farrell, L., Hunter, M. & Osenga, T. *A new model for teaching high-frequency words*. Reading Rockets. https://www.readingrockets.org/article/new-model-teaching-high-frequency-words
 - Kilpatrick, D. (2015). *Essentials of Assessing, Preventing, and Overcoming Reading Difficulties*. Wiley.
 - Dunlosky, J. et al. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest*, 14(1).
 - Cepeda, N. et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*, 132(3).
@@ -101,3 +105,4 @@ These follow from the research above. A change that breaks one needs a good reas
 
 - 2026-12-17: First version.
 - 2026-12-17: §2.5 now says what counts as "taught" (sounds and spelling patterns), with the NSW decodable texts guidance and Letters and Sounds Phase 4 as sources.
+- 2026-12-18: §2.6 now says how heart words are taught in the app (permanent and temporary heart parts, at most two new per lesson, find-the-word practice), citing UFLI and Farrell, Hunter & Osenga.

@@ -10,11 +10,11 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-17 (issues #4–#25 drafted)
+Last updated: 2026-12-18 (heart words built, waiting for review)
 
 ## Up next (ranked)
 
-1. [ ] **Tricky words, taught on purpose.** Turn the existing sight-word list into a short "heart word" activity: sound out the regular part, show a heart on the tricky part, then find the word. Introduce only the tricky words the next story needs. *Why:* RESEARCH §2.6, §1 (orthographic mapping). [#4](https://github.com/deandavis182/sound-garden/issues/4)
+1. [x] **Tricky words, taught on purpose.** Turn the existing sight-word list into a short "heart word" activity: sound out the regular part, show a heart on the tricky part, then find the word. Introduce only the tricky words the next story needs. *Why:* RESEARCH §2.6, §1 (orthographic mapping). [#4](https://github.com/deandavis182/sound-garden/issues/4)
 2. [ ] **Pure-sound audit.** Check every built-in sound and the speech fallback (`SND`, e.g. `buh`, `kuh`, `tuh`) for an added "uh" and trim or replace them. Bouncy sounds should be short and clipped. *Why:* RESEARCH §2.2. [#5](https://github.com/deandavis182/sound-garden/issues/5)
 3. [ ] **Research: better letter sounds (and more) with AI tools.** Work out a tested method for making pure, consistent phonics sounds with AI voice tools, a license checklist, a recipe Dean can follow, and a small `tools/sound-review.html` page to compare candidate sounds. Also rank other AI uses (story narration, illustrations, drafting decodable stories). *Why:* pure sounds make blending work, RESEARCH §2.2. [#27](https://github.com/deandavis182/sound-garden/issues/27)
 4. [ ] **Level 5: adjacent consonants.** CVCC and CCVC words (frog, stop, milk, hand, crab), sentences and two new decodable stories. Teach double letters ff ll ss zz here too. Once *and*, *-s* plurals and double letters are taught, the original story lines that were simplified on 2026-12-17 (*the hat fell off*, *the van went up a hill*, *a big ship got stuck*, *munch the chips*) can come back as level 5 versions. *Why:* teaching order, RESEARCH §2.1 and §6. [#6](https://github.com/deandavis182/sound-garden/issues/6)
@@ -49,6 +49,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Heart words (#4). A new "Heart words" activity and lesson step: hear the word, see its sounds with a ❤️ on the tricky part, then find it among three words. Each heart word has a level; two at most are introduced per lesson, in the order the sentences and stories need them, and lessons pick stories whose heart words the child has met. `soundgardenCheck()` now levels heart words too.
 
 - 2026-12-17: Decodability check. `soundgardenCheck()` lists any word, sentence, story page or story title that uses a sound or pattern (adjacent consonants, double letters) not taught by level 4. Four sentences and five stories were rewritten so it returns nothing; renamed stories keep their saved read counts.
 
