@@ -2,7 +2,7 @@
 
 A phonics app to help kids learn to read. Tap a letter or sound to hear it, then practice blending sounds into words.
 
-It's a single static page (`index.html`) with recorded letter sounds in `sounds/`. No build step: open `index.html` in a browser, or serve the folder from any static host.
+It's a single static page (`index.html`) with recorded letter sounds in `sounds/`. `sw.js`, `manifest.webmanifest` and `icons/` let it work offline and install to a tablet's home screen. No build step: open `index.html` in a browser, or serve the folder from any static host.
 
 ## Hosting
 

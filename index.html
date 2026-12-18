@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sound Garden</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5cb85c">
+<meta name="apple-mobile-web-app-title" content="Sound Garden">
 <meta name="claude:search" content="A phonics game for young children on a tablet. A daily ten-minute lesson moves from a sound warm-up to blending words with a sliding ladybug, building words from letter tiles and reading short sentences. A sound keyboard holds each letter sound while a finger stays down, and letters team up to make sounds like sh. Kids grow a garden of flowers as they learn. Learn to read, CVC words, digraphs, early reading app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
@@ -679,12 +683,13 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}${famAddCard()}</div>
   ${bkFlash?`<p class="bkmsg" role="status">${esc(bkFlash)}</p>`:''}<div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="bkb" style="min-height:48px;font-size:16px">Back up or move progress</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
+   <span id="sndst">${sndLine()}</span><span id="offst"${offLine()?'':' hidden'}>${offLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="bkb" style="min-height:48px;font-size:16px">Back up or move progress</button>${offStandalone()?'':'<button id="instb" style="min-height:48px;font-size:16px">📲 Add to home screen</button>'}<span id="instt" role="status"></span><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();bkFlash='';K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
   document.getElementById('mailb').onclick=mailUs;
   document.getElementById('bkb').onclick=()=>{bkFlash='';bkScreen()};
+  const ib=document.getElementById('instb');if(ib)ib.onclick=offInstall;
   if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
   famWireHome();
@@ -2094,6 +2099,42 @@ function beats(){
   setTimeout(()=>start(true),250);
 }
 // ================= end ears =================
+
+// ================= works offline and installs to the home screen (ROADMAP #13, design rule 8) =================
+// sw.js saves the page and the sounds on the tablet. The page is always fetched fresh when the internet is on,
+// so a new version arrives on the next visit; the saved copy is used only offline.
+const OFF={state:'',ask:null,loaded:Date.now()};
+const offStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const offApple=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function offLine(){return OFF.state==='ready'?'Works without internet on this tablet.':OFF.state==='saving'?'Getting ready to work without internet…':OFF.state==='part'?'Some sounds are not saved for use without internet yet. They save next time the internet is on.':''}
+function offShow(){const e=document.getElementById('offst');if(e){e.textContent=offLine();e.hidden=!offLine()}}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  OFF.state='saving';
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(reg=>{
+    // the worker saves exactly the built-in sound files this version of the page uses
+    const urls=LIST.filter(([k])=>!NO_FILE.has(k)).map(([k])=>'sounds/'+k+'.mp3');
+    const ch=new MessageChannel();
+    ch.port1.onmessage=e=>{const d=e.data||{};OFF.state=d.ok===d.of?'ready':'part';offShow()};
+    const fonts=performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
+    reg.active.postMessage({type:'save-sounds',urls,fonts},[ch.port2]);
+  }).catch(()=>{OFF.state='';offShow()});
+}
+// Ask the browser to keep this tablet's progress (granted quietly for home-screen apps; never shows a prompt there)
+if(offStandalone())try{navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
+// Android and desktop Chrome: keep the install offer for the grown-ups button instead of a banner a child might tap
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();OFF.ask=e});
+addEventListener('appinstalled',()=>{OFF.ask=null;const b=document.getElementById('instb');if(b)b.hidden=true});
+function offInstall(){
+  const t=document.getElementById('instt');
+  if(OFF.ask){const a=OFF.ask;OFF.ask=null;a.prompt();a.userChoice.then(c=>{if(t&&c.outcome==='accepted')t.textContent='Added. Open Sound Garden from the home screen.'}).catch(()=>{});return}
+  if(t)t.textContent=offApple()
+    ?'In Safari, tap Share (the square with an arrow), then Add to Home Screen, keep "Open as Web App" on, and tap Add. The home-screen app keeps its own progress, separate from Safari: to bring progress across, tap Back up or move progress here first, then open that backup in the new app.'
+    :'Open the browser menu (⋮) and choose Install app or Add to Home screen.';
+}
+// A home-screen app can stay open for days. When it comes back to the front on the readers screen after an hour,
+// reload it so a newer version is picked up (progress is saved, and nothing is in the middle of an activity there).
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&Date.now()-OFF.loaded>36e5&&navigator.onLine&&!K&&app.querySelector('.kids')&&!app.querySelector('input,textarea'))location.reload()});
 
 const ACT={keys,blend,build,spell,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});

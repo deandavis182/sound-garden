@@ -104,6 +104,8 @@ These follow from the research above. A change that breaks one needs a good reas
 7. No timers or loss states for children under 7.
 8. Works offline-ish, with no accounts, no ads and no tracking. Progress stays on the device.
 
+**How rule 8 is met (offline and home screen).** After one visit with internet, a service worker (`sw.js`) keeps the page, the built-in sounds, the icons and the font on the tablet, so the app opens and plays in airplane mode. Because new versions ship often, the page is always fetched fresh when the internet is on and the saved copy is used only offline (or after 4 seconds on a very slow line); sounds are refreshed in the background, and old saved versions are deleted. On iPad and iPhone (iOS/iPadOS 26), any site added with Share → Add to Home Screen opens as a web app by default, and manifest icons are used (heise, 2025; Firt, 2026). A home-screen app on iPad keeps **its own storage, separate from Safari**, so progress made in Safari does not appear in it: grown-ups move it with "Back up or move progress" (Firt, 2026; WebKit bug 181849). WebKit grants persistent storage more readily to home-screen web apps, so the app asks for it there (WebKit, *Updates to Storage Policy*). The sound files are saved only in the app's own cache, never offered on their own (Phonicademy licence).
+
 ## 8. Sounds, voices and AI tools
 
 Sound quality is teaching quality: blending only works if each sound is pure (§2.2). The full method, licence checklist, recipe and sources are in [research/ai-sounds.md](research/ai-sounds.md); these are the rules.
@@ -122,6 +124,11 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 **Ranked by teaching value**, other AI uses are: drafting decodable stories (high, with the check above), narration of words and stories in the same voice as the letter sounds (medium-high), illustrations to replace emoji (lower; design rule 6 still applies). AI listening to children read is not recommended.
 
 ## Sources
+
+- heise online (2025). *iOS 26 and iPadOS 26: changed web app behaviour on the home screen* (checked 2026-12-18). https://heise.de/-10749652
+- Firt, M. *iOS PWA Compatibility* (checked 2026-12-18). https://firt.dev/notes/pwa-ios/
+- WebKit. *Updates to Storage Policy* (persistent storage for home-screen web apps; checked 2026-12-18). https://webkit.org/?p=14403
+- WebKit Bugzilla 181849. *"Add to homescreen" apps don't share storage with Safari*. https://bugs.webkit.org/show_bug.cgi?id=181849
 
 - National Reading Panel (2000). *Teaching Children to Read*. NICHD. https://www.nichd.nih.gov/publications/pubs/nrp/findings
 - Foorman, B. et al. (2016). *Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade* (WWC practice guide). https://ies.ed.gov/ncee/wwc/PracticeGuide/21
@@ -179,3 +186,4 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §4 now covers checking real decoding with made-up words and how the "Alien words" check works, citing the DfE phonics screening check, Oxford Owl and Shanahan.
 - 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.
 - 2026-12-18: §3 now says how the Seedlings rhyme and syllable games work (yes/no rhyme judgement, clap once per beat, answer modelled after a miss, played before the letter-sound games), citing Anthony & Francis (2005), Moats & Tolman (2009) and Walker (Reading Rockets).
+- 2026-12-18: §7 now says how design rule 8 is met: offline use and installing to the home screen (always-fresh page, saved sounds, iPad home-screen apps keep separate progress), citing heise (2025), Firt, WebKit's storage policy and WebKit bug 181849.
