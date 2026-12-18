@@ -29,7 +29,7 @@ Last updated: 2026-12-18 (dictation, letter tracing, any family and in-app recor
 13. [x] **Grown-ups' progress page.** Per child: sounds known, tricky sounds (already computed by `tricky()`), words read, stories finished, and a plain-English "what to practise next". *Why:* mastery before moving on, RESEARCH §4. [#12](https://github.com/deandavis182/sound-garden/issues/12)
 14. [x] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
 15. [ ] **Works offline and installs to the home screen.** Add a web app manifest and a service worker that caches the page and sounds. *Why:* design rule 8; families with poor internet. [#13](https://github.com/deandavis182/sound-garden/issues/13)
-16. [ ] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
+16. [x] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
 17. [ ] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
 18. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
 19. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Easier to read settings (#23). "Easier to read" in the grown-ups box on the home screen: text size (Normal, Bigger, Biggest) for instructions, buttons and grown-up text; letters in Andika or Playpen Sans, both with the one-storey a and b d p q that are easy to tell apart; "More space" between letters; and "Less motion", which also turns on by itself when the tablet's reduce-motion setting is on. A preview shows the change straight away. Saved per tablet under its own key (`soundgarden.display`), so backups and saved progress are unchanged, and the default look is exactly as before.
 
 - 2026-12-18: Alien words check (#21). "👽 Alien words" on each Reading words reader's Grown-ups card: a grown-up-led check with 10 or 20 made-up alien names, about half from the reader's level and the rest from earlier ones, easier first. The grown-up taps "Read it" or "Not yet", and a missed word is sounded out for the child. No timer and no score for the child; the grown-up sees the result, which sounds the missed words had, and last time's result. 134 alien words across levels 1 to 7, all checked by `soundgardenCheck()`. Results are saved per reader (`alien` in saved progress) and the progress page shows the last five checks and the words not read yet; older saves load unchanged.
 

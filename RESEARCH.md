@@ -100,6 +100,12 @@ These follow from the research above. A change that breaks one needs a good reas
 7. No timers or loss states for children under 7.
 8. Works offline-ish, with no accounts, no ads and no tracking. Progress stays on the device.
 
+*Easier to read settings.* A public app has to work for children who find small, crowded or moving text hard. A grown-up can change, per tablet: text size (instructions, buttons and grown-up text; the letters and words children read are already large), the letter font, the space between letters, and motion. What the evidence supports:
+- **Bigger text.** Children aged 7 to 9 read sentences about 9% faster in larger print, and scored about 4 months higher in reading age when a test's print was kept large instead of shrinking (Wilkins, Cleave, Grayson & Wilson, 2009).
+- **More space between letters.** Extra-large letter spacing improved dyslexic children's text reading straight away, with no training, by easing crowding (Zorzi et al., 2012). The app's "More space" adds 0.12 em between letters and more between words; single-sound tiles are left alone because they are already apart.
+- **No "dyslexia font".** Special dyslexia fonts (OpenDyslexic, Dyslexie) don't improve children's reading speed or accuracy (Wery & Diliberto, 2017; Kuster et al., 2018; meta-analysis by Azzarello et al., 2026), so none is offered. Both fonts offered, Andika (SIL, designed for beginning readers) and Playpen Sans (a hand-written look), show the one-storey **a** and **g** children learn to write and **b d p q** with different shapes (checked by rendering them, 2026-12-18).
+- **Less motion.** Movement that isn't needed can distract or make some people unwell; WCAG 2.3.3 asks that it can be turned off, and the app also follows the device's reduce-motion setting (W3C, *Understanding SC 2.3.3*). Turning motion off removes bouncing, pulsing and flying petals but no information: every cue still has its text or colour.
+
 ## 8. Sounds, voices and AI tools
 
 Sound quality is teaching quality: blending only works if each sound is pure (§2.2). The full method, licence checklist, recipe and sources are in [research/ai-sounds.md](research/ai-sounds.md); these are the rules.
@@ -154,6 +160,12 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - UK Department for Education. *Phonics screening check: structure and content of the check* (checked 2026-12-18). https://www.gov.uk/government/publications/phonics-screening-check-sample-materials-and-training-video/phonics-screening-check-structure-and-content-of-the-check
 - Oxford Owl. *Year 1 phonics screening check* (threshold of 32 of 40; checked 2026-12-18). https://home.oxfordowl.co.uk/year-1-phonics-screening-check/
 - Shanahan, T. *Which should we use, nonsense word tests or word ID tests?* Shanahan on Literacy (checked 2026-12-18). https://shanahanonliteracy.com/blog/which-should-we-use-nonsense-word-tests-or-word-id-tests
+- Wilkins, A., Cleave, R., Grayson, N. & Wilson, L. (2009). Typography for children may be inappropriately designed. *Journal of Research in Reading*, 32(4), 402–412. https://repository.essex.ac.uk/1476/
+- Zorzi, M. et al. (2012). Extra-large letter spacing improves reading in dyslexia. *PNAS*, 109(28), 11455–11459. https://pubmed.ncbi.nlm.nih.gov/22665803/
+- Wery, J. J. & Diliberto, J. A. (2017). The effect of a specialized dyslexia font, OpenDyslexic, on reading rate and accuracy. *Annals of Dyslexia*, 67(2), 114–127. https://pmc.ncbi.nlm.nih.gov/articles/PMC5629233
+- Kuster, S. M. et al. (2018). Dyslexie font does not benefit reading in children with or without dyslexia. *Annals of Dyslexia*, 68(1), 25–42. https://pmc.ncbi.nlm.nih.gov/articles/PMC5934461
+- Azzarello, C., Paek, S. H., Hodge, C., Jameson, M. & Lewis, J. (2026). Does font improve reading in dyslexic children? Meta-analysis of dyslexia-friendly fonts and dyslexic children's reading performance. *Annals of Dyslexia*. https://strathprints.strath.ac.uk/97732/
+- W3C. *Understanding SC 2.3.3: Animation from Interactions* (checked 2026-12-18). https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions
 - Therrien, W. J. (2004). Fluency and comprehension gains as a result of repeated reading: A meta-analysis. *Remedial and Special Education*, 25(4), 252–261. https://apps.asha.org/EvidenceMaps/Articles/ArticleSummary/903ec865-92fd-4ca5-9cea-8534b161420a
 
 ## Change log
@@ -171,3 +183,4 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §4 now says how the grown-ups' progress page shows mastery (known, still tricky, what to practise next). No new sources: it applies §4's "mastery before moving on".
 - 2026-12-18: §4 now covers checking real decoding with made-up words and how the "Alien words" check works, citing the DfE phonics screening check, Oxford Owl and Shanahan.
 - 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.
+- 2026-12-18: §7 now covers the "Easier to read" settings (text size, letter spacing, fonts with a one-storey a, less motion), citing Wilkins et al. (2009), Zorzi et al. (2012), Wery & Diliberto (2017), Kuster et al. (2018), Azzarello et al. (2026) and WCAG 2.3.3.
