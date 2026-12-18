@@ -313,6 +313,26 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .eaprev{background:var(--tile);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:12px 18px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
 .eaprev .lts{font-size:clamp(48px,8vw,72px);font-weight:700;line-height:1.1}.eaprev .sn{font-size:calc(clamp(30px,4.6vw,44px)*var(--ts));font-weight:700;line-height:1.25}
 @media(max-height:640px){.pic{font-size:64px}.track{height:72px}.bug{width:60px;height:60px}.lt{height:84px;font-size:60px;min-width:70px}.act{min-height:96px}}
+/* == listen and learn == */
+.stage.lsn{background:light-dark(#f4f0ff,#211d36);--lsv:light-dark(#5b3fd6,#c4b5ff)}
+.lsgo{display:flex;align-items:center;gap:16px;background:var(--team);color:#fff;box-shadow:0 5px 0 #4a34b0;font-size:calc(24px*var(--ts));text-align:left;padding:10px 28px}.lsgo .ic{font-size:44px}.lsgo small{display:block;font-size:calc(16px*var(--ts));font-weight:400}
+.lsbadge{background:var(--team);color:#fff;border-radius:999px;padding:6px 18px;font-size:calc(17px*var(--ts));font-weight:700}
+.lspic{font-size:clamp(56px,11vh,110px)}
+.lstext{font-size:calc(clamp(24px,3.3vw,34px)*var(--ts));line-height:1.6;margin:0;max-width:900px;text-align:left}
+.lstext span{border-radius:8px;padding:2px 2px;cursor:pointer;transition:background .12s}
+.lstext span.vw,.vwk{color:var(--lsv);font-weight:700;text-decoration:underline dotted 3px;text-underline-offset:6px}
+.lstext span.now{background:var(--hl);color:#1f2b20}
+.lsnote{max-width:760px;flex-wrap:nowrap}.lsnote>span:first-child{font-size:32px;flex:none}
+.lspop{position:absolute;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:20;border-radius:32px}
+.lspop>div{background:var(--card);border-radius:26px;box-shadow:0 8px 0 var(--line);padding:20px 26px;max-width:min(560px,92%);text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:calc(22px*var(--ts))}
+.lspop p{margin:0}.lspop .em{font-size:84px;line-height:1.1}.lspop b{font-size:calc(40px*var(--ts));color:var(--lsv,var(--team))}
+.lswords{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;width:100%;max-width:960px}
+.lswords button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;white-space:normal;font-size:calc(30px*var(--ts));color:var(--lsv)}
+.lswords .em{font-size:56px;line-height:1}
+.lswords small{font-size:calc(16px*var(--ts));font-weight:400;color:var(--soft);line-height:1.3}
+.lswords button.on{background:var(--hl);color:#1f2b20}.lswords button.on small{color:#1f2b20}
+@media(max-height:640px){.lspic{font-size:56px}.lswords button{min-height:110px}.lswords .em{font-size:40px}}
+/* == end listen and learn == */
 </style>
 </head>
 <body>
@@ -561,6 +581,12 @@ function soundgardenCheck(){
   ALIEN_W.forEach(x=>{look(`alien word (level ${x.l})`,x.w,x.l);const l=wordLevel(x.w);
     if(l<x.l)out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:`only needs level ${l}`});
     if(real.has(x.w))out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:'a real word the app uses'})});
+  // Listen and learn stories are read aloud by the app, above decoding level on purpose, so they are not
+  // level-checked. Check only that each has pages, a talk question and 2-3 words to know that appear in its text.
+  LISTEN.forEach(x=>{const where=`listen story "${x.t}"`,toks=new Set(x.pages.flatMap(([t])=>t.split(' ').map(lsBare)));
+    if(!x.pages.length||!x.talk?.length)out.push({where,word:'',level:0,why:'needs pages and a talk question'});
+    if(x.vocab.length<2||x.vocab.length>3)out.push({where,word:'',level:0,why:'needs 2 or 3 words to know'});
+    x.vocab.forEach(v=>{if(!v.f.some(f=>toks.has(f)))out.push({where,word:v.w,level:0,why:'word to know is not in the story'});if(!v.p||!v.means||!v.eg)out.push({where,word:v.w,level:0,why:'word to know needs a picture, a meaning and an example'})})});
   // heart words must be listed in teaching order, with real heart parts
   HEART_ORDER.forEach((w,i)=>{const t=TRICKY[w],n=units(w).length;
     if(i&&t.l<TRICKY[HEART_ORDER[i-1]].l)out.push({where:'heart words',word:w,level:t.l,why:'listed after a word from a later level'});
@@ -1400,6 +1426,7 @@ function pgScreen(i){
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
     :`${pgEars(k)}${pgNames(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
     ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
+    ${lsProgress(k)}
     <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
     <div class="row"><button class="go" id="pgdone">Done</button></div>
   </div></div>`;
@@ -1414,8 +1441,8 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
-   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
+   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…'],['listen','🎧','Listen and learn','I read, you listen']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
@@ -1900,6 +1927,7 @@ function shelf(){
   const row=f=>STORIES.map((s,i)=>!!s.fact===f?card(s,i):'').join('');
   app.innerHTML=`${top('Books')}
   <div class="stage">
+    <button class="lsgo" id="lsgo"><span class="ic" aria-hidden="true">🎧</span><span>Listen and learn<small>Stories I read to you. Bigger words, just for listening.</small></span></button>
     ${lv<2?`<p class="say">🔒 Books unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Books open soon!</p>`:''}
     <h2 class="shelfh">📖 Story books<button class="jump" id="jf">🔎 Learn-about books ↓</button></h2>
     <div class="menu">${row(false)}</div>
@@ -1907,6 +1935,7 @@ function shelf(){
     <p class="hint shelfn">True facts about animals, weather and your body.</p>
     <div class="menu">${row(true)}</div>
   </div>`;
+  document.getElementById('lsgo').onclick=listenShelf;
   wireBack(menu);
   document.getElementById('jf').onclick=()=>document.getElementById('facts').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This ${s.fact?'book':'story'} opens at level ${s.l}. Keep reading!`)});
@@ -2032,8 +2061,9 @@ function rereadEnd(s,run){
 // Language comprehension (RESEARCH 1 and 5): after the picture question, one or two open "why" or "what next"
 // questions for a grown-up and child to talk about together (dialogic reading's open-ended and distancing prompts).
 // Each is read aloud; there is no right answer, so nothing is marked, scored or saved, and nothing is recorded.
-function storyTalk(s){
+function storyTalk(s,o={}){
   leave();
+  const again=o.again||reread,back=o.shelf||shelf;
   const qs=s.talk||[];
   app.innerHTML=`${top('💬 '+esc(s.t))}
   <div class="stage">
@@ -2041,15 +2071,16 @@ function storyTalk(s){
     <p class="say">Let's talk about it!</p>
     <div class="talk">${qs.map((q,i)=>`<button class="big" data-q="${i}"><span aria-hidden="true">🔊</span> ${esc(q)}</button>`).join('')}</div>
     <p class="adult talknote"><span aria-hidden="true">👪</span><span><b>Grown-ups:</b> a talk-together moment. There is no wrong answer. Listen, then ask “What makes you say that?” or add a little to what your child said.</span></p>
-    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More books'}</button></div>
+    <div class="ctl"><button id="again">${o.againLabel||'🔁 Read it again'}</button><button class="go next" id="nx">${L?'Next ➜':o.more||'More books'}</button></div>
   </div>`;
-  wireBack(L?menu:shelf);
+  if(o.cls)app.querySelector('.stage').classList.add(o.cls);
+  wireBack(L?menu:back);
   const btns=[...app.querySelectorAll('[data-q]')];
   const ask=i=>{hush();silence();btns.forEach(b=>b.classList.toggle('on',+b.dataset.q===i));return say(qs[i],.9)};
   btns.forEach(b=>b.onclick=()=>ask(+b.dataset.q));
   setTimeout(()=>{if(btns[0]?.isConnected)ask(0)},300);
-  document.getElementById('again').onclick=()=>reread(s);
-  document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+  document.getElementById('again').onclick=()=>again(s);
+  document.getElementById('nx').onclick=()=>{leave();L?advance():back()};
 }
 /* == end story talk == */
 
@@ -2507,11 +2538,175 @@ function offInstall(){
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&Date.now()-OFF.loaded>36e5&&navigator.onLine&&!K&&app.querySelector('.kids')&&!app.querySelector('input,textarea'))location.reload()});
 
+/* == listen and learn == */
+// Read-aloud stories above the child's decoding level (ROADMAP #25; RESEARCH 1 and 5). Children understand far
+// more than they can decode, so the app reads these to them, lighting up each word as it is spoken, and teaches
+// 2 or 3 rich words per story (Text Talk: the word in the story, a child-friendly meaning, another example, say it).
+// Kept apart from the decodable reading on purpose (design rule 1): its own shelf and look, never in a lesson,
+// never counted as words read and no flowers. soundgardenCheck() does not level-check it (they are listening
+// stories), it only checks that each word to know is in its story. Saved: K.listen[id] = times heard to the end.
+const LISTEN=[
+ {id:'snail',t:'Shelly and the sea',c:'🐌',pages:[
+  ["Shelly was a small snail who lived in a garden at the top of a hill. Every morning she climbed a tall leaf and looked far, far away.",'🐌🌿'],
+  ["Far away, past the fields, something blue began to glimmer in the sun. “What is that shiny blue thing?” Shelly wondered.",'✨🌊'],
+  ["“That is the sea,” said a crow. “It is enormous. It is bigger than a thousand gardens.”",'🐦🌊'],
+  ["Shelly did not need to pack, because she carried her house on her back. So she set off on a long journey to the sea.",'🐌🛤️'],
+  ["She slid through the wet grass. She crawled under a gate. She slept one night inside an old boot.",'🌾👢'],
+  ["Many days later, she heard a whooshing, swooshing sound, and the air smelled of salt.",'🌬️🐌'],
+  ["There it was! The sea was enormous. It went on and on until it touched the sky, and the waves glimmered like a million tiny stars.",'🌊✨'],
+  ["“I am very small,” said Shelly, “but I came a very long way.” And she smiled the biggest smile a snail has ever smiled.",'🐌😊']],
+  vocab:[{w:'glimmer',f:['glimmer','glimmered'],p:'✨',means:'To glimmer means to shine a little, with tiny flickers of light.',eg:'A candle can glimmer in the dark.'},
+   {w:'enormous',f:['enormous'],p:'🐘',means:'Enormous means very, very big.',eg:'An elephant is enormous.'},
+   {w:'journey',f:['journey'],p:'🗺️',means:'A journey is a long trip from one place to another.',eg:'We went on a journey to visit Grandma.'}],
+  talk:["Why do you think Shelly kept going, even though the trip was so long?","If you could go on a journey anywhere, where would you go?"]},
+ {id:'kite',t:'The kite that got away',c:'🪁',pages:[
+  ["Omar had a brand new kite. It was red and yellow, with a long tail that danced behind it.",'🧒🪁'],
+  ["At the park, Omar ran as fast as he could, and the kite rose up, up, up into the sky.",'🏃🪁☁️'],
+  ["Then a strong gust of wind came. Whoosh! The string slipped right out of Omar's hands.",'💨🪁'],
+  ["The kite flew over the pond and landed high in an old oak tree. Its string was tangled in the branches.",'🌳🪁'],
+  ["“My kite!” cried Omar. “Who can rescue it?”",'😢🌳'],
+  ["His big sister Lola had an idea. She found a long, thin stick and reached up as high as she could.",'👧🥢'],
+  ["Gently and carefully, she wiggled the string until it was not tangled anymore. The kite floated down into Omar's arms.",'🪁🤗'],
+  ["“You rescued my kite!” said Omar. “Next time the wind gusts, I will hold on tight.”",'😊🪁']],
+  vocab:[{w:'gust',f:['gust','gusts'],p:'💨',means:'A gust is a sudden, strong puff of wind.',eg:'A gust of wind blew my hat off.'},
+   {w:'tangled',f:['tangled'],p:'🧶',means:'Tangled means twisted and knotted up, so it is hard to pull apart.',eg:'Long hair can get tangled.'},
+   {w:'rescue',f:['rescue','rescued'],p:'🛟',means:'To rescue means to save someone or something from trouble.',eg:'The firefighter rescued a cat from the roof.'}],
+  talk:["How do you think Omar felt when his kite got stuck?","What else could Omar and Lola have tried to get the kite down?"]},
+ {id:'night',t:'Who is awake at night?',c:'🦉',pages:[
+  ["When the sun goes down and you climb into bed, the garden does not go to sleep. Some animals are just waking up.",'🌙🏡'],
+  ["An owl opens her big round eyes and stretches her wings. Owls are nocturnal animals.",'🦉'],
+  ["Down below, a hedgehog pokes its nose out of a pile of leaves. It sniffs and snuffles, looking for beetles to eat.",'🦔🍂'],
+  ["A little mouse peeks out of her burrow, a snug hole under the ground. She listens carefully before she scurries out.",'🐭'],
+  ["Bats swoop and dive above the pond, catching tiny bugs in the dark.",'🦇🌙'],
+  ["Then the hedgehog hears a peculiar sound. Hoo, hoo! Scritch, scratch! It curls up into a prickly ball, just in case.",'🦔❓'],
+  ["As the sky turns pink, the nocturnal animals grow sleepy. The owl closes her eyes, and the mouse creeps back into her burrow.",'🌅🦉'],
+  ["And just as they all fall asleep, you wake up. Good morning!",'☀️😊']],
+  vocab:[{w:'nocturnal',f:['nocturnal'],p:'🦉',means:'Nocturnal animals sleep in the daytime and are awake at night.',eg:'Owls and bats are nocturnal.'},
+   {w:'burrow',f:['burrow'],p:'🐇',means:'A burrow is a hole or tunnel in the ground that an animal digs to live in.',eg:'A rabbit lives in a burrow.'},
+   {w:'peculiar',f:['peculiar'],p:'🤔',means:'Peculiar means strange or unusual.',eg:'There was a peculiar noise coming from the cupboard.'}],
+  talk:["Why do you think the hedgehog curled up into a ball?","If you could stay awake all night like an owl, what would you like to see?"]},
+ {id:'bridge',t:'Bea and the bridge',c:'🌉',pages:[
+  ["Bea and her little brother Max wanted to cross the stream to the meadow, where the yellow flowers grew.",'👧👦🌼'],
+  ["But the stream was too wide to jump, and the water was cold and quick.",'🌊'],
+  ["“Let's build a bridge,” said Bea. They laid a thin stick across the water. Max put one foot on it, and snap! It broke.",'🥢💥'],
+  ["“We need something sturdy,” said Bea. “Something strong that won't break.”",'🤔'],
+  ["They tried a flat board, but it was too short. They tried a row of stones, but the stones wobbled.",'🪨🪨'],
+  ["Max wanted to give up. But Bea was determined. “Let's try one more time,” she said. “Together.”",'💪👧👦'],
+  ["They rolled a fat log to the edge of the stream and pushed it across. It did not wobble. It did not snap. It was sturdy.",'🪵🌊'],
+  ["Holding hands, Bea and Max walked across their bridge, all the way to the meadow full of yellow flowers.",'👫🌼']],
+  vocab:[{w:'sturdy',f:['sturdy'],p:'🧱',means:'Sturdy means strong and not easy to break or knock over.',eg:'A sturdy table can hold lots of heavy books.'},
+   {w:'determined',f:['determined'],p:'💪',means:'Determined means you really want to do something, and you keep trying even when it is hard.',eg:'She was determined to learn to ride her bike.'},
+   {w:'meadow',f:['meadow'],p:'🌼',means:'A meadow is a big field full of grass and wild flowers.',eg:'Cows were eating grass in the meadow.'}],
+  talk:["Why do you think the log worked when the stick did not?","Tell me about a time you were determined to do something hard."]}
+];
+const lsBare=t=>t.toLowerCase().replace(/[^a-z']/g,'').replace(/^'+|'+$/g,'');
+const lsVocab=(s,t)=>s.vocab.find(v=>v.f.includes(lsBare(t)));
+const lsCount=(k,s)=>+((k.listen||{})[s.id])||0;
+const lsGrow=k=>{if(!k.listen||typeof k.listen!=='object'||Array.isArray(k.listen))k.listen={};return k.listen};
+S.kids.forEach(lsGrow);
+// a page in sentences: a word ending in . ! or ? (and maybe a closing quote) ends a sentence
+const lsSentences=text=>{const toks=text.split(' '),out=[];let cur=[];toks.forEach((t,i)=>{cur.push(i);if(/[.!?][”"]?$/.test(t)){out.push(cur);cur=[]}});if(cur.length)out.push(cur);return out};
+// Speak one sentence and call on(i) as each word is spoken. Uses the voice's word boundaries where it gives them
+// (most tablets); otherwise each word is lit for a time that follows its syllables and the pauses after commas.
+function lsSpeak(toks,rate,on){
+  const text=toks.join(' '),starts=[];let c=0;toks.forEach(t=>{starts.push(c);c+=t.length+1});
+  let bound=false;const timers=[];
+  const syl=t=>Math.max(1,(lsBare(t).match(/[aeiouy]+/g)||[]).length)+(/[,;:—]$/.test(t)?1.2:/[.!?][”"]?$/.test(t)?.6:0);
+  const clock=()=>{let acc=0;const per=.27/rate;toks.forEach((t,i)=>{timers.push(setTimeout(()=>{if(!bound)on(i)},acc*1000));acc+=syl(t)*per})};
+  const stop=()=>timers.forEach(clearTimeout);
+  if(!T&&SY)return new Promise(res=>{try{SY.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1.1;
+    let begun=false,ended=false;u.onstart=()=>{if(!begun&&!ended){begun=true;clock()}};
+    u.onboundary=e=>{if(e.name&&e.name!=='word')return;bound=true;let i=0;while(i+1<starts.length&&starts[i+1]<=e.charIndex)i++;on(i)};
+    u.onend=u.onerror=()=>{ended=true;stop();res()};SY.speak(u);setTimeout(()=>{if(!begun&&!ended){begun=true;clock()}},700)}catch(e){stop();res()}});
+  clock();return Promise.resolve(say(text,rate)).finally(stop);
+}
+function listenShelf(){
+  leave();lsGrow(K);
+  app.innerHTML=`${top('🎧 Listen and learn')}
+  <div class="stage lsn">
+    <p class="say">I read, you listen!</p>
+    <div class="menu">${LISTEN.map((s,i)=>{const n=lsCount(K,s);return`<button class="act story" data-l="${i}"><span class="ic">${s.c}</span>${esc(s.t)}<small>${n?`heard ${n}× 🎧`:'new!'}</small></button>`}).join('')}</div>
+    <p class="adult lsnote"><span aria-hidden="true">👪</span><span><b>Grown-ups:</b> these stories use bigger words than your child can read yet. The app reads them aloud and lights up each word. Listen together and talk about the new words. They are for listening, so they don't count as your child's own reading.</span></p>
+  </div>`;
+  wireBack(K.track==='sprouts'?shelf:menu);
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>listenStory(LISTEN[+b.dataset.l]));
+}
+function listenStory(s,pg=0,run={heard:new Set()}){
+  leave();
+  if(pg>=s.pages.length){listenEnd(s,run);return}
+  const [text,pic]=s.pages[pg],toks=text.split(' '),sents=lsSentences(text);
+  app.innerHTML=`${top('🎧 '+esc(s.t))}
+  <div class="stage lsn">
+    <span class="lsbadge">🎧 Listen: I read this one to you</span>
+    <div class="pic lspic">${pic}</div>
+    <p class="lstext">${toks.map((t,i)=>`<span data-w="${i}"${lsVocab(s,t)?' class="vw"':''}>${esc(t)}</span>`).join(' ')}</p>
+    <p class="hint">Page ${pg+1} of ${s.pages.length}. Tap a word to hear it. Tap a <span class="vwk">purple word</span> to find out what it means.</p>
+    <div class="ctl">${pg?'<button id="pp" aria-label="Page before">⬅</button>':''}<button class="big" id="pl"></button><button class="next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
+  </div>`;
+  wireBack(listenShelf);
+  const spans=[...app.querySelectorAll('[data-w]')],pl=document.getElementById('pl');
+  let gen=0,at=0,playing=false;
+  const lit=i=>spans.forEach((x,j)=>x.classList.toggle('now',j===i));
+  const btn=()=>{pl.textContent=playing?'⏸ Pause':at>0&&at<sents.length?'▶ Keep reading':at>=sents.length?'🔁 Read the page again':'▶ Read to me'};
+  async function play(){
+    const my=++gen;playing=true;if(at>=sents.length)at=0;btn();
+    while(at<sents.length){const ids=sents[at];
+      await lsSpeak(ids.map(i=>toks[i]),.85,j=>{if(gen===my)lit(ids[j])});
+      if(gen!==my)return;at++;await wait(250);if(gen!==my)return}
+    playing=false;lit(-1);run.heard.add(pg);btn();document.getElementById('np').classList.add('ready');
+  }
+  const pause=()=>{gen++;playing=false;hush();btn()};
+  pl.onclick=()=>playing?pause():play();
+  spans.forEach(x=>x.onclick=()=>{const i=+x.dataset.w,t=toks[i],v=lsVocab(s,t);
+    pause();at=sents.findIndex(z=>z.includes(i));lit(i);btn();
+    if(v)lsWord(s,v);else say(t.replace(/[“”"—,.!?;:]/g,''),.8)});
+  const pp=document.getElementById('pp');if(pp)pp.onclick=()=>listenStory(s,pg-1,run);
+  document.getElementById('np').onclick=()=>listenStory(s,pg+1,run);
+  btn();setTimeout(()=>{if(pl.isConnected&&!gen)play()},350);
+}
+// a word to know: the word, where it was in the story, a child-friendly meaning, another example, then say it
+const lsLine=(s,v)=>{for(const[t]of s.pages)for(const z of lsSentences(t)){const ws=t.split(' ');if(z.some(i=>v.f.includes(lsBare(ws[i]))))return z.map(i=>ws[i]).join(' ')}return''};
+const lsExplain=(s,v)=>`${v.w}. In the story: ${lsLine(s,v)} ${v.means} For example: ${v.eg} Can you say ${v.w}?`;
+function lsWord(s,v){
+  document.querySelectorAll('.lspop').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='lspop';
+  d.innerHTML=`<div role="dialog" aria-label="${esc(v.w)}"><span class="em">${v.p}</span><b>${esc(v.w)}</b><p>${esc(v.means)}</p><p class="hint">${esc(v.eg)}</p><div class="ctl"><button id="lsh">🔊 Hear it again</button><button class="go" id="lsx">OK</button></div></div>`;
+  app.appendChild(d);
+  const hear=()=>{hush();say(lsExplain(s,v),.85)};
+  d.querySelector('#lsh').onclick=hear;d.querySelector('#lsx').onclick=()=>{hush();d.remove()};
+  d.onclick=e=>{if(e.target===d){hush();d.remove()}};
+  hear();
+}
+function listenEnd(s,run){
+  leave();
+  // counts as heard when at least half the pages were read aloud to the end (paging straight through does not count)
+  const counted=run.heard.size>=Math.ceil(s.pages.length/2);
+  if(counted&&!run.saved){run.saved=true;const m=lsGrow(K);m[s.id]=(+m[s.id]||0)+1;save()}
+  app.innerHTML=`${top('🎧 '+esc(s.t))}
+  <div class="stage lsn">
+    <p class="say">The end! 🎧</p>
+    <p class="hint">Words to know. Tap one to hear what it means.</p>
+    <div class="lswords">${s.vocab.map((v,i)=>`<button data-v="${i}"><span class="em" aria-hidden="true">${v.p}</span>${esc(v.w)}<small>${esc(v.means)}</small></button>`).join('')}</div>
+    <div class="ctl"><button id="talk">💬 Talk about it</button><button id="again">🔁 Listen again</button><button class="go next" id="nx">More stories</button></div>
+  </div>`;
+  wireBack(listenShelf);
+  const bs=[...app.querySelectorAll('[data-v]')];
+  bs.forEach(b=>b.onclick=()=>{bs.forEach(o=>o.classList.toggle('on',o===b));hush();say(lsExplain(s,s.vocab[+b.dataset.v]),.85)});
+  document.getElementById('talk').onclick=()=>storyTalk(s,{again:x=>listenStory(x),againLabel:'🔁 Listen again',more:'More stories',shelf:listenShelf,cls:'lsn'});
+  document.getElementById('again').onclick=()=>listenStory(s);
+  document.getElementById('nx').onclick=listenShelf;
+  setTimeout(()=>{if(bs[0]?.isConnected)say('The end! Here are some words to know. Tap one to hear what it means.',.9)},300);
+}
+function lsProgress(k){const m=k.listen&&typeof k.listen==='object'?k.listen:{},heard=LISTEN.filter(s=>+m[s.id]>0),n=heard.reduce((a,s)=>a+(+m[s.id]),0);
+  return heard.length?`<p class="stats">🎧 Listen and learn: heard <b>${heard.length} of ${LISTEN.length}</b> stories (${n} time${n===1?'':'s'}): ${heard.map(s=>esc(s.t)).join(', ')}. The app reads these aloud, so they are not counted in words read.</p>`:''}
+/* == end listen and learn == */
+
 const ACT={keys,blend,build,spell,chain,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
 ACT.abc=abc; // == abc ==
+ACT.listen=listenShelf; // == listen ==
 home();
 }
 </script>
