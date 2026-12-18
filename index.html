@@ -194,6 +194,12 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .toast .hint{font-size:calc(18px*var(--ts))}
 .petal{position:fixed;z-index:11;width:18px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;animation:fly .9s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.talk{display:flex;flex-direction:column;gap:14px;width:100%;max-width:760px}
+.talk button{text-align:left;line-height:1.25;padding:14px 24px;white-space:normal}
+.talk button.on{background:var(--hl);color:#1f2b20}
+.talknote{max-width:760px;flex-wrap:nowrap;margin-top:0}
+.talknote>span:first-child{font-size:32px;flex:none}
+.talkpic{font-size:clamp(56px,11vh,110px)}
 .done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
 .done .bigf svg{width:120px;height:190px}
 .done .bigf.emo{font-size:110px;line-height:1.2}
@@ -1641,43 +1647,62 @@ function read(){
 }
 
 // ================= picture stories (decodable: only taught sounds plus a few tricky words) =================
+// q: a picture question about the story (recall). talk: one or two open questions for a grown-up and child to
+// talk about after it (story talk, RESEARCH 5). Both are spoken to the child, not read by them, so they are not
+// held to the level rule.
 const STORIES=[
  {t:'The red hen',c:'🐔',pages:[['meg has a red hen','👧🐔'],['the hen sat in the sun','🐔☀️'],['a big dog ran up','🐕💨'],['the hen hid in a log','🐔🪵'],['the dog did not get the hen','🐕❓']],
-  q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']]},
+  q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']],
+  talk:["Why do you think the hen hid in the log?", "What do you think the hen did when the dog went away?"]},
  {t:'A bug on a bus',c:'🐛',pages:[['a bug got on a bus','🐛🚌'],['the bus is red','🚌🔴'],['the bug sat on a hat','🐛🎩'],['the hat is in the mud','🎩🟤'],['the bug ran to bed','🐛🛏️']],
-  q:['What colour was the bus?',['🔴','red'],['🟢','green']]},
+  q:['What colour was the bus?',['🔴','red'],['🟢','green']],
+  talk:["Why do you think the bug ran to bed?", "If you got on a bus, where would you like it to go?"]},
  {t:'Pip the pup',c:'🐶',pages:[['pip is a pup','🐶'],['pip can dig in the mud','🐶🟤'],['pip has a bun','🐶🍞'],['mum got pip in a tub','👩🛁'],['pip is a fun pup','🐶❤️']],
-  q:['Where did Pip dig?',['🟤','in the mud'],['🌳','up a tree']]},
+  q:['Where did Pip dig?',['🟤','in the mud'],['🌳','up a tree']],
+  talk:["Why do you think Mum put Pip in the tub?", "What would you like to do with a pup like Pip?"]},
  {t:'The fox in the van',id:'The fox and the van',c:'🦊',pages:[['a red fox sat in a box','🦊📦'],['a vet has a van','🚐'],['the fox hid in the van','🦊🚐'],['the van got to a big hut','🚐🛖'],['a kid met the fox','🧒🦊']],
-  q:['Where did the fox hide?',['🚐','in the van'],['🛏️','in a bed']]},
+  q:['Where did the fox hide?',['🚐','in the van'],['🛏️','in a bed']],
+  talk:["Why do you think the fox hid in the van?", "What do you think the kid and the fox did next?"]},
  {t:'Jen has a yak',id:'Jen and the yak',c:'🐃',pages:[['jen has a pet yak','👧🐃'],['the big yak is wet','🐃💧'],['jen can sit on the yak','👧🐃'],['the yak can run to the top','🐃⛰️'],['jen has a nap on the yak','😴🐃☀️']],
-  q:['What pet does Jen have?',['🐃','a yak'],['🐕','a dog']]},
+  q:['What pet does Jen have?',['🐃','a yak'],['🐕','a dog']],
+  talk:["Why do you think the yak was wet?", "If you had a pet yak, what would you do with it?"]},
  {t:'The duck on the rock',id:'The duck and the ship',c:'🦆',pages:[['a duck sat on a rock','🦆🪨'],['a big ship hit the rock','🚢🪨'],['the duck got to the ship','🦆🌊'],['the duck can tug the ship','🦆🚢'],['the duck can sing a song to the ship','🦆🚢🎵']],
-  q:['Where did the duck sit?',['🪨','on a rock'],['🌳','in a tree']]},
+  q:['Where did the duck sit?',['🪨','on a rock'],['🌳','in a tree']],
+  talk:["Why do you think the duck sang a song to the ship?", "What do you think the ship did next?"]},
  {t:'A chick on the dish',id:'The king and the chick',c:'🤴',pages:[['the king has a dish of fish','🤴🐟'],['a chick sat on the dish','🐤🍽️'],['the chick got a bit of fish','🐤🐟'],['the king is not mad','🤴🙂'],['the king has fish with the chick','🤴🐤🐟']],
-  q:['What did the chick eat?',['🐟','fish'],['🍕','pizza']]},
+  q:['What did the chick eat?',['🐟','fish'],['🍕','pizza']],
+  talk:["Why do you think the king was not cross with the chick?", "Would you share your food with a little chick? Why?"]},
  // level 5: adjacent consonants, ff ll ss, and, plural -s. The ship story brings back the lines that
  // were simplified on 2026-12-17 because level 4 could not use them.
  {t:'Fluff and the crab',c:'🦀',pages:[['fluff is a cat','🐈'],['fluff can sniff a big crab','🐈🦀'],['the crab nips fluff','🦀🐈'],['fluff can jump up on the bed','🐈🛏️'],['fluff is cross with the crab','🐈😾'],['she will not sniff a crab','🐈🙅']],
-  q:['What nipped Fluff?',['🦀','a crab'],['🐕','a dog']]},
+  q:['What nipped Fluff?',['🦀','a crab'],['🐕','a dog']],
+  talk:["Why do you think the crab nipped Fluff?", "What will Fluff do next time she sees a crab?"]},
  {t:'Camp on the hill',c:'🏕️',pages:[['mum and dad got in the van','👩👨🚐'],['the van went up a hill','🚐⛰️'],['dad set up the tent','⛺'],['mum lit the lamp','💡'],['a frog hid in the tent','🐸⛺'],['the frog had a sip of milk','🐸🥛']],
-  q:['What hid in the tent?',['🐸','a frog'],['🐈','a cat']]},
+  q:['What hid in the tent?',['🐸','a frog'],['🐈','a cat']],
+  talk:["Why do you think the frog hid in the tent?", "If you went camping, what would you take with you?"]},
  {t:'The ship got stuck',c:'🚢',pages:[['a big ship got stuck','🚢'],['the ship is stuck on the sand','🚢🏖️'],['a duck can swim to the ship','🦆🌊'],['the duck can help the ship','🦆🚢'],['the duck and the ship sing a song','🦆🚢🎵']],
-  q:['Who helped the ship?',['🦆','the duck'],['🐸','a frog']]},
+  q:['Who helped the ship?',['🦆','the duck'],['🐸','a frog']],
+  talk:["How do you think the duck helped the ship?", "Can you think of a time you helped someone?"]},
  // level 6: vowel teams ai ee igh oa, long and short oo
  {t:'The goat in the boat',c:'🐐',pages:[['a goat sat in a boat','🐐⛵'],['the boat had a red sail','⛵'],['rain fell on the goat','🌧️🐐'],['the goat had no coat','🐐🥶'],['a sheep got the goat a coat','🐑🧥'],['the goat sat in the boat in a green coat','🐐🧥⛵']],
-  q:['What did the sheep get for the goat?',['🧥','a coat'],['🍕','a pizza']]},
+  q:['What did the sheep get for the goat?',['🧥','a coat'],['🍕','a pizza']],
+  talk:["Why did the goat need a coat?", "Why do you think the sheep helped the goat?"]},
  {t:'Night at the zoo',c:'🌙',pages:[['the moon is up','🌙'],['it is night at the zoo','🌃🦁'],['a cook has a big pot of food','🧑‍🍳🍲'],['a chimp took a spoon','🐒🥄'],['the chimp had the food','🐒🍽️'],['the cook can see the chimp in a tree','🧑‍🍳🐒🌳']],
-  q:['What did the chimp take?',['🥄','a spoon'],['📖','a book']]},
+  q:['What did the chimp take?',['🥄','a spoon'],['📖','a book']],
+  talk:["Why do you think the chimp took the spoon?", "What do you think the cook said to the chimp?"]},
  {t:'The snail and the train',c:'🐌',pages:[['a snail sat on a rail','🐌🛤️'],['a big train is on the track','🚆'],['the snail can see the light','🐌💡'],['the snail went to the green grass','🐌🌿'],['the train went past the snail','🚆🐌'],['the snail had a sleep in the rain','🐌😴🌧️']],
-  q:['Where did the snail go?',['🌿','to the grass'],['🏠','to a house']]},
+  q:['Where did the snail go?',['🌿','to the grass'],['🏠','to a house']],
+  talk:["Why do you think the snail went to the grass?", "Where do you think the train was going?"]},
  // level 7: ar or ur ow oi er
  {t:'A storm on the farm',c:'⛈️',pages:[['a cow is on the farm','🐄🚜'],['a storm hit the farm','⛈️🚜'],['the cow ran to the barn','🐄💨'],['the hen and the pig ran to the barn','🐔🐖'],['the storm went on and on','⛈️'],['then the sun was up','☀️'],['the cow went back to the farm','🐄🌞']],
-  q:['Where did the cow go in the storm?',['🛖','to the barn'],['🌊','to the sea']]},
+  q:['Where did the cow go in the storm?',['🛖','to the barn'],['🌊','to the sea']],
+  talk:["Why do you think the animals ran to the barn?", "What do you do when there is a storm?"]},
  {t:'The owl and the coin',c:'🦉',pages:[['an owl sat in an oak','🦉🌳'],['the owl can see a coin in the soil','🦉🪙'],['the owl got down to the soil','🦉⬇️'],['the owl took the coin','🦉🪙'],['now the owl has a coin','🦉🪙✨'],['the coin is for the owl','🪙🦉']],
-  q:['What did the owl find?',['🪙','a coin'],['🍎','an apple']]},
+  q:['What did the owl find?',['🪙','a coin'],['🍎','an apple']],
+  talk:["What do you think the owl will do with the coin?", "If you found a coin, what would you do with it?"]},
  {t:'The fox and the thorn',c:'🦊',pages:[['a fox ran in the wood','🦊🌲'],['the fox got a thorn in the foot','🦊🌵'],['it hurt a lot','🦊🤕'],['an owl can see the fox','🦉🦊'],['the owl can tug the thorn','🦉🌵'],['now the fox can run','🦊💨'],['the fox and the owl sit in the sun','🦊🦉☀️']],
-  q:['Who helped the fox?',['🦉','the owl'],['🐄','a cow']]}
+  q:['Who helped the fox?',['🦉','the owl'],['🐄','a cow']],
+  talk:["How do you think the fox felt with a thorn in its foot?", "Why do you think the owl helped the fox?"]}
 ].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
 // id keeps the old title for stories that were renamed, so saved re-read counts carry over
 const storyKey=s=>'story:'+(s.id||s.t);
@@ -1735,7 +1760,9 @@ function storyEnd(s){
   let got=false;
   app.querySelectorAll('[data-o]').forEach(btn=>btn.onclick=async()=>{
     if(got)return;
-    if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready()}
+    if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready();
+      // then story talk: open questions with no wrong answer
+      if(s.talk?.length&&btn.isConnected){await wait(400);if(btn.isConnected)storyTalk(s)}}
     else{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');say('Hmm, think about the story. Try again!')}
   });
   document.getElementById('again').onclick=()=>reread(s);
@@ -1799,14 +1826,40 @@ function rereadEnd(s,run){
     <p class="say">You read it again!</p>
     <p class="hint">${total===1?'That is your first time reading it again.':`You have read “${esc(s.t)}” again ${total} times.`} Every read makes reading smoother.</p>`
     :`<p class="say">The end! 📖</p><p class="hint">Tap every word as you read it to count this read.</p>`}
-    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl">${s.talk?.length?'<button id="talk">💬 Talk about it</button>':''}<button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
   </div></div>`;
   wireBack(L?menu:shelf);
   if(counted){if(flowerNow)grow();petals(document.getElementById('bf'));say(`You read it again! ${praise()}`);ready()}
+  const tk=document.getElementById('talk');if(tk)tk.onclick=()=>storyTalk(s);
   document.getElementById('again').onclick=()=>reread(s);
   document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
 }
 /* == end read it again == */
+
+/* == story talk == */
+// Language comprehension (RESEARCH 1 and 5): after the picture question, one or two open "why" or "what next"
+// questions for a grown-up and child to talk about together (dialogic reading's open-ended and distancing prompts).
+// Each is read aloud; there is no right answer, so nothing is marked, scored or saved, and nothing is recorded.
+function storyTalk(s){
+  leave();
+  const qs=s.talk||[];
+  app.innerHTML=`${top('💬 '+esc(s.t))}
+  <div class="stage">
+    <div class="pic talkpic">${s.c}</div>
+    <p class="say">Let's talk about it!</p>
+    <div class="talk">${qs.map((q,i)=>`<button class="big" data-q="${i}"><span aria-hidden="true">🔊</span> ${esc(q)}</button>`).join('')}</div>
+    <p class="adult talknote"><span aria-hidden="true">👪</span><span><b>Grown-ups:</b> a talk-together moment. There is no wrong answer. Listen, then ask “What makes you say that?” or add a little to what your child said.</span></p>
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+  </div>`;
+  wireBack(L?menu:shelf);
+  const btns=[...app.querySelectorAll('[data-q]')];
+  const ask=i=>{hush();silence();btns.forEach(b=>b.classList.toggle('on',+b.dataset.q===i));return say(qs[i],.9)};
+  btns.forEach(b=>b.onclick=()=>ask(+b.dataset.q));
+  setTimeout(()=>{if(btns[0]?.isConnected)ask(0)},300);
+  document.getElementById('again').onclick=()=>reread(s);
+  document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+}
+/* == end story talk == */
 
 // ================= heart words (tricky words, taught on purpose) =================
 // Heart words the child's level needs that they have not met yet, in teaching order

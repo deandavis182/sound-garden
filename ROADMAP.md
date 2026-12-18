@@ -33,7 +33,7 @@ Last updated: 2026-12-18 (works offline; Seedlings rhyme and syllable games; dic
 17. [x] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
 18. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
 19. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
-20. [ ] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
+20. [x] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
 21. [ ] **Learn-about books.** Decodable fact books on animals, weather, the body. *Why:* background knowledge, RESEARCH §1 and §5. [#22](https://github.com/deandavis182/sound-garden/issues/22)
 22. [ ] **Level 8: split digraphs and alternative spellings.** a-e, i-e, o-e, u-e, then ay, ea, ie, ue, ew. *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
 23. [ ] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Story talk (#16). After a story's picture question, a "💬 Let's talk about it!" screen asks one "why" question and one "what next" or "what about you" question, each read aloud (the first straight away, tap either to hear it again). There is no wrong answer: nothing is marked, scored, recorded or saved. A small note tells the grown-up it is a talk-together moment and suggests asking "What makes you say that?" or adding a little to what the child said. All 16 stories have two questions; "💬 Talk about it" is also offered after reading a story again. Saved progress is unchanged.
 
 - 2026-12-18: Easier to read settings (#23). "Easier to read" in the grown-ups box on the home screen: text size (Normal, Bigger, Biggest) for instructions, buttons and grown-up text; letters in Andika or Playpen Sans, both with the one-storey a and b d p q that are easy to tell apart; "More space" between letters; and "Less motion", which also turns on by itself when the tablet's reduce-motion setting is on. A preview shows the change straight away. Saved per tablet under its own key (`soundgarden.display`), so backups and saved progress are unchanged, and the default look is exactly as before.
 
