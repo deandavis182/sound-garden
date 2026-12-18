@@ -111,6 +111,29 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .two button{width:clamp(150px,26vw,240px);height:clamp(150px,26vw,240px);font-size:clamp(90px,15vw,150px);border-radius:36px;padding:0}
 .two button.yes{background:var(--hl)}
 .big{font-size:28px;min-height:80px;padding:0 30px}
+/* == trace == */
+.tr-stage{gap:clamp(10px,2vh,22px)}
+.trrow{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
+.trrow .big{min-width:96px}
+.trace{height:clamp(240px,47vh,600px);width:auto;max-width:100%;aspect-ratio:100/130;touch-action:none;flex:none;background:var(--tile);border-radius:28px;box-shadow:0 6px 0 var(--line)}
+.trace .ln{stroke:var(--line);stroke-width:.8;stroke-dasharray:3 3;fill:none}
+.trace .ln.b{stroke:var(--soft);stroke-dasharray:none;opacity:.55}
+.trace .road{stroke:color-mix(in srgb,var(--line) 80%,var(--soft));stroke-width:17;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.trace .ink{stroke:var(--ink);stroke-width:11;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trace .ink.vow{stroke:var(--red)}
+.trace .arw{fill:none;stroke:var(--soft);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.trace .st{fill:var(--go)}.trace .stn{fill:#fff;font:700 9px Andika,system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.trace .st.call{animation:trcall .9s ease-in-out 2}
+@keyframes trcall{50%{r:10}}
+.trace .pen{fill:var(--hl);stroke:#c9a227;stroke-width:1.5}
+.trace.trdone .ink{stroke:var(--go)}.trace.trdone .ink.vow{stroke:var(--red)}
+.trace.trfree .road,.trace.trfree [data-k]{display:none}
+.trace .ink.fw{stroke-width:7}
+.trmodel{font-size:44px;line-height:1;vertical-align:-6px;padding:0 4px}
+.trpick{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px 4px 10px;flex:none}
+.trpick button{min-height:54px;min-width:54px;padding:0 10px;font-size:30px;border-radius:14px;box-shadow:0 4px 0 var(--line);flex:none}
+.trpick button[aria-pressed=true]{background:var(--hl);color:#1f2b20}
+/* == end trace == */
 .kb-stage{justify-content:flex-start;gap:12px}
 .work{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:12px;width:100%}
 .zone{border-radius:22px;border:4px dashed var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:6px;transition:background .15s,border-color .15s}
@@ -593,6 +616,7 @@ function menu(){
   const acts=sp
    ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
    :[['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
+  acts.push(['trace','✍️','Trace a letter','Hear it, then write it']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
@@ -991,8 +1015,150 @@ function spy(){
   });
 }
 
+// ================= trace the letter (== trace ==) =================
+// Hear a sound, then trace its letter with a finger: a green start dot, arrows for the direction,
+// one stroke at a time, and the sound plays again when the letter is finished. Forming letters by
+// hand helps children recognise them and ties the sound to its spelling (RESEARCH 2.4).
+// Lowercase print on a 100 x 130 grid: top line 13, middle line 47, base line 91, tail line 117.
+// Each letter is its strokes in the order and direction a child writes them (SVG path data).
+const TRACE={
+ a:['M67 54A22 22 0 1 0 72 69L72 47L72 91'],
+ b:['M30 13L30 91L30 69A21 21 0 1 1 72 69A21 21 0 1 1 30 69'],
+ c:['M68 55A22 22 0 1 0 68 83'],
+ d:['M67 54A22 22 0 1 0 72 69L72 13L72 91'],
+ e:['M29 69L71 69A21 21 0 1 0 66 84'],
+ f:['M66 20Q60 13 53 13Q45 13 45 23L45 91','M31 47L61 47'],
+ g:['M67 54A22 22 0 1 0 72 69L72 47L72 104Q72 118 57 118Q43 118 35 111'],
+ h:['M30 13L30 91L30 66Q30 47 50 47Q70 47 70 66L70 91'],
+ i:['M50 47L50 91','M50 27L50 30'],
+ j:['M57 47L57 105Q57 118 45 118Q37 118 32 112','M57 27L57 30'],
+ k:['M32 13L32 91','M68 47L33 72L70 91'],
+ l:['M50 13L50 91'],
+ m:['M22 47L22 91L22 64Q22 47 36 47Q50 47 50 64L50 91L50 64Q50 47 64 47Q78 47 78 64L78 91'],
+ n:['M30 47L30 91L30 66Q30 47 50 47Q70 47 70 66L70 91'],
+ o:['M50 47A22 22 0 1 0 50 91A22 22 0 1 0 50 47'],
+ p:['M30 47L30 117L30 69A21 21 0 1 1 72 69A21 21 0 1 1 30 69'],
+ q:['M67 54A22 22 0 1 0 72 69L72 47L72 117'],
+ r:['M34 47L34 91L34 66Q34 47 54 47Q63 47 68 52'],
+ s:['M67 53C62 46 36 44 34 57C32 69 67 67 67 80C67 93 37 94 31 85'],
+ t:['M48 20L48 83Q48 91 57 91Q63 91 67 87','M33 47L63 47'],
+ u:['M30 47L30 72Q30 91 50 91Q70 91 70 72L70 47L70 91'],
+ v:['M28 47L50 91L72 47'],
+ w:['M18 47L34 91L50 55L66 91L82 47'],
+ x:['M30 47L70 91','M70 47L30 91'],
+ y:['M30 47L51 90','M72 47L42 117'],
+ z:['M30 47L70 47L30 91L70 91']};
+// Letters open in teaching order: the child's taught single letters (q, which says "qu", comes with
+// level 3, as in Letters and Sounds phase 3). Seedlings trace the letters of their sound cards.
+const traceLetters=()=>K.track==='sprouts'
+  ?[...new Set(knownUnits(K).filter(u=>u.length===1&&TRACE[u]).concat(K.level>=3?['q']:[]))]
+  :SEEDS.filter(s=>s[0]<=K.level&&TRACE[s[1]]).map(s=>s[1]);
+const traceLevel=x=>K.track==='sprouts'?(UNITLEVEL[x]||3):(SEEDS.find(s=>s[1]===x)||[1])[0];
+// letters traced and then written freely, per child, kept for the grown-ups (older saves have none: start empty)
+S.kids.forEach(k=>{for(const f of['traced','wrote'])if(!k[f]||typeof k[f]!=='object')k[f]={}});
+// In the lesson, one letter to trace right after the sound warm-up. It takes the place of one
+// warm-up turn, so the lesson stays about 10 minutes (design rule 5).
+[PLAN.sprouts,PLAN.stories].forEach(p=>{const i=p.findIndex(x=>x[0]==='warm');if(i>=0&&!p.some(x=>x[0]==='trace')){p[i][1]=Math.max(1,p[i][1]-1);p.splice(i+1,0,['trace',1])}});
+const TR_STEP=1.5,TR_AHEAD=15; // sample every 1.5 units; follow the finger up to about 22 units ahead
+function trace(pick,again){
+  leave();
+  const ls=traceLetters();if(!ls.length){L?advance():menu();return}
+  const ch=pick&&ls.includes(pick)?pick:wpick(ls,'u',x=>x,traceLevel),vw=VOW.includes(ch)?' vow':'';
+  app.innerHTML=`${top('Trace a letter')}
+  <div class="stage tr-stage">
+    <div class="trrow"><button id="hear" class="big" aria-label="Hear the sound">🔊</button><p class="hint" id="hn" style="font-size:20px">Start at the green dot. Follow the arrows.</p></div>
+    <svg class="trace" id="trs" viewBox="0 0 100 130" role="img" aria-label="Trace the letter ${ch}">
+      ${[13,47,117].map(y=>`<line class="ln" x1="6" x2="94" y1="${y}" y2="${y}"/>`).join('')}<line class="ln b" x1="6" x2="94" y1="91" y2="91"/>
+      ${TRACE[ch].map((d,i)=>`<path class="road" data-r="${i}" d="${d}"/>`).join('')}
+      ${TRACE[ch].map((d,i)=>`<path class="ink${vw}" data-k="${i}" d="${d}"/>`).join('')}
+      <g id="tro"></g>
+    </svg>
+    ${L?'':`<div class="trpick" aria-label="Pick a letter">${ls.map(c=>`<button data-tl="${c}" class="${cls(c)}" aria-pressed="${c===ch}">${c}</button>`).join('')}</div>`}
+    <div class="ctl"><button id="own" class="go" hidden>✍️ Now write it</button><button id="again">↺ Again</button><button class="go next" id="nx">${L?'Next ➜':'Next letter'}</button></div>
+  </div>`;
+  wireBack(menu);wireNext(()=>trace());
+  const svg=document.getElementById('trs'),tro=document.getElementById('tro'),hn=document.getElementById('hn');
+  const strokes=TRACE[ch].map((d,i)=>{const road=svg.querySelector(`[data-r="${i}"]`),ink=svg.querySelector(`[data-k="${i}"]`),len=road.getTotalLength(),n=Math.max(2,Math.ceil(len/TR_STEP)),pts=[];
+    for(let j=0;j<=n;j++){const p=road.getPointAtLength(len*j/n);pts.push([p.x,p.y])}
+    // sharp turns (down then back up, the point of a v): arrows only show up to the next one
+    const turns=[];for(let j=2;j<n-1;j++){const [a,b,c]=[pts[j-2],pts[j],pts[j+2]],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];if((u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)||1)<-.2&&!turns.some(t=>j-t<4))turns.push(j)}
+    ink.style.strokeDasharray=`${len} ${len+20}`;ink.style.strokeDashoffset=len;return{len,n,pts,ink,turns}});
+  let si=0,pi=0,down=null,finished=false,nagAt=0;
+  const paint=s=>{s.ink.style.strokeDashoffset=s.len*(1-pi/s.n)};
+  // start dot (numbered when the letter has more than one stroke), arrows along the rest of the stroke, and a pen dot
+  function guide(call){
+    if(finished){tro.innerHTML='';return}
+    const s=strokes[si],P=s.pts,[x0,y0]=P[pi];let h='';
+    const end=Math.min(s.n-2,(s.turns.find(t=>t>pi+2)??s.n)-2);
+    for(let a=pi+Math.round(11/TR_STEP);a<end;a+=Math.round(17/TR_STEP)){const [ax,ay]=P[a],[bx,by]=P[Math.min(s.n,a+2)],[cx,cy]=P[Math.max(0,a-2)];
+      h+=`<path class="arw" d="M-2.6 -3.2L1.6 0L-2.6 3.2" transform="translate(${ax.toFixed(1)} ${ay.toFixed(1)}) rotate(${(Math.atan2(by-cy,bx-cx)*180/Math.PI).toFixed(0)})"/>`}
+    h+=pi?`<circle class="pen" cx="${x0}" cy="${y0}" r="6"/>`:`<circle class="st${call?' call':''}" cx="${x0}" cy="${y0}" r="7.5"/>${strokes.length>1?`<text class="stn" x="${x0}" y="${y0}">${si+1}</text>`:''}`;
+    tro.innerHTML=h;
+  }
+  const toSvg=e=>{const m=svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
+  // forgiving: about a fingertip wide (at least 40 px on screen, at least 15 grid units)
+  const tol=()=>{const m=svg.getScreenCTM();return Math.max(15,40/((m&&m.a)||3))};
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  // Move the pen along the stroke towards the finger: to the nearest point a little ahead, if that is
+  // closer to the finger than the pen is and the finger is close enough. The pen never runs ahead of
+  // the finger, so it can't jump across where a stroke goes back over itself (the stick of d, h, b).
+  // Going off the path never undoes progress: the child just carries on from the pen.
+  function follow(f){
+    const s=strokes[si],T=tol();
+    for(let rep=0;rep<60;rep++){let best=-1,bd=Infinity;
+      for(let j=pi+1;j<=Math.min(s.n,pi+TR_AHEAD);j++){const d=dist(f,s.pts[j]);if(d<bd){bd=d;best=j}}
+      if(best<0||bd>T||bd>=dist(f,s.pts[pi]))break;pi=best;if(pi>=s.n-Math.ceil(4/TR_STEP)){pi=s.n;break}}
+    paint(s);
+    if(pi>=s.n){si++;pi=0;down=null;if(si>=strokes.length){done();return}}
+    guide();
+  }
+  async function done(){
+    finished=true;guide();svg.classList.add('trdone');
+    K.traced=K.traced||{};K.traced[ch]=(K.traced[ch]||0)+1;
+    if(!again)grow();else save();
+    petals(svg);hn.textContent='You traced it! Say the sound.';own.hidden=false;
+    await wait(150);await tapSound(ch);await wait(250);await tapSound(ch);
+    if(!svg.isConnected||free)return;
+    await add(praise());if(svg.isConnected&&!free){own.classList.add('ready');ready();add('Now write it on your own.')}
+  }
+  // Then write it with no guide, looking at the letter: free writing does more for letter learning
+  // than tracing alone (James & Engelhardt, 2012). Nothing is checked: there is no wrong answer.
+  const own=document.getElementById('own');let free=false,line=null;
+  own.onclick=()=>{
+    if(!free){free=true;hush();svg.classList.add('trfree');tro.innerHTML='';svg.insertAdjacentHTML('beforeend','<g id="trf"></g>');
+      hn.innerHTML=`Write <b class="trmodel${vw}">${ch}</b> on your own, then tap ✓.`;own.textContent='✓ I wrote it';own.classList.remove('ready');say('Now you write it.',.9);return}
+    own.disabled=true;petals(svg);K.wrote=K.wrote||{};K.wrote[ch]=(K.wrote[ch]||0)+1;save();
+    tapSound(ch).then(()=>{if(svg.isConnected){add(praise());ready()}});
+  };
+  const pen=e=>{const f=toSvg(e);return f?`${f[0].toFixed(1)} ${f[1].toFixed(1)}`:null};
+  svg.onpointerdown=e=>{
+    e.preventDefault();ctx();
+    if(free){const q=pen(e);if(!q||line)return;down=e.pointerId;try{svg.setPointerCapture(e.pointerId)}catch(_){}
+      line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('class','ink fw'+vw);line.setAttribute('d',`M${q}L${q}`);document.getElementById('trf').appendChild(line);return}
+    if(finished||down!==null)return;
+    const f=toSvg(e);if(!f)return;
+    const s=strokes[si];
+    if(dist(f,s.pts[pi])<=tol()*1.3){down=e.pointerId;try{svg.setPointerCapture(e.pointerId)}catch(_){}hush();follow(f)}
+    else{guide(true);hn.textContent=pi?'Carry on from the yellow dot.':'Start at the green dot.';
+      if(Date.now()-nagAt>4000){nagAt=Date.now();say(pi?'Carry on from the yellow dot.':'Start at the green dot.',.9)}}
+  };
+  svg.onpointermove=e=>{
+    if(free){if(e.pointerId!==down||!line)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];let d=line.getAttribute('d');for(const c of(evs.length?evs:[e])){const q=pen(c);if(q)d+='L'+q}line.setAttribute('d',d);return}
+    if(e.pointerId!==down||finished)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const c of(evs.length?evs:[e])){const f=toSvg(c);if(f)follow(f);if(down===null||finished)break}};
+  svg.onpointerup=svg.onpointercancel=e=>{if(e.pointerId===down){down=null;line=null}};
+  svg.oncontextmenu=e=>e.preventDefault();
+  const hear=()=>{ctx();tapSound(ch)};
+  document.getElementById('hear').onclick=hear;
+  document.getElementById('again').onclick=()=>{if(free){document.getElementById('trf').innerHTML='';own.disabled=false}else trace(ch,true)};
+  app.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>trace(b.dataset.tl));
+  guide();
+  setTimeout(async()=>{if(!svg.isConnected)return;await tapSound(ch);if(svg.isConnected&&!again&&!pi&&!si)add('Now trace it. Start at the green dot.')},300);
+}
+// ================= end trace =================
+
 const ACT={keys,blend,build,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
+ACT.trace=trace; // == trace ==
 home();
 }
 </script>
