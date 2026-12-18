@@ -53,6 +53,10 @@ Order of difficulty, roughly: rhyme and syllables (pre-K) → first sound → bl
 
 For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy" and letter-sound cards with pictures are appropriate. Formal decoding can wait until the child knows a few letter-sounds and can hear first sounds.
 
+*Rhyme and beats for the youngest (Seedlings).* Children can hear and play with syllables before onsets and rimes (the rhyming part), and both before single phonemes; and they can tell whether words sound alike before they can change sounds in words (Anthony & Francis, 2005, from studies of 2- to 8-year-olds). Rhyme recognition and clapping syllables are typically secure for 80 to 90% of children only by about age 5 (Moats & Tolman, 2009, summarised by Reading Rockets), so for a 2 or 3 year old these are play, not a test. Clapping once for each syllable of a spoken word is the standard activity (Walker, Reading Rockets, *Feel the beat*).
+
+  *How the app does it.* "Does it rhyme?" says two picture words and the child taps thumbs up or down (a yes/no judgement, the easiest form, rather than producing a rhyme). "Clap the beats" says a picture word, the child taps once per beat, and the app claps it back part by part. Both use pictures only, no letters; a miss gets the answer straight away (said again, or clapped together) and another go (§4), with no timer or loss (design rule 7). Level 1 uses one- and two-beat words, three beats from level 2. The two games start the Seedlings lesson, before the letter-sound games, following this order of difficulty. The grown-ups' page shows how often the first answer was right, with a note that this is still developing at this age.
+
 ## 4. Practice, review and motivation
 
 - **Spaced and retrieval practice** (Dunlosky et al., 2013; Cepeda et al., 2006): spreading practice over days and making the child *recall* (not just look at) a sound or word is more effective than cramming. The app's weighted review (missed items return more often) applies this.
@@ -154,6 +158,9 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - UK Department for Education. *Phonics screening check: structure and content of the check* (checked 2026-12-18). https://www.gov.uk/government/publications/phonics-screening-check-sample-materials-and-training-video/phonics-screening-check-structure-and-content-of-the-check
 - Oxford Owl. *Year 1 phonics screening check* (threshold of 32 of 40; checked 2026-12-18). https://home.oxfordowl.co.uk/year-1-phonics-screening-check/
 - Shanahan, T. *Which should we use, nonsense word tests or word ID tests?* Shanahan on Literacy (checked 2026-12-18). https://shanahanonliteracy.com/blog/which-should-we-use-nonsense-word-tests-or-word-id-tests
+- Anthony, J. L. & Francis, D. J. (2005). Development of phonological awareness. *Current Directions in Psychological Science*, 14(5), 255–259. https://homepage.villanova.edu/diego.fernandezduque/Teaching/CognitivePsychology/Lectures_and_Labs/s9Language/CurrDirPhonoAwareness.pdf
+- Moats, L. & Tolman, C. (2009). *The development of phonological skills*. Excerpted from LETRS, Reading Rockets (checked 2026-12-18). https://www.readingrockets.org/topics/developmental-milestones/articles/development-phonological-skills
+- Walker, R. *Feel the beat: playing with syllables*. Reading Rockets (checked 2026-12-18). https://www.readingrockets.org/topics/phonological-and-phonemic-awareness/articles/feel-beat-playing-syllables
 - Therrien, W. J. (2004). Fluency and comprehension gains as a result of repeated reading: A meta-analysis. *Remedial and Special Education*, 25(4), 252–261. https://apps.asha.org/EvidenceMaps/Articles/ArticleSummary/903ec865-92fd-4ca5-9cea-8534b161420a
 
 ## Change log
@@ -171,3 +178,4 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §4 now says how the grown-ups' progress page shows mastery (known, still tricky, what to practise next). No new sources: it applies §4's "mastery before moving on".
 - 2026-12-18: §4 now covers checking real decoding with made-up words and how the "Alien words" check works, citing the DfE phonics screening check, Oxford Owl and Shanahan.
 - 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.
+- 2026-12-18: §3 now says how the Seedlings rhyme and syllable games work (yes/no rhyme judgement, clap once per beat, answer modelled after a miss, played before the letter-sound games), citing Anthony & Francis (2005), Moats & Tolman (2009) and Walker (Reading Rockets).

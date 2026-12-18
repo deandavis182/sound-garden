@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-18 (Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-18 (dictation, letter tracing, any family and in-app recor
 14. [x] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
 15. [ ] **Works offline and installs to the home screen.** Add a web app manifest and a service worker that caches the page and sounds. *Why:* design rule 8; families with poor internet. [#13](https://github.com/deandavis182/sound-garden/issues/13)
 16. [ ] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
-17. [ ] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
+17. [x] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
 18. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
 19. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
 20. [ ] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Seedlings: rhyme and syllable games (#14). Two listening games for Letter sounds readers, with pictures and no letters. "👍 Does it rhyme?": the app says two picture words and the child taps thumbs up or down; about half the pairs rhyme. "👏 Clap the beats": the app says a picture word, the child taps the big clap button once per beat, and the app claps it back part by part. A miss is never a dead end: the app says or claps the answer together and lets the child try again. Level 1 claps words of one or two beats, three-beat words come in from level 2. Both open the Seedlings lesson (beats, rhyme, then letter sounds and I spy, still about 5 minutes). Saved progress gains a small per-reader `ears` count (right first time), shown on the progress page; older saves load unchanged.
 
 - 2026-12-18: Alien words check (#21). "👽 Alien words" on each Reading words reader's Grown-ups card: a grown-up-led check with 10 or 20 made-up alien names, about half from the reader's level and the rest from earlier ones, easier first. The grown-up taps "Read it" or "Not yet", and a missed word is sounded out for the child. No timer and no score for the child; the grown-up sees the result, which sounds the missed words had, and last time's result. 134 alien words across levels 1 to 7, all checked by `soundgardenCheck()`. Results are saved per reader (`alien` in saved progress) and the progress page shows the last five checks and the words not read yet; older saves load unchanged.
 

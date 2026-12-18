@@ -118,6 +118,16 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .two button{width:clamp(150px,26vw,240px);height:clamp(150px,26vw,240px);font-size:clamp(90px,15vw,150px);border-radius:36px;padding:0}
 .two button.yes{background:var(--hl)}
 .big{font-size:28px;min-height:80px;padding:0 30px}
+/* == ears == */
+.ears .two button.on{background:var(--hl)}
+.thumbs{display:flex;gap:clamp(24px,6vw,72px);justify-content:center}
+.thumbs button{width:clamp(120px,20vw,180px);height:clamp(110px,17vw,150px);font-size:clamp(64px,10vw,96px);border-radius:36px;padding:0}
+.thumbs button.yes{background:var(--hl)}
+.picb{background:var(--tile);border-radius:36px;padding:10px 30px;font-size:clamp(90px,17vh,160px)}
+.claps{display:flex;gap:10px;min-height:64px;font-size:52px;justify-content:center}
+.claps span{opacity:.35;transition:opacity .15s,transform .15s}.claps span.on{opacity:1;transform:scale(1.15)}
+.clapb{width:clamp(170px,30vw,240px);height:clamp(170px,30vw,240px);border-radius:50%;font-size:clamp(90px,15vw,130px);padding:0;background:var(--hl);box-shadow:0 8px 0 #c9a227;touch-action:manipulation}
+@media(max-height:640px){.picb{font-size:72px;padding:4px 20px}.clapb{width:140px;height:140px;font-size:76px}.claps{min-height:52px;font-size:40px}.thumbs button{height:100px;font-size:60px}.ears .two button{width:130px;height:130px;font-size:80px}}
 /* == trace == */
 .tr-stage{gap:clamp(10px,2vh,22px)}
 .trrow{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
@@ -619,7 +629,7 @@ const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('re
 
 // ================= lesson =================
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['cards',1],['spy',4]]};
+const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3)
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -1238,6 +1248,10 @@ function pgAlien(k){const a=Array.isArray(k.alien)?k.alien.slice(-5).reverse():[
   return`<h3>Alien words <small>made-up words, read by sounding out</small></h3>
     <ul class="pgst">${a.map(x=>`<li><b>${+x.right} of ${+x.n}</b> on ${alienDay(x.date)} (level ${+x.level})</li>`).join('')}</ul>
     <p class="stats">${z.right>=z.n*ALIEN_GOOD?`${nm} sounded out most new words last time.`:`${nm} is still learning to sound out words they haven't seen. Slide to blend and Say it, spell it help most.`}${miss.length?` Not yet last time: <b>${miss.map(esc).join(', ')}</b>.`:''}</p>`}
+// Listening games (roadmap #14): how often the first answer was right in Does it rhyme? and Clap the beats
+function pgEars(k){const e=k.ears&&typeof k.ears==='object'?k.ears:{},row=(g,t)=>{const v=Array.isArray(e[g])?e[g]:[0,0],n=(+v[0]||0)+(+v[1]||0);return n?`<li>${t}: right first time <b>${+v[0]||0} of ${n}</b></li>`:''};
+  const r=row('rhyme','👍 Does it rhyme?')+row('beats','👏 Clap the beats');
+  return`<h3>Listening games <small>rhymes and beats</small></h3>${r?`<ul class="pgst">${r}</ul>`:''}<p class="stats">${r?'':'Not played yet. '}Hearing rhymes and clapping beats come before hearing single sounds. Most children can do both by about age 5, so before then it is play, not a test: rhyming books, songs and clapping names all help.</p>`}
 function pgScreen(i){
   leave();K=null;L=null;
   const k=S.kids[i];if(!k)return home();
@@ -1263,7 +1277,7 @@ function pgScreen(i){
     ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
     ${pgAlien(k)}
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
-    :`<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
+    :`${pgEars(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
     ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
     <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
     <div class="row"><button class="go" id="pgdone">Done</button></div>
@@ -1280,11 +1294,11 @@ function menu(){
   const sp=K.track==='sprouts';
   const acts=sp
    ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
-   :[['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
+   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
-    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
+    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
     <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
@@ -1996,9 +2010,95 @@ function trace(pick,again){
 }
 // ================= end trace =================
 
+// ================= seedlings: listening games (== ears ==, roadmap #14) =================
+// "Does it rhyme?" and "Clap the beats" come before first sounds in the order of difficulty for hearing
+// sounds in words (RESEARCH 3): whole syllables and rhymes are easier to hear than single sounds.
+// Both are spoken and picture-led: no letters, no timer, a missed answer is shown and clapped together.
+// Each child keeps a count of first answers per game, for the grown-ups' page (older saves have none: start empty).
+S.kids.forEach(k=>{if(!k.ears||typeof k.ears!=='object'||Array.isArray(k.ears))k.ears={}});
+const EAR_YES=['Yes!','You did it!','Super!','Well done!','Wow!','Great listening!'],earYay=()=>pickR(EAR_YES);
+const earMark=(g,ok)=>{K.ears=K.ears&&typeof K.ears==='object'?K.ears:{};const v=K.ears[g]||(K.ears[g]=[0,0]);v[ok?0:1]++;save()};
+// rhyme families: every word in a group rhymes with the others and with no word in another group
+const RHYME=[[['cat','🐱'],['hat','🎩'],['bat','🦇']],[['dog','🐶'],['frog','🐸'],['log','🪵']],[['bee','🐝'],['tree','🌳'],['key','🔑']],
+ [['moon','🌙'],['spoon','🥄']],[['car','🚗'],['star','⭐']],[['bear','🐻'],['pear','🍐'],['chair','🪑']],[['cake','🎂'],['snake','🐍']],
+ [['mouse','🐭'],['house','🏠']],[['goat','🐐'],['boat','⛵'],['coat','🧥']],[['sock','🧦'],['clock','🕐'],['rock','🪨']],
+ [['duck','🦆'],['truck','🚚']],[['fox','🦊'],['box','📦']],[['nose','👃'],['rose','🌹']],[['train','🚆'],['rain','🌧️']],
+ [['snail','🐌'],['whale','🐳']],[['bed','🛏️'],['bread','🍞']]];
+function rhyme(){
+  leave();
+  const yes=Math.random()<.5,gs=shuffle(RHYME.map((g,i)=>i).filter(i=>!recent.includes('r'+i)));
+  const g1=RHYME[gs[0]],pair=yes?shuffle(g1).slice(0,2):[pickR(g1),pickR(RHYME[gs[1]])];
+  recent.unshift('r'+gs[0]);recent.length=Math.min(recent.length,3);
+  const [A,B]=pair;
+  app.innerHTML=`${top('Does it rhyme?')}
+  <div class="stage ears">
+    <button id="hear" class="big" aria-label="Hear the two words again">🔊 Listen</button>
+    <div class="two">${pair.map(([w,p],i)=>`<button data-w="${i}" aria-label="${w}">${p}</button>`).join('')}</div>
+    <div class="thumbs"><button data-y="1" aria-label="Yes, they rhyme">👍</button><button data-y="0" aria-label="No, they don't rhyme">👎</button></div>
+    <div class="ctl"><button class="go next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(rhyme);
+  const pics=app.querySelectorAll('[data-w]'),lit=i=>pics.forEach((b,j)=>b.classList.toggle('on',j===i));
+  const both=async()=>{lit(0);await say(A[0],.8);await wait(350);lit(1);await say(B[0],.8);lit(-1)};
+  const hear=async()=>{await both();await wait(200);await say('Do they rhyme?',.9)};
+  document.getElementById('hear').onclick=()=>{ctx();hear()};setTimeout(hear,250);
+  pics.forEach((b,i)=>b.onclick=()=>{ctx();lit(i);say(pair[i][0],.8).then(()=>lit(-1))});
+  const why=()=>yes?'They rhyme! They sound the same at the end.':"They don't rhyme.";
+  let got=false,miss=0;
+  app.querySelectorAll('[data-y]').forEach(btn=>btn.onclick=async()=>{
+    if(got)return;ctx();
+    if(!!+btn.dataset.y===yes){got=true;btn.classList.add('yes','pop');if(!miss)earMark('rhyme',true);grow();petals(btn);
+      await say(earYay(),.9);await both();await say(why(),.9);ready();setTimeout(()=>{if(btn.isConnected){leave();L?advance():rhyme()}},900)}
+    else{if(!miss++)earMark('rhyme',false);btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+      await say('Listen.',.9);await both();await say(why(),.9);app.querySelector(`[data-y="${yes?1:0}"]`)?.classList.add('hintme')}
+  });
+}
+// picture words and their beats (syllables). The spoken parts are spelled for the voice, not for reading:
+// the child never sees them. Level 1 claps words of one or two beats; three beats come from level 2.
+const BEATS=[['cat','🐱',['cat']],['dog','🐶',['dog']],['fish','🐟',['fish']],['sun','☀️',['sun']],['bee','🐝',['bee']],['duck','🦆',['duck']],['cake','🎂',['cake']],['frog','🐸',['frog']],['moon','🌙',['moon']],
+ ['apple','🍎',['ap','pull']],['rabbit','🐰',['rab','bit']],['monkey','🐵',['mun','key']],['pizza','🍕',['peet','sa']],['turtle','🐢',['tur','tul']],['rainbow','🌈',['rain','bow']],
+ ['tiger','🐯',['tie','gur']],['panda','🐼',['pan','da']],['robot','🤖',['roe','bot']],['rocket','🚀',['rock','it']],['pencil','✏️',['pen','sill']],
+ ['butterfly','🦋',['butt','er','fly']],['banana','🍌',['ba','nah','na']],['elephant','🐘',['el','uh','funt']],['dinosaur','🦕',['die','no','sore']],
+ ['kangaroo','🦘',['kang','guh','roo']],['octopus','🐙',['ock','toe','puss']],['crocodile','🐊',['crock','oh','dial']],['hamburger','🍔',['ham','burr','gur']]];
+// a short hand-clap made from noise, so it needs no sound file
+function clapSnd(){const c=ctx();if(!c)return;try{const n=c.sampleRate*.12|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4)*(i<n*.08&&i%300<150?.6:1);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1400;f.Q.value=.9;g.gain.value=1.6;
+  s.connect(f);f.connect(g);g.connect(AU.mix||c.destination);s.start()}catch(e){}}
+function beats(){
+  leave();
+  const list=BEATS.filter(x=>x[2].length<=(K.level>=2?3:2));
+  const it=wpick(list,'x',x=>'b:'+x[0]),[w,p,parts]=it,n=parts.length;
+  app.innerHTML=`${top('Clap the beats')}
+  <div class="stage ears">
+    <button class="pic picb" id="pic" aria-label="Hear the word ${w}">${p}</button>
+    <div class="claps" id="cl" aria-live="polite"></div>
+    <button class="clapb" id="cb" aria-label="Clap">👏</button>
+    <div class="ctl"><button class="go next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(beats);
+  const cl=document.getElementById('cl'),cb=document.getElementById('cb');
+  let busy=true,taps=0,timer=0,miss=0,done=false;
+  const hands=(k,on)=>{cl.innerHTML=Array.from({length:k},(_,i)=>`<span class="${i<on?'on':''}">👏</span>`).join('')};
+  // clap it back: one clap and one lit hand per beat, then the whole word
+  const back=async()=>{hands(n,0);for(let i=0;i<n;i++){if(!cb.isConnected)return;hands(n,i+1);clapSnd();await say(parts[i],.8);await wait(120)}if(n>1){await wait(200);await say(w,.85)}};
+  const start=async(first)=>{busy=true;taps=0;hands(0,0);if(first)await say('Clap the beats!',.95);await say(w,.85);busy=false};
+  document.getElementById('pic').onclick=()=>{ctx();if(!busy)say(w,.85)};
+  const check=async()=>{busy=true;
+    if(taps===n){done=true;if(!miss)earMark('beats',true);grow();petals(cb);await say(`${earYay()} ${n===1?'One beat':n===2?'Two beats':'Three beats'}!`,.9);await back();ready();
+      setTimeout(()=>{if(cb.isConnected){leave();L?advance():beats()}},1100)}
+    else{if(!miss++)earMark('beats',false);await say("Let's clap it together.",.9);await back();if(!cb.isConnected)return;await wait(300);await say('Your turn!',.95);taps=0;hands(0,0);cb.classList.add('hintme');busy=false}};
+  cb.onpointerdown=e=>{e.preventDefault();ctx();if(busy||done)return;cb.classList.remove('hintme');hush();clapSnd();taps++;
+    hands(taps,taps);cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop');clearTimeout(timer);timer=setTimeout(check,taps>=5?300:1400)};
+  cb.onclick=e=>{if(e.detail===0)cb.onpointerdown(e)}; // keyboard and switch access
+  setTimeout(()=>start(true),250);
+}
+// ================= end ears =================
+
 const ACT={keys,blend,build,spell,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
+ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
 home();
 }
 </script>
