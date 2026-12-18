@@ -197,6 +197,12 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .famres span.no{border:3px dashed var(--line);color:var(--soft)}
 .famkey{display:flex;gap:16px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
 /* == end family == */
+/* == backup == */
+.bkw{margin-top:0!important;display:flex;flex-direction:column;gap:10px;max-width:760px}.bkw h3{margin:12px 0 0;font-size:22px}
+.bkchk{display:flex;gap:12px;align-items:center;min-height:52px;font-size:17px;cursor:pointer}.bkchk input{width:28px;height:28px;flex:none}
+.bkmsg{background:color-mix(in srgb,var(--go) 14%,var(--tile));border-left:6px solid var(--go);border-radius:14px;padding:10px 14px;font-size:17px;margin:6px 0}
+.bkask{background:var(--tile);border:3px solid var(--hl);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:17px}.bkask ul{margin:0;padding-left:22px}
+/* == end backup == */
 /* == mic recording == */
 .mic{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .mic .box{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,30px);width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -577,12 +583,13 @@ function home(edit=-1){
     <div class="bed">${bed(k.flowers,14)}</div>
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}${famAddCard()}</div>
-  <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
-  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
+  ${bkFlash?`<p class="bkmsg" role="status">${esc(bkFlash)}</p>`:''}<div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
+   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="bkb" style="min-height:48px;font-size:16px">Back up or move progress</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();bkFlash='';K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
   document.getElementById('mailb').onclick=mailUs;
+  document.getElementById('bkb').onclick=()=>{bkFlash='';bkScreen()};
   if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
   famWireHome();
@@ -616,6 +623,95 @@ function mailUs(){
 // What the grown-ups box says about the letter sounds
 function sndLine(){const n=LIST.filter(x=>REC[x[0]]).length,m=LIST.filter(x=>!REC[x[0]]).filter(x=>rawMissing&&!RAW[x[0]]&&!DEF[x[0]]).length;
   return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}`}
+
+// ================= grown-ups: back up and move progress =================
+/* == backup == */
+// Back up and move progress (roadmap #24). Progress stays on the device (design rule 8), so a grown-up can save it
+// to a file and open that file on another tablet. No accounts and no server: the file is made and read in the page.
+// The file holds S (localStorage soundgarden.v1) exactly as saved, plus, if the grown-up ticks the box, the recorded
+// letter sounds (IndexedDB soundgarden) as 16-bit samples. Opening a backup shows what it holds and what it replaces,
+// and asks first. The progress it replaces is kept (soundgarden.v1.undo) so one restore can be undone. The page then
+// reloads, so the backup goes through the same load-time checks as any older save (missing fields filled in).
+const BK_FMT=1,BK_UNDO=KEY+'.undo',BK_FLASH='soundgarden.flash';
+let bkFlash='';try{bkFlash=sessionStorage.getItem(BK_FLASH)||'';sessionStorage.removeItem(BK_FLASH)}catch(e){}
+const bkDay=d=>{try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
+const bkB64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const bkUnB64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const bkPcm=d=>{const o=new Int16Array(d.length);for(let i=0;i<d.length;i++)o[i]=Math.max(-1,Math.min(1,d[i]))*32767;return bkB64(new Uint8Array(o.buffer))};
+const bkFloat=s=>{const u=bkUnB64(s),n=u.length>>1,dv=new DataView(u.buffer),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=dv.getInt16(i*2,true)/32767;return o};
+const bkRecKeys=()=>Object.keys(REC).filter(k=>REC[k]&&REC[k].data&&REC[k].data.length);
+const bkMB=n=>n<1e6?`${Math.max(1,Math.round(n/1e3))} KB`:`${(n/1e6).toFixed(1)} MB`;
+const bkRecBytes=()=>bkRecKeys().reduce((t,k)=>t+REC[k].data.length*2*4/3,0);
+const bkWho=k=>`<li><b>${esc(k.name)}</b>: ${famTrack(k.track)}, level ${+k.level||1}, ${+k.flowers||0} flower${k.flowers===1?'':'s'}, ${+k.lessons||0} lesson${k.lessons===1?'':'s'}</li>`;
+function bkMake(withRec){
+  const f={app:'Sound Garden',kind:'backup',format:BK_FMT,saved:new Date().toISOString(),progress:S};
+  if(withRec){f.recordings={};for(const k of bkRecKeys())f.recordings[k]={sr:REC[k].sr,pcm16:bkPcm(REC[k].data)}}
+  const name=`sound-garden-backup-${new Date().toISOString().slice(0,10)}.json`;
+  return new File([JSON.stringify(f)],name,{type:'application/json'});
+}
+// Reads a backup (or a bare soundgarden.v1 copy). Returns {progress, recordings, saved} or throws with a message.
+function bkRead(text){
+  let o;try{o=JSON.parse(text)}catch(e){throw new Error("That file isn't a Sound Garden backup.")}
+  const p=o&&o.kind==='backup'?o.progress:o;
+  if(!p||typeof p!=='object'||!Array.isArray(p.kids)||!p.kids.every(k=>k&&typeof k==='object'&&typeof k.name==='string'))throw new Error("That file isn't a Sound Garden backup.");
+  const recs={};const r=o.recordings;
+  if(r&&typeof r==='object')for(const k of Object.keys(r))if(LIST.some(x=>x[0]===k)&&r[k]&&+r[k].sr>0&&typeof r[k].pcm16==='string')recs[k]=r[k];
+  return{progress:p,recordings:recs,saved:o.saved||''};
+}
+async function bkApply(b){
+  try{const cur=localStorage.getItem(KEY);if(cur&&S.kids.length)localStorage.setItem(BK_UNDO,cur)}catch(e){}
+  for(const k of Object.keys(b.recordings)){try{const v={sr:+b.recordings[k].sr,data:bkFloat(b.recordings[k].pcm16)};REC[k]=v;await DB.put(k,v)}catch(e){}}
+  localStorage.setItem(KEY,JSON.stringify(b.progress));
+  const n=b.progress.kids.length,r=Object.keys(b.recordings).length;
+  try{sessionStorage.setItem(BK_FLASH,`Backup restored: ${n} reader${n===1?'':'s'}${r?` and ${r} recorded sound${r===1?'':'s'}`:''}.`)}catch(e){}
+  location.reload();
+}
+function bkScreen(msg){
+  leave();K=null;L=null;
+  const recs=bkRecKeys().length,undo=(()=>{try{return localStorage.getItem(BK_UNDO)}catch(e){return null}})();
+  const share=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]}))}catch(e){return false}})();
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">Back up or move progress</h2></div>
+  <div class="stage" style="justify-content:flex-start;align-items:stretch"><div class="how bkw">
+    <p>Progress is saved only on this tablet. Save a backup file to keep it safe, or to move your readers to a new tablet. There are no accounts: the file stays wherever you put it.</p>
+    <h3>Save a backup</h3>
+    ${S.kids.length?`<p class="stats">It holds: <b>${S.kids.map(k=>esc(k.name)).join(', ')}</b>, with every level, flower and lesson.</p>
+    ${recs?`<label class="bkchk"><input type="checkbox" id="bkrec"> Include your ${recs} recorded letter sound${recs===1?'':'s'} (adds about ${bkMB(bkRecBytes())})</label>`:''}
+    <div class="row"><button class="go" id="bksave">Save backup file</button>${share?`<button id="bkshare">Send it (AirDrop, email…)</button>`:''}</div>
+    <p class="stats">The file has your children's names and progress. Keep it somewhere private, like your own Files, Drive or email.</p>`
+    :`<p class="stats">There are no readers on this tablet yet, so there's nothing to back up.</p>`}
+    <h3>Restore from a backup</h3>
+    <p class="stats">On the new tablet, open Sound Garden, tap here, and choose the backup file. You'll see what's in it before anything changes.</p>
+    <div class="row"><label class="btn go" for="bkfile">Choose backup file</label><input type="file" id="bkfile" class="vh"></div>
+    <div id="bkout" aria-live="polite">${msg?`<p class="bkmsg">${esc(msg)}</p>`:''}</div>
+    ${undo?`<p class="stats" style="margin-top:14px">Restored the wrong file? <button id="bkundo" class="famns">Undo the last restore</button></p>`:''}
+  </div></div>`;
+  document.getElementById('bk').onclick=()=>home();
+  const out=document.getElementById('bkout'),withRec=()=>!!document.getElementById('bkrec')?.checked;
+  const sv=document.getElementById('bksave');
+  if(sv)sv.onclick=()=>{const f=bkMake(withRec()),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    out.innerHTML=`<p class="bkmsg">Saved <b>${esc(f.name)}</b> (${bkMB(f.size)}). On a tablet it goes to your Downloads folder.</p>`};
+  const sh=document.getElementById('bkshare');
+  if(sh)sh.onclick=async()=>{const f=bkMake(withRec());try{await navigator.share({files:[f],title:'Sound Garden backup'});out.innerHTML=`<p class="bkmsg">Sent <b>${esc(f.name)}</b>.</p>`}catch(e){if(e&&e.name!=='AbortError')out.innerHTML=`<p class="bkmsg">Couldn't send it. Try “Save backup file” instead.</p>`}};
+  document.getElementById('bkfile').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    let b;try{if(file.size>200e6)throw new Error("That file is too big to be a Sound Garden backup.");b=bkRead(await file.text())}catch(err){out.innerHTML=`<p class="bkmsg">${esc(err.message||"Couldn't read that file.")}</p>`;return}
+    const r=Object.keys(b.recordings).length,day=b.saved?bkDay(b.saved):'';
+    out.innerHTML=`<div class="bkask">
+      <p><b>This backup${day?` from ${esc(day)}`:''} has:</b></p>
+      ${b.progress.kids.length?`<ul>${b.progress.kids.map(bkWho).join('')}</ul>`:'<p class="stats">No readers.</p>'}
+      ${r?`<p class="stats">and ${r} recorded letter sound${r===1?'':'s'}, which replace the same sounds on this tablet.</p>`:''}
+      ${S.kids.length?`<p><b>It replaces everything on this tablet now:</b></p><ul>${S.kids.map(bkWho).join('')}</ul>`:'<p class="stats">This tablet has no readers yet, so nothing is lost.</p>'}
+      <div class="row"><button class="go" id="bkyes">${S.kids.length?'Replace with the backup':'Restore the backup'}</button><button id="bkno">Cancel</button></div></div>`;
+    document.getElementById('bkno').onclick=()=>{out.innerHTML=''};
+    document.getElementById('bkyes').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='Restoring…';try{await bkApply(b)}catch(err){out.innerHTML=`<p class="bkmsg">Couldn't restore it on this tablet. Nothing was changed.</p>`}};
+    out.scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  const un=document.getElementById('bkundo');
+  if(un)un.onclick=()=>{if(!un.dataset.sure){un.dataset.sure=1;un.textContent='Tap again to undo the restore';return}
+    try{const v=localStorage.getItem(BK_UNDO);if(v){localStorage.setItem(KEY,v);localStorage.removeItem(BK_UNDO);sessionStorage.setItem(BK_FLASH,'The last restore was undone. Recorded sounds from that backup stay.')}}catch(e){}
+    location.reload()};
+}
+/* == end backup == */
 
 // ================= grown-ups: record the letter sounds =================
 function recScreen(){
@@ -773,7 +869,7 @@ const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[]
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
-const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet.</small>'}</button>`;
+const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet. Moving from another tablet? Use “Back up or move progress” below.</small>'}</button>`;
 function famWireHome(){const b=document.getElementById('famadd');if(b)b.onclick=()=>famAdd()}
 const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
 function famWireEdit(i){
