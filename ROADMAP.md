@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-18 (Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -36,8 +36,8 @@ Last updated: 2026-12-18 (Level 8 split digraphs; listen and learn; learn-about 
 20. [x] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
 21. [x] **Learn-about books.** Decodable fact books on animals, weather, the body. *Why:* background knowledge, RESEARCH §1 and §5. [#22](https://github.com/deandavis182/sound-garden/issues/22)
 22. [x] **Level 8: split digraphs.** a_e, i_e, o_e, u_e (cake, kite, bone, cube, flute), shown with an arc linking the vowel and its e. First part of #17, split off on 2026-12-18 because the whole item was too big for one PR. *Why:* RESEARCH §2.5, §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
-23. [ ] **Level 9: alternative spellings.** ay, ea, ie, ue, ew (second part of #17). *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
-24. [ ] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
+23. [x] **Level 9: alternative spellings.** ay, ea, ie, ue, ew (second part of #17). *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
+24. [x] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
 25. [x] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
 
 ## Needs Dean
@@ -51,6 +51,10 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Two-syllable words and endings (#18), built as level 10. 41 words (sunset, picnic, rabbit, chipmunk, jumping, jumped, rained, landed), 18 sentences and three stories (The picnic, The chipmunk, The magnet). A dotted line shows the break between parts while blending, building and spelling (sun | set); after the slide the app says each part, then the word, and "👏 Say the parts" does it again. The endings -ing and -ed are outlined in orange. -ed is one tile with three sounds (jumped says t, rained says d, landed says id), and a new "🦘 What does ed say?" activity, also one lesson step at level 10, has the child pick which. Tapping a long word in a sentence or story sounds it out part by part. Level 10 uses only spellings from levels 1 to 8, so it stays decodable alongside level 9 (alternative spellings). 13 level 10 alien words. `soundgardenCheck()` now checks each part of a long word on its own and flags any word with two vowel sounds that isn't split. Saved progress loads unchanged; the offline cache version is bumped.
+
+- 2026-12-18: Level 9: alternative spellings (#17, second part). ay (day), ea (sea), ie (pie), ue (blue) and ew (chew, few), with 38 words, 15 sentences and three stories (A seal at the beach, The blue jay, Pie for the team). Each is one tile and one sound and plays the recording of the sound it shares: ay like ai, ea like ee, ie like igh, ue and ew like the oo of moon; ew after most other letters says yoo (few) and plays the u_e (cube) recording. A spelling task never offers two spellings of one sound. Six new word chains (pie → pea → tea → tie → lie), 20 level 9 alien words, and the team-up pot makes the five new teams. `soundgardenCheck()` keeps out the other sounds of ea and ie (head, great, field, friend), says, sew, ea or ie before r (near), words US and UK say differently (new, stew, due) and two-syllable words (quiet, cruel). No new recordings are needed beyond the ones already listed (ai, igh, u_e). Saved progress loads unchanged; the offline cache version is bumped.
 
 - 2026-12-18: Level 8: split digraphs (#17, first part). a_e, i_e, o_e and u_e, with 37 words, 15 sentences and three stories (The kite in the pine, The snake and the cake, Five kids at the lake). Each split digraph is one sound and one tile (*cake* is c-a_e-k); in a word the vowel and its e are joined by an arc in Slide to blend, Build a word, Say it, spell it, Change a sound and the alien words check. a_e i_e o_e play the ai igh oa sounds; u_e says yoo (cube) or oo (flute, rule) and the flute one plays the oo sound. Six new word chains (cap → cape → tape) and 20 level 8 alien words. `soundgardenCheck()` now keeps out look-alikes (have, come), soft c and g (ice, cage), s saying z (nose), u_e words US and UK say differently (tube), e_e, and any other final e (me, fence). The only new recording needed is u_e as in cube; until then the speaking voice says "you". Alternative spellings (ay ea ie ue ew) are now their own roadmap item. Saved progress loads unchanged.
 
