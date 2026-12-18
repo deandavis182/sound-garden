@@ -102,6 +102,7 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .sent button{font-size:clamp(44px,7vw,72px);min-height:96px;padding:4px 24px}
 .sent.sm{gap:10px;max-width:1100px}.sent.sm button{font-size:clamp(36px,5.4vw,58px);min-height:78px;padding:2px 18px}
 .sent button.on{background:var(--hl);color:#1f2b20}
+.sent.again button.now{outline:4px solid #2e7d32;outline-offset:3px}
 .sent button.sight{box-shadow:0 5px 0 #c9a227;border:3px solid #f0d36a;position:relative}
 .sent button.sight::after{content:"❤️";position:absolute;top:-14px;right:-6px;font-size:22px;line-height:1}
 .lt{position:relative}.lt.heart{background:color-mix(in srgb,#ff8fb1 22%,var(--tile));cursor:pointer}.lt:not(.heart){cursor:pointer}
@@ -173,6 +174,7 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
 .done .bigf svg{width:120px;height:190px}
+.done .bigf.emo{font-size:110px;line-height:1.2}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .btn{display:inline-grid;place-items:center;border-radius:16px;background:var(--tile);box-shadow:0 5px 0 var(--line);min-height:52px;padding:0 18px;font-weight:700;cursor:pointer;font-size:17px}
 .btn.go{background:var(--go);color:#fff;box-shadow:0 5px 0 #1d5e25;font-size:20px;min-height:60px}
@@ -197,6 +199,12 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .famres span.no{border:3px dashed var(--line);color:var(--soft)}
 .famkey{display:flex;gap:16px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
 /* == end family == */
+/* == backup == */
+.bkw{margin-top:0!important;display:flex;flex-direction:column;gap:10px;max-width:760px}.bkw h3{margin:12px 0 0;font-size:22px}
+.bkchk{display:flex;gap:12px;align-items:center;min-height:52px;font-size:17px;cursor:pointer}.bkchk input{width:28px;height:28px;flex:none}
+.bkmsg{background:color-mix(in srgb,var(--go) 14%,var(--tile));border-left:6px solid var(--go);border-radius:14px;padding:10px 14px;font-size:17px;margin:6px 0}
+.bkask{background:var(--tile);border:3px solid var(--hl);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:17px}.bkask ul{margin:0;padding-left:22px}
+/* == end backup == */
 /* == mic recording == */
 .mic{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .mic .box{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,30px);width:min(560px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -501,7 +509,7 @@ const KEY='soundgarden.v1';
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[]});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let K=null,L=null,started=0,breakShown=false;
 const knownUnits=k=>{const s=[];for(let l=1;l<=k.level;l++)s.push(...LEVELS[l]);return s};
@@ -605,12 +613,13 @@ function home(edit=-1){
     <div class="bed">${bed(k.flowers,14)}</div>
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}${famAddCard()}</div>
-  <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
-  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
+  ${bkFlash?`<p class="bkmsg" role="status">${esc(bkFlash)}</p>`:''}<div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
+   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="bkb" style="min-height:48px;font-size:16px">Back up or move progress</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();bkFlash='';K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
   document.getElementById('mailb').onclick=mailUs;
+  document.getElementById('bkb').onclick=()=>{bkFlash='';bkScreen()};
   if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
   famWireHome();
@@ -646,6 +655,95 @@ function sndLine(){const n=LIST.filter(x=>REC[x[0]]).length,m=LIST.filter(x=>!RE
     // shown once a reader is at level 5 or 6, so a grown-up can record them before level 6 opens
     need=!S.kids.some(k=>k.track==='sprouts'&&k.level>=5)?[]:LIST.filter(x=>NO_FILE.has(x[0])&&!REC[x[0]]&&!DEF[x[0]]).map(x=>`${show(x[0])} (${x[1]})`);
   return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}${need.length?`. Level 6 needs your voice for ${need.join(', ')}: tap Record your own.`:''}`}
+
+// ================= grown-ups: back up and move progress =================
+/* == backup == */
+// Back up and move progress (roadmap #24). Progress stays on the device (design rule 8), so a grown-up can save it
+// to a file and open that file on another tablet. No accounts and no server: the file is made and read in the page.
+// The file holds S (localStorage soundgarden.v1) exactly as saved, plus, if the grown-up ticks the box, the recorded
+// letter sounds (IndexedDB soundgarden) as 16-bit samples. Opening a backup shows what it holds and what it replaces,
+// and asks first. The progress it replaces is kept (soundgarden.v1.undo) so one restore can be undone. The page then
+// reloads, so the backup goes through the same load-time checks as any older save (missing fields filled in).
+const BK_FMT=1,BK_UNDO=KEY+'.undo',BK_FLASH='soundgarden.flash';
+let bkFlash='';try{bkFlash=sessionStorage.getItem(BK_FLASH)||'';sessionStorage.removeItem(BK_FLASH)}catch(e){}
+const bkDay=d=>{try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
+const bkB64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const bkUnB64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const bkPcm=d=>{const o=new Int16Array(d.length);for(let i=0;i<d.length;i++)o[i]=Math.max(-1,Math.min(1,d[i]))*32767;return bkB64(new Uint8Array(o.buffer))};
+const bkFloat=s=>{const u=bkUnB64(s),n=u.length>>1,dv=new DataView(u.buffer),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=dv.getInt16(i*2,true)/32767;return o};
+const bkRecKeys=()=>Object.keys(REC).filter(k=>REC[k]&&REC[k].data&&REC[k].data.length);
+const bkMB=n=>n<1e6?`${Math.max(1,Math.round(n/1e3))} KB`:`${(n/1e6).toFixed(1)} MB`;
+const bkRecBytes=()=>bkRecKeys().reduce((t,k)=>t+REC[k].data.length*2*4/3,0);
+const bkWho=k=>`<li><b>${esc(k.name)}</b>: ${famTrack(k.track)}, level ${+k.level||1}, ${+k.flowers||0} flower${k.flowers===1?'':'s'}, ${+k.lessons||0} lesson${k.lessons===1?'':'s'}</li>`;
+function bkMake(withRec){
+  const f={app:'Sound Garden',kind:'backup',format:BK_FMT,saved:new Date().toISOString(),progress:S};
+  if(withRec){f.recordings={};for(const k of bkRecKeys())f.recordings[k]={sr:REC[k].sr,pcm16:bkPcm(REC[k].data)}}
+  const name=`sound-garden-backup-${new Date().toISOString().slice(0,10)}.json`;
+  return new File([JSON.stringify(f)],name,{type:'application/json'});
+}
+// Reads a backup (or a bare soundgarden.v1 copy). Returns {progress, recordings, saved} or throws with a message.
+function bkRead(text){
+  let o;try{o=JSON.parse(text)}catch(e){throw new Error("That file isn't a Sound Garden backup.")}
+  const p=o&&o.kind==='backup'?o.progress:o;
+  if(!p||typeof p!=='object'||!Array.isArray(p.kids)||!p.kids.every(k=>k&&typeof k==='object'&&typeof k.name==='string'))throw new Error("That file isn't a Sound Garden backup.");
+  const recs={};const r=o.recordings;
+  if(r&&typeof r==='object')for(const k of Object.keys(r))if(LIST.some(x=>x[0]===k)&&r[k]&&+r[k].sr>0&&typeof r[k].pcm16==='string')recs[k]=r[k];
+  return{progress:p,recordings:recs,saved:o.saved||''};
+}
+async function bkApply(b){
+  try{const cur=localStorage.getItem(KEY);if(cur&&S.kids.length)localStorage.setItem(BK_UNDO,cur)}catch(e){}
+  for(const k of Object.keys(b.recordings)){try{const v={sr:+b.recordings[k].sr,data:bkFloat(b.recordings[k].pcm16)};REC[k]=v;await DB.put(k,v)}catch(e){}}
+  localStorage.setItem(KEY,JSON.stringify(b.progress));
+  const n=b.progress.kids.length,r=Object.keys(b.recordings).length;
+  try{sessionStorage.setItem(BK_FLASH,`Backup restored: ${n} reader${n===1?'':'s'}${r?` and ${r} recorded sound${r===1?'':'s'}`:''}.`)}catch(e){}
+  location.reload();
+}
+function bkScreen(msg){
+  leave();K=null;L=null;
+  const recs=bkRecKeys().length,undo=(()=>{try{return localStorage.getItem(BK_UNDO)}catch(e){return null}})();
+  const share=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'t.json',{type:'application/json'})]}))}catch(e){return false}})();
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">Back up or move progress</h2></div>
+  <div class="stage" style="justify-content:flex-start;align-items:stretch"><div class="how bkw">
+    <p>Progress is saved only on this tablet. Save a backup file to keep it safe, or to move your readers to a new tablet. There are no accounts: the file stays wherever you put it.</p>
+    <h3>Save a backup</h3>
+    ${S.kids.length?`<p class="stats">It holds: <b>${S.kids.map(k=>esc(k.name)).join(', ')}</b>, with every level, flower and lesson.</p>
+    ${recs?`<label class="bkchk"><input type="checkbox" id="bkrec"> Include your ${recs} recorded letter sound${recs===1?'':'s'} (adds about ${bkMB(bkRecBytes())})</label>`:''}
+    <div class="row"><button class="go" id="bksave">Save backup file</button>${share?`<button id="bkshare">Send it (AirDrop, email…)</button>`:''}</div>
+    <p class="stats">The file has your children's names and progress. Keep it somewhere private, like your own Files, Drive or email.</p>`
+    :`<p class="stats">There are no readers on this tablet yet, so there's nothing to back up.</p>`}
+    <h3>Restore from a backup</h3>
+    <p class="stats">On the new tablet, open Sound Garden, tap here, and choose the backup file. You'll see what's in it before anything changes.</p>
+    <div class="row"><label class="btn go" for="bkfile">Choose backup file</label><input type="file" id="bkfile" class="vh"></div>
+    <div id="bkout" aria-live="polite">${msg?`<p class="bkmsg">${esc(msg)}</p>`:''}</div>
+    ${undo?`<p class="stats" style="margin-top:14px">Restored the wrong file? <button id="bkundo" class="famns">Undo the last restore</button></p>`:''}
+  </div></div>`;
+  document.getElementById('bk').onclick=()=>home();
+  const out=document.getElementById('bkout'),withRec=()=>!!document.getElementById('bkrec')?.checked;
+  const sv=document.getElementById('bksave');
+  if(sv)sv.onclick=()=>{const f=bkMake(withRec()),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    out.innerHTML=`<p class="bkmsg">Saved <b>${esc(f.name)}</b> (${bkMB(f.size)}). On a tablet it goes to your Downloads folder.</p>`};
+  const sh=document.getElementById('bkshare');
+  if(sh)sh.onclick=async()=>{const f=bkMake(withRec());try{await navigator.share({files:[f],title:'Sound Garden backup'});out.innerHTML=`<p class="bkmsg">Sent <b>${esc(f.name)}</b>.</p>`}catch(e){if(e&&e.name!=='AbortError')out.innerHTML=`<p class="bkmsg">Couldn't send it. Try “Save backup file” instead.</p>`}};
+  document.getElementById('bkfile').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    let b;try{if(file.size>200e6)throw new Error("That file is too big to be a Sound Garden backup.");b=bkRead(await file.text())}catch(err){out.innerHTML=`<p class="bkmsg">${esc(err.message||"Couldn't read that file.")}</p>`;return}
+    const r=Object.keys(b.recordings).length,day=b.saved?bkDay(b.saved):'';
+    out.innerHTML=`<div class="bkask">
+      <p><b>This backup${day?` from ${esc(day)}`:''} has:</b></p>
+      ${b.progress.kids.length?`<ul>${b.progress.kids.map(bkWho).join('')}</ul>`:'<p class="stats">No readers.</p>'}
+      ${r?`<p class="stats">and ${r} recorded letter sound${r===1?'':'s'}, which replace the same sounds on this tablet.</p>`:''}
+      ${S.kids.length?`<p><b>It replaces everything on this tablet now:</b></p><ul>${S.kids.map(bkWho).join('')}</ul>`:'<p class="stats">This tablet has no readers yet, so nothing is lost.</p>'}
+      <div class="row"><button class="go" id="bkyes">${S.kids.length?'Replace with the backup':'Restore the backup'}</button><button id="bkno">Cancel</button></div></div>`;
+    document.getElementById('bkno').onclick=()=>{out.innerHTML=''};
+    document.getElementById('bkyes').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='Restoring…';try{await bkApply(b)}catch(err){out.innerHTML=`<p class="bkmsg">Couldn't restore it on this tablet. Nothing was changed.</p>`}};
+    out.scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  const un=document.getElementById('bkundo');
+  if(un)un.onclick=()=>{if(!un.dataset.sure){un.dataset.sure=1;un.textContent='Tap again to undo the restore';return}
+    try{const v=localStorage.getItem(BK_UNDO);if(v){localStorage.setItem(KEY,v);localStorage.removeItem(BK_UNDO);sessionStorage.setItem(BK_FLASH,'The last restore was undone. Recorded sounds from that backup stay.')}}catch(e){}
+    location.reload()};
+}
+/* == end backup == */
 
 // ================= grown-ups: record the letter sounds =================
 function recScreen(){
@@ -802,11 +900,11 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[]});
+const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{}});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
-const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet.</small>'}</button>`;
+const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet. Moving from another tablet? Use “Back up or move progress” below.</small>'}</button>`;
 function famWireHome(){const b=document.getElementById('famadd');if(b)b.onclick=()=>famAdd()}
 const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
 function famWireEdit(i){
@@ -942,7 +1040,7 @@ function menu(){
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
-    <div class="garden">${bed(K.flowers,40)}</div></div>`;
+    <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
   wireBack(home);
   document.getElementById('ls').onclick=startLesson;
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
@@ -1250,8 +1348,8 @@ function shelf(){
   app.innerHTML=`${top('Stories')}
   <div class="stage">
     ${lv<2?`<p class="say">🔒 Stories unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Stories open soon!</p>`:''}
-    <div class="menu">${STORIES.map((s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0];
-      return`<button class="act story" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}<small>${open?(times?`read ${times}×  ⭐`:'new!'):'level '+s.l}</small></button>`}).join('')}</div>
+    <div class="menu">${STORIES.map((s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0],again=againCount(s);
+      return`<button class="act story" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}<small>${open?(times||again?`${times?`read ${times}× ⭐`:''}${times&&again?'<br>':''}${again?`again ${again}× 🔁`:''}`:'new!'):'level '+s.l}</small></button>`}).join('')}</div>
   </div>`;
   wireBack(menu);
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This story opens at level ${s.l}. Keep reading!`)});
@@ -1290,7 +1388,7 @@ function storyEnd(s){
     <p class="say">The end! 📖</p>
     <button id="hear" class="big">🔊 ${esc(q)}</button>
     <div class="two">${opts.map((o,i)=>`<button data-o="${o===a?1:0}" aria-label="${esc(o[1])}">${o[0]}</button>`).join('')}</div>
-    <div class="ctl"><button id="again">Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
   </div>`;
   wireBack(L?menu:shelf);
   const hear=()=>say(q,.9);document.getElementById('hear').onclick=hear;setTimeout(hear,300);
@@ -1300,9 +1398,75 @@ function storyEnd(s){
     if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready()}
     else{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');say('Hmm, think about the story. Try again!')}
   });
-  document.getElementById('again').onclick=()=>story(s,0);
+  document.getElementById('again').onclick=()=>reread(s);
   document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
 }
+
+/* == read it again == */
+// Repeated reading builds fluency (RESEARCH 5): after a story the child can read it again. Each word
+// lights up as the child taps it while reading, and the app says it back. A word they are stuck on can
+// be tapped again to sound it out. When every word on a page is lit, the picture shows and the page is
+// read back as one smooth sentence. No timers (design rule 7). Re-reads are counted per story in
+// K.again[storyKey] = [total, 'YYYY-MM-DD', count that day]; the first three a day of each story grow a flower.
+const AGAIN_FLOWERS=3;
+const dayKey=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const againCount=s=>((K.again||{})[storyKey(s)]||[0])[0];
+const againTotal=k=>Object.values(k.again||{}).reduce((a,v)=>a+(v[0]||0),0);
+function reread(s,pg=0,run={lit:0,words:0}){
+  leave();
+  if(pg>=s.pages.length){rereadEnd(s,run);return}
+  const [sent,pic]=s.pages[pg],ws=sent.split(' ');
+  app.innerHTML=`${top('🔁 '+esc(s.t))}
+  <div class="stage">
+    <div class="pic" id="pic">${SPROUT}</div>
+    <div class="sent sm again">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
+    <p class="hint" id="hn">Read it again! Tap each word as you read it. Stuck? Tap it again to sound it out.</p>
+    <div class="ctl"><button class="go next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
+  </div>`;
+  wireBack(L?menu:shelf);
+  run.words+=ws.length;
+  let gen=0,done=false;const lit=new Set();
+  const btns=[...app.querySelectorAll('[data-i]')];
+  btns.forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.i,x=ws[i],my=++gen,again=lit.has(i);
+    hush();silence();btns.forEach(o=>o.classList.remove('now'));b.classList.add('on','now');
+    if(!again){lit.add(i);run.lit++}
+    // first tap: hear the word. Tap a lit word again: hear it sound by sound, then the word
+    if(again&&!SIGHT[x]&&x.length>1){for(const u of units(x)){if(gen!==my)return;await tapSound(u)}}
+    if(gen!==my)return;await say(SIGHT[x]||x,.8);
+    if(gen!==my||done||lit.size<ws.length||!b.isConnected)return;
+    // the whole page is lit: show the picture and hear the page read smoothly
+    done=true;const n=ws.filter(w=>!SIGHT[w]).length;K.read+=n;if(L)L.words+=n;save();
+    btns.forEach(o=>o.classList.remove('now'));
+    const p=document.getElementById('pic');p.textContent=pic;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+    document.getElementById('np').classList.add('ready');document.getElementById('hn').textContent='You read the page!';
+    await wait(250);if(gen===my&&p.isConnected)say(sent,.85);
+  });
+  document.getElementById('np').onclick=()=>reread(s,pg+1,run);
+}
+function rereadEnd(s,run){
+  leave();
+  // a re-read counts when most of the words were read (tapped); skipping through the pages does not count
+  const counted=run.words>0&&run.lit>=run.words*.8,key=storyKey(s),today=dayKey();
+  let flowerNow=false,total=againCount(s);
+  if(counted){
+    const v=K.again[key]||[0,'',0];if(v[1]!==today){v[1]=today;v[2]=0}
+    v[0]++;v[2]++;K.again[key]=v;total=v[0];flowerNow=v[2]<=AGAIN_FLOWERS;save();
+  }
+  app.innerHTML=`${top('🔁 '+esc(s.t))}
+  <div class="stage"><div class="done">
+    ${counted?`<div class="bigf pop${flowerNow?'':' emo'}" id="bf">${flowerNow?flower(K.flowers):'🔁'}</div>
+    <p class="say">You read it again!</p>
+    <p class="hint">${total===1?'That is your first time reading it again.':`You have read “${esc(s.t)}” again ${total} times.`} Every read makes reading smoother.</p>`
+    :`<p class="say">The end! 📖</p><p class="hint">Tap every word as you read it to count this read.</p>`}
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+  </div></div>`;
+  wireBack(L?menu:shelf);
+  if(counted){if(flowerNow)grow();petals(document.getElementById('bf'));say(`You read it again! ${praise()}`);ready()}
+  document.getElementById('again').onclick=()=>reread(s);
+  document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+}
+/* == end read it again == */
 
 // ================= heart words (tricky words, taught on purpose) =================
 // Heart words the child's level needs that they have not met yet, in teaching order

@@ -63,6 +63,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 ## 5. Fluency and comprehension (grades 1 and up)
 
 - **Fluency** (accuracy, rate, expression) grows from **repeated reading** of decodable and then wider text, with feedback (NRP 2000). Re-reading a story two or three times is valuable, not boring.
+  - *How the app does it ("Read it again"):* after a story the child can read it again, tapping each word as they read it. The app says each tapped word back (a model and quick feedback), a word the child is stuck on can be tapped again to hear it sound by sound, and each finished page is read back as one smooth sentence. A meta-analysis of repeated reading found the biggest gains when a model and corrective feedback are part of it, and when the text is read about three to four times, so the first three re-reads of a story each day grow a flower and later ones are still counted (Therrien 2004). No timers: rate is not measured for young children (design rule 7).
 - **Connected text every day** (WWC 2016, moderate evidence).
 - **Vocabulary and language** (WWC 2016, minimal evidence but strong theoretical support): talking about stories, asking "why" questions and teaching word meanings builds the language comprehension side of the Simple View.
 - **Morphology** (prefixes, suffixes, roots) helps from about grade 2, both for spelling and for meaning.
@@ -145,6 +146,7 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - James, K. H. & Engelhardt, L. (2012). The effects of handwriting experience on functional brain development in pre-literate children. *Trends in Neuroscience and Education*, 1(1), 32–42. https://pmc.ncbi.nlm.nih.gov/articles/PMC4274624
 - Ibaibarriaga, G., Acha, J. & Perea, M. (2025). The impact of handwriting and typing practice in children's letter and word learning: implications for literacy development. *Journal of Experimental Child Psychology*, 253, 106195. https://www.uv.es/mperea/HandwritingJECP.pdf
 - Mayer, C., Wallner, S., Budde-Spengler, N., Braunert, S., Arndt, P. A. & Kiefer, M. (2020). Literacy training of kindergarten children with pencil, keyboard or tablet stylus. *Frontiers in Psychology*, 10, 3054. https://pmc.ncbi.nlm.nih.gov/articles/PMC6987467
+- Therrien, W. J. (2004). Fluency and comprehension gains as a result of repeated reading: A meta-analysis. *Remedial and Special Education*, 25(4), 252–261. https://apps.asha.org/EvidenceMaps/Articles/ArticleSummary/903ec865-92fd-4ca5-9cea-8534b161420a
 
 ## Change log
 
@@ -157,3 +159,4 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §4 now covers placement (start at the first set not yet secure, short sampled check, grown-up decides), citing the UFLI Foundations Assessment and Tortorelli, Bowles & Skibbe (2017).
 - 2026-12-18: §2.5 now says how level 6 teaches the vowel teams ai ee igh oa and long and short oo, citing Letters and Sounds Phase 3 (DfES 2007; Oxford Owl). §6 table updated.
 - 2026-12-18: §2.4 now covers forming letters by hand (tracing as a scaffold, then free writing), citing James & Engelhardt (2012), Ibaibarriaga et al. (2025) and Mayer et al. (2020).
+- 2026-12-18: §5 now says how "Read it again" works (tap each word while re-reading, sound out a stuck word, a flower for up to three re-reads a day), citing Therrien (2004).
