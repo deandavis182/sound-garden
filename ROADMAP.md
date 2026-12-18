@@ -39,6 +39,7 @@ Last updated: 2026-12-18 (Level 10 two-syllable words and endings; Level 9 alter
 23. [x] **Level 9: alternative spellings.** ay, ea, ie, ue, ew (second part of #17). *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
 24. [x] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
 25. [x] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
+26. [ ] **Plural -s that says z.** A small step for *-s* saying /z/ (*dogs, beds, pens*) alongside /s/ (*cats*), with words, sentences and a teaching moment. Requested by Dean. *Why:* children meet it in their first books; RESEARCH §2.5, §5–6. [#64](https://github.com/deandavis182/sound-garden/issues/64)
 
 ## Needs Dean
 
