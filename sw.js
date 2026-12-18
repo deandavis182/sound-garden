@@ -14,7 +14,7 @@
 //
 // Saved progress is not touched: it lives in localStorage (soundgarden.v1) and IndexedDB (soundgarden), not here.
 
-const VERSION = 'sg-2026-12-18-storytalk-abc-chains';
+const VERSION = 'sg-2026-12-18-listen';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const PAGE_WAIT = 4000; // ms to wait for the network before showing the saved page (only when a saved page exists)

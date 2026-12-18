@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-18 (listen and learn; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -37,7 +37,7 @@ Last updated: 2026-12-18 (word chains; works offline; Seedlings rhyme and syllab
 21. [ ] **Learn-about books.** Decodable fact books on animals, weather, the body. *Why:* background knowledge, RESEARCH §1 and §5. [#22](https://github.com/deandavis182/sound-garden/issues/22)
 22. [ ] **Level 8: split digraphs and alternative spellings.** a-e, i-e, o-e, u-e, then ay, ea, ie, ue, ew. *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
 23. [ ] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
-24. [ ] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
+24. [x] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
 
 ## Needs Dean
 
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Listen and learn (#25). Four original read-aloud stories above decoding level (Shelly and the sea, The kite that got away, Who is awake at night?, Bea and the bridge), eight pages each. The app reads each page aloud and lights up each word as it is spoken (using the voice's word timing where the tablet gives it, otherwise timed by syllables); Pause, Keep reading, Read the page again, and tap any word to hear it. Each story teaches three words to know (purple in the text): tapping one shows a picture and its meaning and says the word in the story's sentence, a child-friendly meaning, another example, and "Can you say it?". The end screen shows the three words, then "💬 Talk about it" asks two questions. Kept apart from the child's own reading (design rule 1): its own purple shelf, reached from the top of Stories (Reading words) or the menu (Letter sounds), never in a lesson, not counted as words read and no flowers. `soundgardenCheck()` does not level them, only checks each word to know is in its story. Saved progress gains a per-reader `listen` count (stories heard to the end), shown on the progress page; older saves load unchanged.
 
 - 2026-12-18: Change a sound (word chains) (#15). New "🔗 Change a sound" activity for Reading words readers: the app shows a word in tiles and says a new word that differs by one sound (cat → hat → hot → hop). The child taps the sound that changes, then picks the new sound from four tiles (the old sound and easy-to-mix-up taught sounds are among them). A wrong tap is answered straight away ("that sound stays", or the needed sound is named), and two misses light up the answer. After each change the changed tile is highlighted, the new word is blended back, and a trail shows every word so far with its changed sound marked. 45 chains across levels 1 to 7, each cut at its first word above the reader's level; `soundgardenCheck()` checks every word's level and that each link changes exactly one sound. One short chain (two changes) is now a lesson step, in place of one Build a word turn (level 1) or one Say it, spell it turn (level 2 and up), so lessons stay about the same length. Saved progress gains a per-reader `chains` count, shown on the progress page; older saves load unchanged.
 
