@@ -59,6 +59,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 - **Cumulative review.** Each lesson mixes new items with older ones, so earlier sounds are not forgotten.
 - **Mastery before moving on.** Move to the next set of sounds when the current set is mostly accurate, not just after a fixed amount of time.
 - **Placement.** Start each child at the first set of sounds they don't yet know securely. Structured programmes place children by testing set by set and stopping once the child starts missing (UFLI Foundations Assessment, 2025). A short, well-chosen sample of letters gives a reliable estimate of what a child knows (Tortorelli, Bowles & Skibbe, 2017), so a placement check can stay a few minutes long. A grown-up makes the final call.
+- **Showing mastery to grown-ups.** The grown-ups' progress page counts a sound as known once the child has got it right at least 3 times and about 80% of the time or better (right at least 4 times as often as missed), and "still tricky" uses the app's review rule (missed twice or more, and more than half as often as got right). It names 2 to 4 things to practise next, tricky sounds and missed words first, then sounds from earlier levels that aren't secure yet, so a grown-up can see when the current set is mostly accurate before moving on. The level still opens by flowers; the grown-up decides whether to hold back or move up.
 - **Immediate, specific feedback.** Say the correct sound or word right away after a mistake, then let the child try again.
 - **Motivation.** Low-pressure rewards (flowers) that track effort and reading volume are fine. Avoid timers and pressure for beginners.
 
@@ -162,4 +163,5 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §2.5 now says how level 6 teaches the vowel teams ai ee igh oa and long and short oo, citing Letters and Sounds Phase 3 (DfES 2007; Oxford Owl). §6 table updated.
 - 2026-12-18: §2.4 now covers forming letters by hand (tracing as a scaffold, then free writing), citing James & Engelhardt (2012), Ibaibarriaga et al. (2025) and Mayer et al. (2020).
 - 2026-12-18: §5 now says how "Read it again" works (tap each word while re-reading, sound out a stuck word, a flower for up to three re-reads a day), citing Therrien (2004).
+- 2026-12-18: §4 now says how the grown-ups' progress page shows mastery (known, still tricky, what to practise next). No new sources: it applies §4's "mastery before moving on".
 - 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.

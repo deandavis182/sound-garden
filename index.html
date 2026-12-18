@@ -222,6 +222,20 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .recgo .go{font-size:22px;min-height:72px;padding:10px 26px}
 .how details{margin-top:10px}.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::before{content:'▸';margin-right:8px}.how details[open] summary::before{content:'▾'}
 /* == end mic recording == */
+/* == progress == */
+.pgw h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pgw h3 small{font-size:15px;font-weight:400;color:var(--soft)}
+.pgnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pgnums div{background:var(--tile);border-radius:16px;padding:10px 12px;font-size:15px;color:var(--soft);box-shadow:0 3px 0 var(--line)}.pgnums b{display:block;font-size:30px;color:var(--ink);line-height:1.1}
+.pgnext{margin:4px 0;padding-left:26px;display:flex;flex-direction:column;gap:8px;font-size:18px}.pgnext b{font-size:22px}
+.pglv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pglv .lab2{min-width:62px}
+.pgs{display:inline-flex;align-items:center;gap:4px;min-width:52px;min-height:44px;justify-content:center;padding:0 10px;border-radius:12px;font-size:22px;font-weight:700;background:var(--tile);border:3px solid var(--line)}
+.pgs i{font-style:normal;font-size:15px}
+.pgs.ok{border-color:var(--go);background:color-mix(in srgb,var(--go) 16%,var(--tile))}
+.pgs.tk{border-color:#e07a1f;background:color-mix(in srgb,#e07a1f 18%,var(--tile))}
+.pgs.no{border-style:dashed;color:var(--soft);font-weight:400}
+.pgkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--soft);align-items:center}.pgkey .pgs{min-height:32px;min-width:40px;font-size:15px}
+.pgst{margin:0;padding-left:22px;font-size:17px}
+/* == end progress == */
 @media(max-width:760px){.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.work{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:640px){.pic{font-size:64px}.track{height:72px}.bug{width:60px;height:60px}.lt{height:84px;font-size:60px;min-width:70px}.act{min-height:96px}}
@@ -658,7 +672,7 @@ function editCard(k,i){
     <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
     <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
     <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.map(show).join(' ')}</b>`:''}</div>
-    <div class="row"><button class="go" id="dn">Done</button></div>${famEditRow(k,i)}</div>`;
+    <div class="row"><button class="go" id="dn">Done</button><button id="pgb">📈 See progress</button></div>${famEditRow(k,i)}</div>`;
 }
 function wireEdit(i){
   const k=S.kids[i];
@@ -666,6 +680,7 @@ function wireEdit(i){
   document.querySelectorAll('#lv [data-l]').forEach(b=>b.onclick=()=>{k.level=+b.dataset.l;k.levelAt=k.flowers;keepName(k);save();home(i)});
   const inp=document.getElementById('nm');const done=()=>{keepName(k);save();home()};
   document.getElementById('dn').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
+  document.getElementById('pgb').onclick=()=>{keepName(k);save();pgScreen(i)};
   famWireEdit(i);
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
@@ -1054,6 +1069,88 @@ function famCheck(i){
   }
 }
 /* == end family == */
+
+// ================= grown-ups: progress page =================
+/* == progress == */
+// Grown-ups' progress page (roadmap #12). Opened from a reader's Grown-ups card, never from the child's screens.
+// It only reads what the app already keeps (k.st, tricky(), level, read, again, hearts, traced): no new tracking.
+// Mastery before moving on (RESEARCH 4): a sound counts as "knows it" once it has been got right at least
+// 3 times and right at least 4 times as often as missed (about 80% or better). tricky() picks "still tricky".
+const PG_EG={k:'kid',ck:'duck',ff:'off',ll:'hill',ss:'miss',zz:'buzz',ur:'fur'};
+const pgSecure=v=>!!v&&v[0]>=3&&v[0]>=4*v[1];
+const pgMissed=v=>!!v&&v[1]>=2&&v[1]>v[0]/2; // same rule as tricky()
+// sounds taught up to the reader's level, by level, in teaching order
+const pgLevels=k=>{const o=[];for(let l=1;l<=k.level;l++)o.push([l,k.track==='sprouts'?LEVELS[l]:SEEDS.filter(s=>s[0]===l).map(s=>s[1])]);return o};
+const pgEg=(k,u)=>{if(k.track!=='sprouts'){const s=SEEDS.find(x=>x[1]===u);return s?`${s[3]} ${s[2]}`:''}const x=LIST.find(x=>x[0]===u);return PG_EG[u]||(x?x[1]:'')};
+const pgSound=(k,u)=>`<b>${esc(show(u))}</b>${pgEg(k,u)?` (as in <i>${esc(pgEg(k,u))}</i>)`:''}`;
+function pgData(k){
+  const st=k.st||{u:{},w:{}},U=st.u||{},W=st.w||{},trk=tricky(k),tset=new Set(trk);
+  const lv=pgLevels(k),all=lv.flatMap(x=>x[1]);
+  const state=u=>tset.has(u)?'tk':pgSecure(U[u])?'ok':U[u]?'try':'no';
+  const known=all.filter(u=>state(u)==='ok');
+  // words and heart words missed more than once (sentences and stories are left out)
+  const wordsMissed=Object.entries(W).filter(([w,v])=>!w.startsWith('story:')&&!w.includes(' ')&&pgMissed(v)).sort((a,b)=>b[1][1]-a[1][1]).map(x=>x[0]);
+  const stories=k.track==='sprouts'?STORIES.filter(s=>{const v=W[storyKey(s)];return v&&v[0]>0}):[];
+  const cur=lv.length?lv[lv.length-1][1]:[];
+  return{lv,all,state,known,trk,wordsMissed,stories,cur,curOk:cur.filter(u=>state(u)==='ok').length};
+}
+// "What to practise next": 2 to 4 sounds or words, tricky ones first, in plain language
+function pgNext(k,d){
+  const sp=k.track==='sprouts',out=[],used=new Set();
+  const addS=(u,why)=>{if(out.length<4&&!used.has(u)){used.add(u);out.push(why(u))}};
+  d.trk.filter(u=>d.all.includes(u)).slice(0,2).forEach(u=>addS(u,u=>`The sound ${pgSound(k,u)} is still tricky. Say it together, short and clear, then hunt for things that ${sp?'have it in them':'start with it'}.`));
+  if(sp)d.wordsMissed.slice(0,2).forEach(w=>{if(out.length>=4||used.has(w))return;used.add(w);
+    out.push(w.startsWith('heart:')?`The heart word <b>${esc(w.slice(6))}</b>. Write it on a card, point to the tricky part, and spot it in a book together.`
+      :`The word <b>${esc(w)}</b>. Point to each sound and say it, then run them together to say the word fast.`)});
+  // then sounds not secure yet: this level's being practised, earlier levels' (mastery before moving on), then new ones
+  const notOk=d.all.filter(u=>d.state(u)!=='ok'),cur=notOk.filter(u=>d.cur.includes(u));
+  const old=notOk.filter(u=>!d.cur.includes(u));
+  const order=[...cur.filter(u=>d.state(u)==='try'),...old.filter(u=>d.state(u)==='try'),...old,...cur];
+  for(const u of order){if(out.length>=(d.trk.length||d.wordsMissed.length?3:4))break;
+    addS(u,u=>d.state(u)==='no'&&!d.cur.includes(u)?`Check ${pgSound(k,u)}: it hasn't come up in the app yet. Ask them to say it when you point to it.`:d.state(u)==='no'?`A new sound: ${pgSound(k,u)}. Say it together and think of words that ${sp?'have':'start with'} it.`:`Keep going with ${pgSound(k,u)}: nearly there.`)}
+  // everything secure: keep the newest sounds fresh
+  for(const u of d.cur.slice().reverse()){if(out.length>=2)break;addS(u,u=>`Keep ${pgSound(k,u)} fresh: ${sp?'read a word with it in a book or on a sign':'spot it on a sign or a cereal box'}.`)}
+  return out.slice(0,4);
+}
+function pgMoveOn(k,d){
+  const max=MAXL[k.track],left=Math.max(0,LEVEL_UP[k.track]-(k.flowers-k.levelAt)),fl=`${left} more flower${left===1?'':'s'}`;
+  if(k.level>=max)return`${esc(k.name)} is on the last level of ${k.track==='sprouts'?'Reading words':'Letter sounds'}. Keep practising the tricky sounds and re-reading stories.`;
+  if(d.cur.length&&d.curOk===d.cur.length&&!d.trk.length)return`Ready to move on: ${esc(k.name)} knows every level ${k.level} sound. New sounds open in ${fl}, or you can choose level ${k.level+1} now under Grown-ups.`;
+  return`${esc(k.name)} knows <b>${d.curOk} of ${d.cur.length}</b> level ${k.level} sounds. New sounds open in ${fl}. If some sounds still feel hard by then, you can set the level back under Grown-ups.`;
+}
+function pgScreen(i){
+  leave();K=null;L=null;
+  const k=S.kids[i];if(!k)return home();
+  const d=pgData(k),sp=k.track==='sprouts',next=pgNext(k,d),tr=Object.keys(k.traced||{}).length,wr=Object.keys(k.wrote||{}).length,ag=againTotal(k);
+  const chip=u=>{const s=d.state(u);return`<span class="pgs ${s}" title="${s==='ok'?'knows it':s==='tk'?'still tricky':s==='try'?'practising':'not tried yet'}">${esc(show(u))}${s==='ok'?'<i aria-label="knows it">✓</i>':s==='tk'?'<i aria-label="still tricky">!</i>':''}</span>`};
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${esc(k.name)}'s progress</h2></div>
+  <div class="stage" style="justify-content:flex-start;align-items:stretch"><div class="how bkw pgw">
+    <p class="stats">${famTrack(k.track)} · level ${k.level}${sp?` (${esc(LEVEL_NAMES[k.level])})`:''} · ${k.lessons} lesson${k.lessons===1?'':'s'}. Everything here comes from what ${esc(k.name)} has played on this tablet.</p>
+    <h3>What to practise next</h3>
+    <ol class="pgnext">${next.map(x=>`<li>${x}</li>`).join('')}</ol>
+    <p class="stats">A few minutes away from the screen helps: in the car, at bath time, or with a book at bedtime.</p>
+    <p class="bkmsg">${pgMoveOn(k,d)}</p>
+    <div class="pgnums">
+      <div><b>${d.known.length}<small style="font-size:18px"> of ${d.all.length}</small></b>sounds known</div>
+      <div><b>${d.trk.filter(u=>d.all.includes(u)).length}</b>still tricky</div>
+      ${sp?`<div><b>${k.read}</b>words read</div><div><b>${d.stories.length}<small style="font-size:18px"> of ${STORIES.length}</small></b>stories finished</div>`:''}
+      ${tr?`<div><b>${tr}</b>letters traced</div>`:''}
+    </div>
+    <h3>Sounds <small>by level</small></h3>
+    <div class="pgkey"><span><span class="pgs ok">a<i>✓</i></span> knows it</span><span><span class="pgs tk">a<i>!</i></span> still tricky</span><span><span class="pgs try">a</span> practising</span><span><span class="pgs no">a</span> not tried yet</span></div>
+    ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
+    ${sp?`<h3>Stories finished <small>${d.stories.length} of ${STORIES.length}${ag?`, read again ${ag}×`:''}</small></h3>
+    ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
+    :`<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
+    ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
+    <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
+    <div class="row"><button class="go" id="pgdone">Done</button></div>
+  </div></div>`;
+  const back=()=>home(i);
+  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;
+}
+/* == end progress == */
 
 
 // ================= menu =================
