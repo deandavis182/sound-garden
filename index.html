@@ -69,6 +69,8 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .adult b{color:var(--ink)}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(160px*var(--ts))),1fr));gap:14px;width:100%;max-width:1000px}
 .act{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:calc(23px*var(--ts));border-radius:26px}
+.act .topic{font-size:calc(14px*var(--ts));font-weight:700;background:color-mix(in srgb,var(--grass) 22%,transparent);border-radius:12px;padding:2px 10px}
+.shelfh{margin:6px 0 -10px;font-size:calc(24px*var(--ts));width:100%;max-width:1000px}.hint.shelfn{margin:-10px 0 -6px;width:100%;max-width:1000px;text-align:left}.shelfh .jump{float:right;font-size:calc(17px*var(--ts));padding:8px 14px;min-height:0}
 .act small{font-size:calc(15px*var(--ts));font-weight:400;color:var(--soft)}
 .act .ic{font-size:38px;line-height:1}
 .lesson{width:100%;max-width:1000px;display:flex;align-items:center;gap:20px;justify-content:center;background:var(--hl);color:#1f2b20;box-shadow:0 6px 0 #c9a227;min-height:96px;flex:none;border-radius:30px;font-size:clamp(28px,4vw,40px)}
@@ -1416,8 +1418,11 @@ function pgData(k){
   const wordsMissed=Object.entries(W).filter(([w,v])=>!w.startsWith('story:')&&!w.includes(' ')&&pgMissed(v)).sort((a,b)=>b[1][1]-a[1][1]).map(x=>x[0]);
   const stories=k.track==='sprouts'?STORIES.filter(s=>{const v=W[storyKey(s)];return v&&v[0]>0}):[];
   const cur=lv.length?lv[lv.length-1][1]:[];
-  return{lv,all,state,known,trk,wordsMissed,stories,cur,curOk:cur.filter(u=>state(u)==='ok').length};
+  return{lv,all,state,known,trk,wordsMissed,stories,tales:stories.filter(s=>!s.fact),facts:stories.filter(s=>s.fact),cur,curOk:cur.filter(u=>state(u)==='ok').length};
 }
+// story books and learn-about books are counted apart on the progress page
+const NTALES=()=>STORIES.filter(s=>!s.fact).length,NFACTS=()=>STORIES.filter(s=>s.fact).length;
+const pgBooks=(k,list)=>`<ul class="pgst">${list.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`;
 // "What to practise next": 2 to 4 sounds or words, tricky ones first, in plain language
 function pgNext(k,d){
   const sp=k.track==='sprouts',out=[],used=new Set();
@@ -1471,14 +1476,16 @@ function pgScreen(i){
     <div class="pgnums">
       <div><b>${d.known.length}<small style="font-size:calc(18px*var(--ts))"> of ${d.all.length}</small></b>sounds known</div>
       <div><b>${d.trk.filter(u=>d.all.includes(u)).length}</b>still tricky</div>
-      ${sp?`<div><b>${k.read}</b>words read</div><div><b>${d.stories.length}<small style="font-size:calc(18px*var(--ts))"> of ${STORIES.length}</small></b>stories finished</div>`:''}
+      ${sp?`<div><b>${k.read}</b>words read</div><div><b>${d.tales.length}<small style="font-size:calc(18px*var(--ts))"> of ${NTALES()}</small></b>stories finished</div><div><b>${d.facts.length}<small style="font-size:calc(18px*var(--ts))"> of ${NFACTS()}</small></b>learn-about books</div>`:''}
       ${tr?`<div><b>${tr}</b>letters traced</div>`:''}
     </div>
     <h3>Sounds <small>by level</small></h3>
     <div class="pgkey"><span><span class="pgs ok">a<i>✓</i></span> knows it</span><span><span class="pgs tk">a<i>!</i></span> still tricky</span><span><span class="pgs try">a</span> practising</span><span><span class="pgs no">a</span> not tried yet</span></div>
     ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
-    ${sp?`<h3>Stories finished <small>${d.stories.length} of ${STORIES.length}${ag?`, read again ${ag}×`:''}</small></h3>
-    ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    ${sp?`<h3>Stories finished <small>${d.tales.length} of ${NTALES()}${ag?`, books read again ${ag}×`:''}</small></h3>
+    ${d.tales.length?pgBooks(k,d.tales):`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    <h3>Learn-about books finished <small>${d.facts.length} of ${NFACTS()}</small></h3>
+    ${d.facts.length?pgBooks(k,d.facts):`<p class="stats">No learn-about books finished yet. They are true-fact books about animals, weather and the body, from level ${Math.min(...STORIES.filter(s=>s.fact).map(s=>s.l))}.</p>`}
     ${+k.chains?`<p class="stats">🔗 Word chains finished (change a sound): <b>${+k.chains}</b></p>`:''}
     ${pgAlien(k)}
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
@@ -1498,7 +1505,7 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
@@ -1968,22 +1975,48 @@ const STORIES=[
   talk:["Why do you think the snake let the mule have some cake?", "If you made a cake, what would you put on top?"]},
  {t:'Five kids at the lake',c:'🏞️',pages:[['five kids went to the lake','🧒🏞️'],['the kids sat on a big stone','🧒🪨'],['a duck swam to the stone','🦆🪨'],['the duck had a bite of a grape','🦆🍇'],['then the kids had a swim','🏊'],['the duck swam with the kids','🦆🏊'],['at nine the kids went home','🏠🌙']],
   q:['Who swam to the stone?',['🦆','a duck'],['🐍','a snake']],
-  talk:["Why do you think the duck swam to the kids?", "What would you like to do at a lake?"]}
+  talk:["Why do you think the duck swam to the kids?", "What would you like to do at a lake?"]},
+ // ---- learn-about books (ROADMAP #22): decodable fact books on animals, weather and the body, held to the same
+ // level rule as the stories. fact: the topic, shown on the shelf. Every page is a true fact, checked against the
+ // sources in RESEARCH 5 (pigs: University of Missouri Extension; foxes: CT DEEP and National Geographic Kids;
+ // skin: Nemours KidsHealth; wind: BBC Science Focus and the Beaufort scale). Words that look decodable but are
+ // not said the way they are spelt (put, push, as, have) are kept out.
+ {t:'The pig',fact:'animals',c:'🐖',pages:[['a pig can dig in the mud','🐖🟤'],['a pig in the sun can get hot','🐖☀️🥵'],['a hot pig can sit in wet mud','🐖💧🟤'],['in the mud the pig is not hot','🐖😌'],['a pig can get big','🐖⬆️']],
+  q:['Why does a pig sit in wet mud?',['💧','to cool down'],['🛏️','to go to sleep']],
+  talk:["Why do you think a pig likes wet mud on a hot day?", "What do you do to cool down on a hot day?"]},
+ {t:'The red fox',fact:'animals',c:'🦊',pages:[['a fox can dig a den','🦊🕳️'],['a kit is a fox pup','🦊🍼'],['the kit is in the den','🦊🕳️'],['a fox can get a rat','🦊🐀'],['the fox can get the rat to the kit','🦊🐀🕳️'],['a fox can yap','🦊🗣️']],
+  q:['Where do fox kits live?',['🕳️','in a den'],['🌊','in the sea']],
+  talk:["Why do you think fox kits stay in the den?", "What else would you like to find out about foxes?"]},
+ {t:'Skin',fact:'the body',c:'🖐️',pages:[['skin can stretch','🤸'],['skin can tell if a cup is hot','🖐️☕'],['if skin gets a cut it can mend','🩹'],['skin can get red in the sun','☀️😣'],['a hat and a top can help','👒👕']],
+  q:['What can help your skin in the sun?',['👒','a hat'],['🧊','an ice cube']],
+  talk:["Why do you think a hat helps in the sun?", "Has your skin ever had a cut? What helped it get better?"]},
+ {t:'The wind',fact:'weather',c:'🌬️',pages:[['the wind can bend the grass','🌬️🌾'],['the wind can lift a hat off','🌬️🎩'],['the wind can help a ship go','🌬️⛵'],['a big wind can snap a twig','🌬️🌿'],['i can not spot the wind','👀❓'],['but i can spot the grass bend','👀🌾']],
+  q:['What can a big wind snap?',['🌿','a twig'],['🪨','a rock']],
+  talk:["If we can't see the wind, how do we know it is there?", "What do you like to do on a windy day?"]}
 ].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
 // id keeps the old title for stories that were renamed, so saved re-read counts carry over
 const storyKey=s=>'story:'+(s.id||s.t);
 const storiesFor=()=>STORIES.filter(s=>s.l<=K.level);
+// Learn-about books (fact:...) sit on their own shelf, after the story books (ROADMAP #22)
+const FACT_IC={animals:'🐾',weather:'🌦️','the body':'🧍'};
 function shelf(){
   leave();
   const lv=K.level;
-  app.innerHTML=`${top('Stories')}
+  const card=(s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0],again=againCount(s);
+      return`<button class="act story${s.fact?' fact':''}" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}${s.fact?`<span class="topic">${FACT_IC[s.fact]||''} ${esc(s.fact)}</span>`:''}<small>${open?(times||again?`${times?`read ${times}× ⭐`:''}${times&&again?'<br>':''}${again?`again ${again}× 🔁`:''}`:'new!'):'level '+s.l}</small></button>`};
+  const row=f=>STORIES.map((s,i)=>!!s.fact===f?card(s,i):'').join('');
+  app.innerHTML=`${top('Books')}
   <div class="stage">
-    ${lv<2?`<p class="say">🔒 Stories unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Stories open soon!</p>`:''}
-    <div class="menu">${STORIES.map((s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0],again=againCount(s);
-      return`<button class="act story" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}<small>${open?(times||again?`${times?`read ${times}× ⭐`:''}${times&&again?'<br>':''}${again?`again ${again}× 🔁`:''}`:'new!'):'level '+s.l}</small></button>`}).join('')}</div>
+    ${lv<2?`<p class="say">🔒 Books unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Books open soon!</p>`:''}
+    <h2 class="shelfh">📖 Story books<button class="jump" id="jf">🔎 Learn-about books ↓</button></h2>
+    <div class="menu">${row(false)}</div>
+    <h2 class="shelfh" id="facts">🔎 Learn-about books</h2>
+    <p class="hint shelfn">True facts about animals, weather and your body.</p>
+    <div class="menu">${row(true)}</div>
   </div>`;
   wireBack(menu);
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This story opens at level ${s.l}. Keep reading!`)});
+  document.getElementById('jf').onclick=()=>document.getElementById('facts').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This ${s.fact?'book':'story'} opens at level ${s.l}. Keep reading!`)});
 }
 function story(s,pg=0){
   leave();
@@ -2019,7 +2052,7 @@ function storyEnd(s){
     <p class="say">The end! 📖</p>
     <button id="hear" class="big">🔊 ${esc(q)}</button>
     <div class="two">${opts.map((o,i)=>`<button data-o="${o===a?1:0}" aria-label="${esc(o[1])}">${o[0]}</button>`).join('')}</div>
-    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More books'}</button></div>
   </div>`;
   wireBack(L?menu:shelf);
   const hear=()=>say(q,.9);document.getElementById('hear').onclick=hear;setTimeout(hear,300);
@@ -2092,7 +2125,7 @@ function rereadEnd(s,run){
     <p class="say">You read it again!</p>
     <p class="hint">${total===1?'That is your first time reading it again.':`You have read “${esc(s.t)}” again ${total} times.`} Every read makes reading smoother.</p>`
     :`<p class="say">The end! 📖</p><p class="hint">Tap every word as you read it to count this read.</p>`}
-    <div class="ctl">${s.talk?.length?'<button id="talk">💬 Talk about it</button>':''}<button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl">${s.talk?.length?'<button id="talk">💬 Talk about it</button>':''}<button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More books'}</button></div>
   </div></div>`;
   wireBack(L?menu:shelf);
   if(counted){if(flowerNow)grow();petals(document.getElementById('bf'));say(`You read it again! ${praise()}`);ready()}
@@ -2115,7 +2148,7 @@ function storyTalk(s){
     <p class="say">Let's talk about it!</p>
     <div class="talk">${qs.map((q,i)=>`<button class="big" data-q="${i}"><span aria-hidden="true">🔊</span> ${esc(q)}</button>`).join('')}</div>
     <p class="adult talknote"><span aria-hidden="true">👪</span><span><b>Grown-ups:</b> a talk-together moment. There is no wrong answer. Listen, then ask “What makes you say that?” or add a little to what your child said.</span></p>
-    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More books'}</button></div>
   </div>`;
   wireBack(L?menu:shelf);
   const btns=[...app.querySelectorAll('[data-q]')];
