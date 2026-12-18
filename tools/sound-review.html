@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sound review (grown-ups) · Sound Garden</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f9f1,#12180f);--card:light-dark(#fff,#1d261b);--ink:light-dark(#1f2b20,#eef4ea);--soft:light-dark(#5a6b5b,#a9b8a6);--line:light-dark(#d5e2d0,#33412f);--go:#2e8b3a;--warn:light-dark(#a35a00,#ffb054);--ok:light-dark(#257a31,#7fd88a);--pick:light-dark(#e6f6e3,#21402a);}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:21px;margin:0}
+p{margin:6px 0}
+.soft{color:var(--soft)}
+button,.btn{font:inherit;font-weight:600;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.go,.btn.go{background:var(--go);border-color:var(--go);color:#fff}
+button:focus-visible,.btn:focus-within{outline:3px solid #f5a623;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.btn{display:inline-flex;align-items:center;position:relative}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+#drop.over{outline:4px dashed var(--go);outline-offset:-6px}
+input[type=text]{font:inherit;min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;width:12em}
+.tiles{display:flex;gap:6px;flex-wrap:wrap}
+.tile{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--line);font-size:22px;font-weight:700;padding:0 8px}
+.tile.cand{border-color:var(--go);background:var(--pick)}
+.tile.on{outline:3px solid #f5a623}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px}
+.snd{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px}
+.snd header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.snd .big{font-size:34px;font-weight:800;min-width:64px}
+.tag{font-size:14px;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+.clip{display:grid;grid-template-columns:9.5em 1fr;gap:4px 12px;align-items:start;border-top:1px solid var(--line);padding:10px 0 4px}
+.clip.chosen{background:var(--pick);border-radius:12px;padding:10px 8px 4px;margin:0 -8px}
+.clip label.pick{display:flex;align-items:center;gap:8px;min-height:48px;font-weight:600;cursor:pointer}
+.clip input[type=radio]{width:24px;height:24px}
+.clip .name{font-weight:600;word-break:break-all}
+.clip canvas{width:100%;height:56px;display:block;border-radius:8px;background:var(--bg)}
+.clip .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.clip .acts button{min-height:48px;padding:6px 12px}
+.stats{font-size:15px;color:var(--soft)}
+ul.checks{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
+ul.checks li.w{color:var(--warn)}ul.checks li.k{color:var(--ok)}
+ul.checks li::before{content:"✓ ";font-weight:700}ul.checks li.w::before{content:"⚠ "}
+.full{grid-column:1/-1}
+textarea{width:100%;min-height:120px;font:15px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:8px}
+#unmatched:empty{display:none}
+</style>
+</head>
+<body>
+<main id="drop">
+<h1>Sound review</h1>
+<p class="soft">A page for grown-ups, not part of the children's app. Compare new candidate letter sounds with the ones Sound Garden uses now, check their length and loudness, and hear them in a blended word. Nothing is uploaded: files stay in this browser. The method is in <a href="https://github.com/deandavis182/sound-garden/blob/main/research/ai-sounds.md">research/ai-sounds.md</a>.</p>
+
+<div class="box">
+  <h2>1. Add candidate sounds</h2>
+  <p>Name each file after its sound, like <b>sh.mp3</b> or <b>a.wav</b>. Several takes are fine: <b>sh-take2.mp3</b>, <b>sh_eleven.wav</b> (the part before the first <b>-</b>, <b>_</b>, space or dot is the sound). You can also drag files onto this page.</p>
+  <div class="bar">
+    <label class="btn go">Add candidate files<input id="addCand" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple></label>
+    <label class="btn" id="curBtn" hidden>Load current sounds from my computer<input id="addCur" type="file" accept="audio/*,.mp3" multiple></label>
+    <span id="status" class="soft">Loading the current sounds…</span>
+  </div>
+  <div id="unmatched" class="soft"></div>
+</div>
+
+<div class="box">
+  <h2>2. Hear a word blended</h2>
+  <p>Type a word (like <b>ship</b> or <b>s a t</b>). Picked sounds play in green; the rest use the current sound.</p>
+  <div class="bar">
+    <input id="word" type="text" value="cat" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Word to blend">
+    <button class="go" id="blendPick">Blend with my picks</button>
+    <button id="blendCur">Blend with current sounds</button>
+    <label class="pick" style="display:flex;gap:6px;align-items:center;min-height:48px"><input type="checkbox" id="apart"> Sounds apart</label>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</div>
+
+<p class="soft">In each picture, blue is the sound wave, yellow shading marks voice-like (vowel) parts, and the grey bar under it is the part kept after trimming. Pictures share one time scale, so a longer sound is a wider picture. The checks are hints from a computer: always trust your ears.</p>
+<div id="grid"></div>
+
+<div class="box">
+  <h2>3. Your picks</h2>
+  <p>Picks are remembered in this browser by file name (the audio itself is not saved, so add the files again after a reload). Copy this list into a GitHub issue or pull request comment, together with the chosen files, so the daily build can swap them in.</p>
+  <textarea id="summary" readonly aria-label="Summary of picks"></textarea>
+  <div class="bar"><button id="copy">Copy list</button><button id="clear">Forget all picks</button></div>
+</div>
+</main>
+<script>
+{
+// The same sounds, order and stretchy/bouncy split as index.html (LIST). Keep in step if a level adds sounds.
+const LIST=[['s','sun',1],['a','apple',1],['t','top',0],['p','pig',0],['i','insect',1],['n','net',1],['m','mum',1],['d','dog',0],['g','goat',0],['o','octopus',1],['c','cat',0],['e','egg',1],['u','umbrella',1],['r','rabbit',1],['h','hat',0],['b','bat',0],['f','fish',1],['l','leg',1],['j','jam',0],['v','van',1],['w','web',0],['x','fox',0],['y','yes',0],['z','zip',1],['qu','queen',0],['sh','ship',1],['ch','chip',0],['th','thin',1],['ng','ring',1],['er','her',1],['ar','car',1],['or','fork',1],['ee','bee',1],['oo','moon',1]];
+const STRETCHY=new Set(LIST.filter(x=>x[2]).map(x=>x[0]));
+const KEYS=LIST.map(x=>x[0]);
+// A short decodable word to try each sound in
+const TRY={s:'sat',a:'cat',t:'tap',p:'pin',i:'sit',n:'nap',m:'mat',d:'dog',g:'got',o:'hot',c:'cat',e:'pet',u:'sun',r:'rat',h:'hat',b:'bat',f:'fan',l:'leg',j:'jam',v:'van',w:'wet',x:'fox',y:'yes',z:'zip',qu:'quit',sh:'ship',ch:'chip',th:'thin',ng:'ring',er:'her',ar:'car',or:'for',ee:'see',oo:'moon'};
+// Longest voice-like (vowel) stretch we expect inside a bouncy sound, in ms. Longer usually means an added "uh".
+const VOICED_MAX={p:60,t:60,c:60,ch:60,h:60,x:60,b:110,d:110,g:110,j:110,w:220,y:220,qu:220};
+const ALIAS={k:'c',ck:'c',q:'qu'};
+const UNITS=['sh','ch','th','ng','qu','ck','er','ar','or','ee','oo'];
+const STORE='soundgarden.review';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Playback context is only made on the first tap (browsers block audio before a tap); decoding uses an offline one
+let C=null,D=null;
+const ctx=()=>{if(!C){const A=window.AudioContext||window.webkitAudioContext;C=new A()}if(C.state==='suspended')C.resume();return C};
+const decode=ab=>new Promise((res,rej)=>{if(!D){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;D=new O(1,1,44100)}const p=D.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+
+// ---------- measuring a clip ----------
+const dB=x=>x>0?20*Math.log10(x):-Infinity;
+function analyse(buf){
+  const sr=buf.sampleRate,n=buf.length,ch=buf.numberOfChannels,d=new Float32Array(n);
+  for(let c=0;c<ch;c++){const x=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]+=x[i]/ch}
+  let peak=0;for(let i=0;i<n;i++){const a=Math.abs(d[i]);if(a>peak)peak=a}
+  // trim: first/last 5 ms window louder than -45 dBFS (same threshold as tools/prepare-sound.sh)
+  const W=Math.max(1,Math.round(sr*.005)),thr=Math.pow(10,-45/20);
+  const win=i=>{let s=0;for(let j=i;j<Math.min(n,i+W);j++)s+=d[j]*d[j];return Math.sqrt(s/W)};
+  let a=0;while(a<n&&win(a)<thr)a+=W;let b=n;while(b>a&&win(Math.max(0,b-W))<thr)b-=W;
+  if(b<=a){a=0;b=n}
+  let ss=0;for(let i=a;i<b;i++)ss+=d[i]*d[i];const rms=Math.sqrt(ss/Math.max(1,b-a));
+  // voice-like frames: loud enough and strongly periodic at a speaking pitch (75-400 Hz)
+  const F=Math.round(sr*.03),H=Math.round(sr*.01),lo=Math.floor(sr/400),hi=Math.ceil(sr/75),voiced=[];
+  for(let s=a;s+F+hi<b;s+=H){let e=0;for(let i=0;i<F;i++)e+=d[s+i]*d[s+i];if(Math.sqrt(e/F)<Math.pow(10,-40/20)){voiced.push(0);continue}
+    let best=0;for(let L=lo;L<=hi;L+=2){let x=0,y=0;for(let i=0;i<F;i+=2){x+=d[s+i]*d[s+i+L];y+=d[s+i+L]*d[s+i+L]}const r=x/Math.sqrt(e/2*y+1e-12);if(r>best)best=r}
+    voiced.push(best>.6?1:0)}
+  let run=0,longest=0;for(const v of voiced){run=v?run+1:0;if(run>longest)longest=run}
+  // steadiness of the part the app loops when a finger holds a stretchy sound (30%-72% of the clip)
+  const len=b-a,la=a+Math.floor(len*.3),lb=a+Math.floor(len*.72),seg=[];
+  for(let s=la;s+H*5<=lb;s+=H*5){let e=0;for(let i=0;i<H*5;i++)e+=d[s+i]*d[s+i];seg.push(dB(Math.sqrt(e/(H*5))))}
+  const wob=seg.length>1?Math.max(...seg)-Math.min(...seg):0;
+  return{sr,ch,n,data:d,dur:n/sr,peak:dB(peak),a,b,lead:a/sr,tail:(n-b)/sr,len:(b-a)/sr,rms:dB(rms),norm:dB(rms)-dB(peak)-2,voicedMs:longest*10,voiced,H,wob};
+}
+// what the clip would sound like after tools/prepare-sound.sh: trimmed, peak at -2 dBFS
+function fixed(m){const g=Math.pow(10,(-2-m.peak)/20),out=m.data.slice(m.a,m.b);for(let i=0;i<out.length;i++)out[i]*=g;
+  const fi=Math.min(out.length,Math.round(m.sr*.005)),fo=Math.min(out.length,Math.round(m.sr*.02));
+  for(let i=0;i<fi;i++)out[i]*=i/fi;for(let i=0;i<fo;i++)out[out.length-1-i]*=i/fo;return out}
+
+function checks(k,m,isCur){
+  const st=STRETCHY.has(k),out=[],w=t=>out.push(['w',t]),ok=t=>out.push(['k',t]);
+  if(m.lead>.03)w(`${Math.round(m.lead*1000)} ms of silence before the sound (trim it, or the slider feels late)`);
+  if(m.tail>.08)w(`${Math.round(m.tail*1000)} ms of silence after the sound (trim it)`);
+  if(m.lead<=.03&&m.tail<=.08)ok('Trimmed');
+  if(m.peak>-1)w('Peak is very close to the top and may crackle (the script fixes this)');
+  else if(m.peak<-8)w(`Quiet: peak ${m.peak.toFixed(1)} dBFS (the script fixes this)`);
+  if(m.ch>1)w(`${m.ch} channels; the app wants mono (the script fixes this)`);
+  if(st){
+    if(m.len<.45)w(`Only ${m.len.toFixed(2)} s long; stretchy sounds need about 0.6-1.2 s so a held finger can loop the middle`);
+    else if(m.len>1.3)w(`${m.len.toFixed(2)} s long; a tap stops at 1.3 s`);
+    else ok(`Length ${m.len.toFixed(2)} s is good for a held sound`);
+    if(m.wob>8)w(`The middle changes by ${m.wob.toFixed(0)} dB, so a held sound may pulse or fade. Try “Hold 2 s”; a steadier take is better`);
+  }else{
+    if(m.len>.4)w(`${m.len.toFixed(2)} s is long for a bouncy sound; aim for under 0.3 s`);
+    const lim=VOICED_MAX[k]||110;
+    if(m.voicedMs>lim)w(`Vowel-like part of ${m.voicedMs} ms. That usually means an added "uh" (aim for under ${lim} ms). Listen to check`);
+    else ok(`No added "uh" heard by the checker (vowel-like part ${m.voicedMs} ms)`);
+  }
+  // compare with the current file for the same sound, since an /s/ is always quieter than an /a/
+  if(!isCur&&S[k].cur){const ref=S[k].cur.m.norm;const diff=m.norm-ref;if(Math.abs(diff)>4)w(`After levelling it would be ${Math.abs(diff).toFixed(0)} dB ${diff>0?'louder':'quieter'} than the current ${k}`);else ok(`After levelling, loudness matches the current ${k}`)}
+  return out;
+}
+
+// ---------- state ----------
+// S[k] = {cur:{name,buf,m}, cands:[{name,buf,m}]}
+const S={};KEYS.forEach(k=>S[k]={cur:null,cands:[]});
+let picks={};try{picks=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(e){picks={}}
+const savePicks=()=>{try{localStorage.setItem(STORE,JSON.stringify(picks))}catch(e){}summary()};
+const chosen=k=>{const p=picks[k];return p&&S[k].cands.find(c=>c.name===p)||null};
+
+function soundOf(fname){
+  const base=fname.toLowerCase().replace(/\.[a-z0-9]+$/,'').split(/[-_ .]/)[0];
+  const k=ALIAS[base]||base;return KEYS.includes(k)?k:null;
+}
+
+// ---------- playback (same idea as index.html: a held stretchy sound loops its steady middle) ----------
+let playing=[];
+function stopAll(){playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[]}
+function bufFrom(arr,sr){const b=ctx().createBuffer(1,arr.length,sr);b.getChannelData(0).set(arr);return b}
+function loopParts(arr,sr){
+  const n=arr.length;if(n<sr*.3)return null;
+  const a=Math.floor(n*.3),e=Math.floor(n*.72),X=Math.min(Math.floor(sr*.06),Math.floor((e-a)/3));
+  let N=e-a-X,best=-Infinity;
+  for(let L=e-a-X,lo=Math.max(X,L-Math.floor(sr/70));L>=lo;L--){let s=0;for(let i=0;i<X;i+=2)s+=arr[a+i]*arr[a+L+i];if(s>best){best=s;N=L}}
+  const out=new Float32Array(N);for(let i=0;i<N;i++)out[i]=i<X?arr[a+i]*(i/X)+arr[a+N+i]*(1-i/X):arr[a+i];
+  return{head:bufFrom(arr.subarray(0,a+N),sr),loop:bufFrom(out,sr)};
+}
+// play a clip at time t; hold = seconds to hold a stretchy sound (0 = play as recorded). Returns end time.
+function sched(clip,t,hold,useFixed=true){
+  const c=ctx(),arr=useFixed?(clip.fx||(clip.fx=fixed(clip.m))):clip.m.data,sr=clip.m.sr,g=c.createGain();g.connect(c.destination);
+  if(hold&&arr.length>sr*.3){
+    const lp=clip.lp||(clip.lp=loopParts(arr,sr));
+    const h=c.createBufferSource();h.buffer=lp.head;h.connect(g);h.start(t);
+    const l=c.createBufferSource();l.buffer=lp.loop;l.loop=true;l.connect(g);l.start(t+lp.head.duration);
+    const end=t+Math.max(hold,.2);g.gain.setValueAtTime(1,end-.05);g.gain.linearRampToValueAtTime(0,end);h.stop(end+.01);l.stop(end+.01);playing.push(h,l);return end;
+  }
+  const s=c.createBufferSource();s.buffer=bufFrom(arr,sr);s.connect(g);s.start(t);playing.push(s);return t+arr.length/sr;
+}
+function playClip(clip,hold,raw){stopAll();sched(clip,ctx().currentTime+.03,hold,!raw)}
+
+function units(word){
+  const w=word.toLowerCase().replace(/[^a-z]/g,' ');const out=[];
+  for(const part of w.split(/\s+/).filter(Boolean)){
+    if(w.includes(' ')&&(KEYS.includes(ALIAS[part]||part))){out.push(part);continue}
+    let i=0;while(i<part.length){const two=part.slice(i,i+2);if(UNITS.includes(two)){out.push(two);i+=2}else{out.push(part[i]);i++}}
+  }
+  return out;
+}
+function blend(word,usePicks,only){
+  const us=units(word),tl=$('tiles');stopAll();
+  const clips=us.map(u=>{const k=ALIAS[u]||u;if(!S[k])return null;const p=only&&only[0]===k?only[1]:usePicks?chosen(k):null;return p?{clip:p,cand:true,k,u}:S[k].cur?{clip:S[k].cur,cand:false,k,u}:null});
+  tl.innerHTML=us.map((u,i)=>`<span class="tile${clips[i]&&clips[i].cand?' cand':''}">${esc(u)}</span>`).join('');
+  const missing=us.filter((u,i)=>!clips[i]);
+  if(missing.length){$('status').textContent=`No sound for: ${missing.join(', ')}`;return}
+  const apart=$('apart').checked,c=ctx();let t=c.currentTime+.05;const tiles=[...tl.children];
+  clips.forEach((x,i)=>{const st=STRETCHY.has(x.k),start=t;
+    const end=sched(x.clip,t,st?(apart?.6:.42):0);
+    setTimeout(()=>{tiles.forEach(e=>e.classList.remove('on'));tiles[i].classList.add('on')},(start-c.currentTime)*1000);
+    t=apart?end+.35:(st?end-.04:end)});
+  setTimeout(()=>tiles.forEach(e=>e.classList.remove('on')),(t-c.currentTime)*1000+200);
+}
+
+// ---------- drawing ----------
+function draw(cv,m){
+  const r=devicePixelRatio||1,w=cv.clientWidth||400,h=cv.clientHeight||56;cv.width=w*r;cv.height=h*r;
+  const g=cv.getContext('2d'),dark=matchMedia('(prefers-color-scheme: dark)').matches,col={wave:dark?'#7fb2ff':'#3a7bd5',voiced:dark?'rgba(255,211,107,.25)':'rgba(255,190,60,.35)',soft:dark?'#a9b8a6':'#5a6b5b'};g.scale(r,r);
+  const total=Math.max(m.dur,1.3),px=w/total,d=m.data,step=Math.max(1,Math.floor(d.length/(m.dur*px)));
+  g.fillStyle=col.voiced;const fx=m.a/m.sr;
+  m.voiced.forEach((v,i)=>{if(v)g.fillRect((fx+i*.01)*px,0,.01*px+1,h)});
+  g.strokeStyle=col.wave;g.lineWidth=1;g.beginPath();
+  for(let i=0;i<d.length;i+=step){let mx=0;for(let j=i;j<i+step&&j<d.length;j++)mx=Math.max(mx,Math.abs(d[j]));const x=i/m.sr*px;g.moveTo(x,h/2-mx*h/2);g.lineTo(x,h/2+mx*h/2)}
+  g.stroke();g.fillStyle=col.soft;g.fillRect(m.a/m.sr*px,h-3,(m.b-m.a)/m.sr*px,3);
+}
+
+// ---------- rendering ----------
+function clipHTML(k,clip,idx){
+  const m=clip.m,isCur=idx<0,id=`${k}:${idx}`,sel=isCur?!chosen(k):picks[k]===clip.name;
+  return `<div class="clip${sel?' chosen':''}">
+    <label class="pick"><input type="radio" name="pick-${esc(k)}" data-k="${esc(k)}" data-i="${idx}" ${sel?'checked':''}> ${isCur?'Keep current':'Use this'}</label>
+    <div><div class="name">${isCur?'Current: sounds/'+esc(k)+'.mp3':esc(clip.name)}</div>
+      <canvas aria-hidden="true" data-c="${id}"></canvas>
+      <div class="stats">sound ${m.len.toFixed(2)} s · silence ${Math.round(m.lead*1000)}/${Math.round(m.tail*1000)} ms · peak ${m.peak.toFixed(1)} dBFS · loudness ${m.rms.toFixed(1)} dB (${m.norm.toFixed(1)} after levelling) · ${m.ch===1?'mono':m.ch+' channels'}</div>
+      <ul class="checks">${checks(k,m,isCur).map(([t,s])=>`<li class="${t}">${esc(s)}</li>`).join('')}</ul>
+      <div class="acts">
+        <button data-play="${id}">▶ Tap</button>
+        ${STRETCHY.has(k)?`<button data-hold="${id}">▶ Hold 2 s</button>`:''}
+        ${isCur?'':`<button data-raw="${id}" title="As the file is, before trimming and levelling">▶ As recorded</button><button data-blend="${id}">▶ in “${TRY[k]}”</button>`}
+      </div></div></div>`;
+}
+function clipById(id){const [k,i]=id.split(":");return+i<0?S[k].cur:S[k].cands[+i]}
+function render(){
+  const g=$('grid');
+  g.innerHTML=KEYS.map(k=>{const s=S[k];if(!s.cur&&!s.cands.length)return'';
+    return `<section class="snd" id="snd-${esc(k)}"><header><span class="big">${esc(k)}</span><span class="tag">${STRETCHY.has(k)?'stretchy: can be held':'bouncy: short and clipped'}</span><span class="soft">as in <b>${esc(LIST.find(x=>x[0]===k)[1])}</b></span><span class="soft">${s.cands.length?s.cands.length+' candidate'+(s.cands.length>1?'s':''):'no candidates yet'}</span></header>
+      ${s.cur?clipHTML(k,s.cur,-1):'<p class="soft">Current sound not loaded.</p>'}
+      ${s.cands.map((c,i)=>clipHTML(k,c,i)).join('')}</section>`}).join('');
+  g.querySelectorAll('canvas[data-c]').forEach(cv=>{const c=clipById(cv.dataset.c);if(c)draw(cv,c.m)});
+  summary();
+}
+function summary(){
+  const lines=KEYS.filter(k=>picks[k]).map(k=>`${k}: ${picks[k]}${chosen(k)?'':'  (file not loaded right now)'}`);
+  $('summary').value=lines.length?`Sound Garden sound picks (${new Date().toISOString().slice(0,10)})\n`+lines.join('\n')+`\nEverything else: keep current.`:'No picks yet. Choose "Use this" on a candidate.';
+}
+
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play)playClip(clipById(b.dataset.play),0);
+  if(b.dataset.hold)playClip(clipById(b.dataset.hold),2);
+  if(b.dataset.raw)playClip(clipById(b.dataset.raw),0,true);
+  if(b.dataset.blend){const[k]=b.dataset.blend.split(":");$('word').value=TRY[k];blend(TRY[k],true,[k,clipById(b.dataset.blend)])}
+});
+$('grid').addEventListener('change',e=>{
+  const r=e.target;if(r.type!=='radio')return;const k=r.dataset.k,i=+r.dataset.i;
+  if(i<0)delete picks[k];else picks[k]=S[k].cands[i].name;savePicks();render();
+  document.getElementById('snd-'+k)?.querySelector(`input[data-i="${i}"]`)?.focus();
+});
+$('blendPick').onclick=()=>blend($('word').value,true);
+$('blendCur').onclick=()=>blend($('word').value,false);
+$('word').addEventListener('keydown',e=>{if(e.key==='Enter')blend($('word').value,true)});
+$('copy').onclick=async()=>{const t=$('summary');try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Copied'}catch(e){t.select()}setTimeout(()=>$('copy').textContent='Copy list',1500)};
+$('clear').onclick=()=>{picks={};savePicks();render()};
+
+// ---------- loading ----------
+async function addFiles(files,asCurrent){
+  const bad=[];let n=0;
+  for(const f of files){
+    const k=soundOf(f.name);if(!k){bad.push(f.name);continue}
+    try{const buf=await decode(await f.arrayBuffer());const clip={name:f.name,m:analyse(buf)};
+      if(asCurrent)S[k].cur=clip;else{const i=S[k].cands.findIndex(c=>c.name===f.name);if(i>=0)S[k].cands[i]=clip;else S[k].cands.push(clip)}n++}
+    catch(e){bad.push(f.name+' (could not be read)')}
+  }
+  $('unmatched').textContent=bad.length?`Not used: ${bad.join(', ')}. Name files after a sound (${KEYS.join(' ')}).`:'';
+  $('status').textContent=`${n} file${n===1?'':'s'} added.`;
+  render();
+}
+$('addCand').onchange=e=>{addFiles([...e.target.files],false);e.target.value=''};
+$('addCur').onchange=e=>{addFiles([...e.target.files],true);e.target.value=''};
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',e=>{if(e.target===dz)dz.classList.remove('over')});
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');addFiles([...e.dataTransfer.files].filter(f=>/^audio\/|\.(mp3|wav|m4a|ogg|flac)$/i.test(f.type||f.name)),false)});
+
+(async()=>{
+  let ok=0;
+  await Promise.all(KEYS.map(async k=>{try{const r=await fetch('../sounds/'+k+'.mp3');if(!r.ok)return;S[k].cur={name:k+'.mp3',m:analyse(await decode(await r.arrayBuffer()))};ok++}catch(e){}}));
+  if(ok)$('status').textContent=`${ok} current sounds loaded. Add candidates to compare.`;
+  else{$('status').textContent='Could not load the current sounds (this happens when the page is opened as a file).';$('curBtn').hidden=false}
+  render();
+})();
+window.addEventListener('resize',()=>document.querySelectorAll('canvas[data-c]').forEach(cv=>{const c=clipById(cv.dataset.c);if(c)draw(cv,c.m)}));
+}
+</script>
+</body>
+</html>
