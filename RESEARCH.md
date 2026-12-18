@@ -100,6 +100,8 @@ These follow from the research above. A change that breaks one needs a good reas
 7. No timers or loss states for children under 7.
 8. Works offline-ish, with no accounts, no ads and no tracking. Progress stays on the device.
 
+**How rule 8 is met (offline and home screen).** After one visit with internet, a service worker (`sw.js`) keeps the page, the built-in sounds, the icons and the font on the tablet, so the app opens and plays in airplane mode. Because new versions ship often, the page is always fetched fresh when the internet is on and the saved copy is used only offline (or after 4 seconds on a very slow line); sounds are refreshed in the background, and old saved versions are deleted. On iPad and iPhone (iOS/iPadOS 26), any site added with Share → Add to Home Screen opens as a web app by default, and manifest icons are used (heise, 2025; Firt, 2026). A home-screen app on iPad keeps **its own storage, separate from Safari**, so progress made in Safari does not appear in it: grown-ups move it with "Back up or move progress" (Firt, 2026; WebKit bug 181849). WebKit grants persistent storage more readily to home-screen web apps, so the app asks for it there (WebKit, *Updates to Storage Policy*). The sound files are saved only in the app's own cache, never offered on their own (Phonicademy licence).
+
 *Easier to read settings.* A public app has to work for children who find small, crowded or moving text hard. A grown-up can change, per tablet: text size (instructions, buttons and grown-up text; the letters and words children read are already large), the letter font, the space between letters, and motion. What the evidence supports:
 - **Bigger text.** Children aged 7 to 9 read sentences about 9% faster in larger print, and scored about 4 months higher in reading age when a test's print was kept large instead of shrinking (Wilkins, Cleave, Grayson & Wilson, 2009).
 - **More space between letters.** Extra-large letter spacing improved dyslexic children's text reading straight away, with no training, by easing crowding (Zorzi et al., 2012). The app's "More space" adds 0.12 em between letters and more between words; single-sound tiles are left alone because they are already apart.
@@ -124,6 +126,11 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 **Ranked by teaching value**, other AI uses are: drafting decodable stories (high, with the check above), narration of words and stories in the same voice as the letter sounds (medium-high), illustrations to replace emoji (lower; design rule 6 still applies). AI listening to children read is not recommended.
 
 ## Sources
+
+- heise online (2025). *iOS 26 and iPadOS 26: changed web app behaviour on the home screen* (checked 2026-12-18). https://heise.de/-10749652
+- Firt, M. *iOS PWA Compatibility* (checked 2026-12-18). https://firt.dev/notes/pwa-ios/
+- WebKit. *Updates to Storage Policy* (persistent storage for home-screen web apps; checked 2026-12-18). https://webkit.org/?p=14403
+- WebKit Bugzilla 181849. *"Add to homescreen" apps don't share storage with Safari*. https://bugs.webkit.org/show_bug.cgi?id=181849
 
 - National Reading Panel (2000). *Teaching Children to Read*. NICHD. https://www.nichd.nih.gov/publications/pubs/nrp/findings
 - Foorman, B. et al. (2016). *Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade* (WWC practice guide). https://ies.ed.gov/ncee/wwc/PracticeGuide/21
@@ -183,4 +190,5 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §4 now says how the grown-ups' progress page shows mastery (known, still tricky, what to practise next). No new sources: it applies §4's "mastery before moving on".
 - 2026-12-18: §4 now covers checking real decoding with made-up words and how the "Alien words" check works, citing the DfE phonics screening check, Oxford Owl and Shanahan.
 - 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.
+- 2026-12-18: §7 now says how design rule 8 is met: offline use and installing to the home screen (always-fresh page, saved sounds, iPad home-screen apps keep separate progress), citing heise (2025), Firt, WebKit's storage policy and WebKit bug 181849.
 - 2026-12-18: §7 now covers the "Easier to read" settings (text size, letter spacing, fonts with a one-storey a, less motion), citing Wilkins et al. (2009), Zorzi et al. (2012), Wery & Diliberto (2017), Kuster et al. (2018), Azzarello et al. (2026) and WCAG 2.3.3.
