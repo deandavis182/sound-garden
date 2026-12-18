@@ -102,6 +102,7 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .sent button{font-size:clamp(44px,7vw,72px);min-height:96px;padding:4px 24px}
 .sent.sm{gap:10px;max-width:1100px}.sent.sm button{font-size:clamp(36px,5.4vw,58px);min-height:78px;padding:2px 18px}
 .sent button.on{background:var(--hl);color:#1f2b20}
+.sent.again button.now{outline:4px solid #2e7d32;outline-offset:3px}
 .sent button.sight{box-shadow:0 5px 0 #c9a227;border:3px solid #f0d36a;position:relative}
 .sent button.sight::after{content:"❤️";position:absolute;top:-14px;right:-6px;font-size:22px;line-height:1}
 .lt{position:relative}.lt.heart{background:color-mix(in srgb,#ff8fb1 22%,var(--tile));cursor:pointer}.lt:not(.heart){cursor:pointer}
@@ -173,6 +174,7 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
 .done .bigf svg{width:120px;height:190px}
+.done .bigf.emo{font-size:110px;line-height:1.2}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .btn{display:inline-grid;place-items:center;border-radius:16px;background:var(--tile);box-shadow:0 5px 0 var(--line);min-height:52px;padding:0 18px;font-weight:700;cursor:pointer;font-size:17px}
 .btn.go{background:var(--go);color:#fff;box-shadow:0 5px 0 #1d5e25;font-size:20px;min-height:60px}
@@ -473,7 +475,7 @@ const KEY='soundgarden.v1';
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[]});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let K=null,L=null,started=0,breakShown=false;
 const knownUnits=k=>{const s=[];for(let l=1;l<=k.level;l++)s.push(...LEVELS[l]);return s};
@@ -769,7 +771,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[]});
+const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{}});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -909,7 +911,7 @@ function menu(){
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
-    <div class="garden">${bed(K.flowers,40)}</div></div>`;
+    <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
   wireBack(home);
   document.getElementById('ls').onclick=startLesson;
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
@@ -1199,8 +1201,8 @@ function shelf(){
   app.innerHTML=`${top('Stories')}
   <div class="stage">
     ${lv<2?`<p class="say">🔒 Stories unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Stories open soon!</p>`:''}
-    <div class="menu">${STORIES.map((s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0];
-      return`<button class="act story" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}<small>${open?(times?`read ${times}×  ⭐`:'new!'):'level '+s.l}</small></button>`}).join('')}</div>
+    <div class="menu">${STORIES.map((s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0],again=againCount(s);
+      return`<button class="act story" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}<small>${open?(times||again?`${times?`read ${times}× ⭐`:''}${times&&again?'<br>':''}${again?`again ${again}× 🔁`:''}`:'new!'):'level '+s.l}</small></button>`}).join('')}</div>
   </div>`;
   wireBack(menu);
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This story opens at level ${s.l}. Keep reading!`)});
@@ -1239,7 +1241,7 @@ function storyEnd(s){
     <p class="say">The end! 📖</p>
     <button id="hear" class="big">🔊 ${esc(q)}</button>
     <div class="two">${opts.map((o,i)=>`<button data-o="${o===a?1:0}" aria-label="${esc(o[1])}">${o[0]}</button>`).join('')}</div>
-    <div class="ctl"><button id="again">Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
   </div>`;
   wireBack(L?menu:shelf);
   const hear=()=>say(q,.9);document.getElementById('hear').onclick=hear;setTimeout(hear,300);
@@ -1249,9 +1251,75 @@ function storyEnd(s){
     if(btn.dataset.o==='1'){got=true;btn.classList.add('yes','pop');mark('w',storyKey(s),true);grow();petals(btn);await say(`${praise()} ${a[1]}!`);ready()}
     else{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');say('Hmm, think about the story. Try again!')}
   });
-  document.getElementById('again').onclick=()=>story(s,0);
+  document.getElementById('again').onclick=()=>reread(s);
   document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
 }
+
+/* == read it again == */
+// Repeated reading builds fluency (RESEARCH 5): after a story the child can read it again. Each word
+// lights up as the child taps it while reading, and the app says it back. A word they are stuck on can
+// be tapped again to sound it out. When every word on a page is lit, the picture shows and the page is
+// read back as one smooth sentence. No timers (design rule 7). Re-reads are counted per story in
+// K.again[storyKey] = [total, 'YYYY-MM-DD', count that day]; the first three a day of each story grow a flower.
+const AGAIN_FLOWERS=3;
+const dayKey=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const againCount=s=>((K.again||{})[storyKey(s)]||[0])[0];
+const againTotal=k=>Object.values(k.again||{}).reduce((a,v)=>a+(v[0]||0),0);
+function reread(s,pg=0,run={lit:0,words:0}){
+  leave();
+  if(pg>=s.pages.length){rereadEnd(s,run);return}
+  const [sent,pic]=s.pages[pg],ws=sent.split(' ');
+  app.innerHTML=`${top('🔁 '+esc(s.t))}
+  <div class="stage">
+    <div class="pic" id="pic">${SPROUT}</div>
+    <div class="sent sm again">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
+    <p class="hint" id="hn">Read it again! Tap each word as you read it. Stuck? Tap it again to sound it out.</p>
+    <div class="ctl"><button class="go next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
+  </div>`;
+  wireBack(L?menu:shelf);
+  run.words+=ws.length;
+  let gen=0,done=false;const lit=new Set();
+  const btns=[...app.querySelectorAll('[data-i]')];
+  btns.forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.i,x=ws[i],my=++gen,again=lit.has(i);
+    hush();silence();btns.forEach(o=>o.classList.remove('now'));b.classList.add('on','now');
+    if(!again){lit.add(i);run.lit++}
+    // first tap: hear the word. Tap a lit word again: hear it sound by sound, then the word
+    if(again&&!SIGHT[x]&&x.length>1){for(const u of units(x)){if(gen!==my)return;await tapSound(u)}}
+    if(gen!==my)return;await say(SIGHT[x]||x,.8);
+    if(gen!==my||done||lit.size<ws.length||!b.isConnected)return;
+    // the whole page is lit: show the picture and hear the page read smoothly
+    done=true;const n=ws.filter(w=>!SIGHT[w]).length;K.read+=n;if(L)L.words+=n;save();
+    btns.forEach(o=>o.classList.remove('now'));
+    const p=document.getElementById('pic');p.textContent=pic;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+    document.getElementById('np').classList.add('ready');document.getElementById('hn').textContent='You read the page!';
+    await wait(250);if(gen===my&&p.isConnected)say(sent,.85);
+  });
+  document.getElementById('np').onclick=()=>reread(s,pg+1,run);
+}
+function rereadEnd(s,run){
+  leave();
+  // a re-read counts when most of the words were read (tapped); skipping through the pages does not count
+  const counted=run.words>0&&run.lit>=run.words*.8,key=storyKey(s),today=dayKey();
+  let flowerNow=false,total=againCount(s);
+  if(counted){
+    const v=K.again[key]||[0,'',0];if(v[1]!==today){v[1]=today;v[2]=0}
+    v[0]++;v[2]++;K.again[key]=v;total=v[0];flowerNow=v[2]<=AGAIN_FLOWERS;save();
+  }
+  app.innerHTML=`${top('🔁 '+esc(s.t))}
+  <div class="stage"><div class="done">
+    ${counted?`<div class="bigf pop${flowerNow?'':' emo'}" id="bf">${flowerNow?flower(K.flowers):'🔁'}</div>
+    <p class="say">You read it again!</p>
+    <p class="hint">${total===1?'That is your first time reading it again.':`You have read “${esc(s.t)}” again ${total} times.`} Every read makes reading smoother.</p>`
+    :`<p class="say">The end! 📖</p><p class="hint">Tap every word as you read it to count this read.</p>`}
+    <div class="ctl"><button id="again">🔁 Read it again</button><button class="go next" id="nx">${L?'Next ➜':'More stories'}</button></div>
+  </div></div>`;
+  wireBack(L?menu:shelf);
+  if(counted){if(flowerNow)grow();petals(document.getElementById('bf'));say(`You read it again! ${praise()}`);ready()}
+  document.getElementById('again').onclick=()=>reread(s);
+  document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
+}
+/* == end read it again == */
 
 // ================= heart words (tricky words, taught on purpose) =================
 // Heart words the child's level needs that they have not met yet, in teaching order
