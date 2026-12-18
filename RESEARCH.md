@@ -35,6 +35,9 @@ What this means for the app:
    *What counts as "taught".* A word is only decodable if both its sounds **and** its spelling pattern have been taught. Two consonant sounds side by side (CVCC *went*, *help*; CCVC *stuck*, *swim*) are their own later step in synthetic phonics programmes (Letters and Sounds Phase 4), so a child who knows every single sound in *stuck* may still not be ready to read it. Sound Garden also places double letters (ff ll ss zz) and the plural *-s* ending (*bugs*, *nuts*) with adjacent consonants at level 5. The in-app check `soundgardenCheck()` enforces this.
 
    *Adjacent consonants, sound by sound.* At level 5 each consonant in a cluster stays its own sound: *frog* is blended f-r-o-g, not "fr"-o-g. In synthetic phonics, blends do not need to be taught as separate units; children work through each letter-sound from left to right, and Moats (2010) advises that blends should not be described as one sound (summarised by Five from Five). The double letters ff, ll, ss and zz are different: they are two letters for one sound (*h-i-ll* is three sounds), and Letters and Sounds teaches ff, ll and ss as graphemes of their own (Oxford Owl). Sound Garden shows them as one tile. Plural *-s* words in the app use the /s/ sound (*cats*, *ducks*) so that blending the letters gives the real word.
+
+   *Vowel teams (level 6).* Letters and Sounds teaches ai, ee, igh, oa and oo in Phase 3, each as one sound written with two or three letters (igh is a trigraph), and teaches oo twice: long as in *moon* and short as in *book* (DfES, 2007; Oxford Owl). Sound Garden follows that: each team is one tile and one sound when blending and spelling, long and short oo are separate sounds with their own picture words, and a word only uses short oo where both US and UK speakers say it short (book, look, foot). Any other vowel pair (sea, pie, boy) is an untaught team until a later level.
+
 6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
 
    *How Sound Garden does it.* Most common irregular words have only one or two letters that don't follow the expected sounds, so the child decodes the rest and learns just those letters "by heart" (UFLI Foundations). A word can be **permanently** irregular (the spelling is unique to it or a very few words, like the *e* in *the* or *o* in *of*) or **temporarily** irregular (the child has not yet been taught that sound, like *th* before level 4). The app marks both with a heart, and a temporary heart disappears once the sound is taught. The routine follows UFLI: say the word, sound out the regular parts, point out the heart part, then practise recognising it. Farrell, Hunter and Osenga (Reading Rockets) fold "2 or 3" irregular words into a phonics lesson and check them by having the child find the word in a list and in text; Sound Garden introduces at most two per lesson, just before the first sentence or story that needs them, and reviews missed ones more often. UFLI notes many children remember an irregular word after 1–4 exposures, while a struggling reader may need 20 or more, which is why heart words keep coming back in review.
@@ -60,6 +63,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 ## 5. Fluency and comprehension (grades 1 and up)
 
 - **Fluency** (accuracy, rate, expression) grows from **repeated reading** of decodable and then wider text, with feedback (NRP 2000). Re-reading a story two or three times is valuable, not boring.
+  - *How the app does it ("Read it again"):* after a story the child can read it again, tapping each word as they read it. The app says each tapped word back (a model and quick feedback), a word the child is stuck on can be tapped again to hear it sound by sound, and each finished page is read back as one smooth sentence. A meta-analysis of repeated reading found the biggest gains when a model and corrective feedback are part of it, and when the text is read about three to four times, so the first three re-reads of a story each day grow a flower and later ones are still counted (Therrien 2004). No timers: rate is not measured for young children (design rule 7).
 - **Connected text every day** (WWC 2016, moderate evidence).
 - **Vocabulary and language** (WWC 2016, minimal evidence but strong theoretical support): talking about stories, asking "why" questions and teaching word meanings builds the language comprehension side of the Simple View.
 - **Morphology** (prefixes, suffixes, roots) helps from about grade 2, both for spelling and for meaning.
@@ -73,7 +77,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 | Early alphabetic | 4–6 | Single letter-sounds, blending CVC words, first decodable sentences | Sprouts levels 1–3 |
 | Digraphs | 5–6 | sh ch th ng ck, qu, first tricky words | Sprouts level 4 |
 | Adjacent consonants | 5–6 | CVCC and CCVC (frog, milk, stamp) | Sprouts level 5 |
-| Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Partly (sounds exist, no level) |
+| Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Sprouts level 6 (ai ee igh oa oo); ar or ur ow oi er next |
 | Alternative spellings | 6–7 | a-e, i-e, ay, ea, ie, ue, ew, ph... | Not yet |
 | Multisyllable and morphology | 7–9 | Syllable types, suffixes (-ed, -ing), prefixes | Not yet |
 | Fluent reading | 7–11 | Repeated reading, comprehension, vocabulary, knowledge | Not yet |
@@ -117,6 +121,7 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - Five from Five. *Teaching consonant blends* (cites Moats, L. (2010), *Speech to Print*). https://fivefromfive.com.au/?p=827
 - Oxford Owl. *What is Letters and Sounds?* (Phase 2 graphemes ff, ll, ss; Phase 4 adjacent consonants). https://home.oxfordowl.co.uk/reading/what-is-letters-and-sounds/
 - DfES (2007). *Letters and Sounds: Principles and Practice of High Quality Phonics*, Phase 4 (adjacent consonants). Summary: https://spellzone.com/curriculum/letters-and-sounds/phase-4.cfm
+- DfES (2007). *Letters and Sounds*, Phase 3 (ai ee igh oa oo oo). https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf
 - UK Department for Education. *Validation of systematic synthetic phonics programmes: core criteria*. https://www.gov.uk/government/publications/phonics-teaching-materials-core-criteria-and-self-assessment/validation-of-systematic-synthetic-phonics-programmes-supporting-documentation
 - Education Endowment Foundation. *Teaching and Learning Toolkit: Phonics*. https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/phonics
 - Gough, P. & Tunmer, W. (1986). Decoding, reading, and reading disability. *Remedial and Special Education*, 7(1).
@@ -141,6 +146,7 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - James, K. H. & Engelhardt, L. (2012). The effects of handwriting experience on functional brain development in pre-literate children. *Trends in Neuroscience and Education*, 1(1), 32–42. https://pmc.ncbi.nlm.nih.gov/articles/PMC4274624
 - Ibaibarriaga, G., Acha, J. & Perea, M. (2025). The impact of handwriting and typing practice in children's letter and word learning: implications for literacy development. *Journal of Experimental Child Psychology*, 253, 106195. https://www.uv.es/mperea/HandwritingJECP.pdf
 - Mayer, C., Wallner, S., Budde-Spengler, N., Braunert, S., Arndt, P. A. & Kiefer, M. (2020). Literacy training of kindergarten children with pencil, keyboard or tablet stylus. *Frontiers in Psychology*, 10, 3054. https://pmc.ncbi.nlm.nih.gov/articles/PMC6987467
+- Therrien, W. J. (2004). Fluency and comprehension gains as a result of repeated reading: A meta-analysis. *Remedial and Special Education*, 25(4), 252–261. https://apps.asha.org/EvidenceMaps/Articles/ArticleSummary/903ec865-92fd-4ca5-9cea-8534b161420a
 
 ## Change log
 
@@ -151,4 +157,6 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: New §8 "Sounds, voices and AI tools": what a good built-in sound is, what AI voice tools can and can't do for phonics sounds, rules for AI voices and media, and a ranking of other AI uses. Detail and recipe in research/ai-sounds.md; review page in tools/sound-review.html.
 - 2026-12-18: §2.4 now says how the dictation activity works (sound boxes, confusable distractors, missing sound named), citing Weiser & Mathes (2011), Reading Rockets and UFLI on Elkonin boxes.
 - 2026-12-18: §4 now covers placement (start at the first set not yet secure, short sampled check, grown-up decides), citing the UFLI Foundations Assessment and Tortorelli, Bowles & Skibbe (2017).
+- 2026-12-18: §2.5 now says how level 6 teaches the vowel teams ai ee igh oa and long and short oo, citing Letters and Sounds Phase 3 (DfES 2007; Oxford Owl). §6 table updated.
 - 2026-12-18: §2.4 now covers forming letters by hand (tracing as a scaffold, then free writing), citing James & Engelhardt (2012), Ibaibarriaga et al. (2025) and Mayer et al. (2020).
+- 2026-12-18: §5 now says how "Read it again" works (tap each word while re-reading, sound out a stuck word, a flower for up to three re-reads a day), citing Therrien (2004).
