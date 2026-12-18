@@ -25,7 +25,7 @@ Last updated: 2026-12-18 (dictation, letter tracing, any family and in-app recor
 9. [x] **Back up and move progress.** Export and import a progress file so families don't lose progress when they change tablets. *Why:* design rule 8 keeps data on the device. [#24](https://github.com/deandavis182/sound-garden/issues/24)
 10. [x] **Read it again.** After a story, offer a second read with each word lighting up as the child taps it, and count re-reads in the garden. *Why:* repeated reading builds fluency, RESEARCH §5. [#9](https://github.com/deandavis182/sound-garden/issues/9)
 11. [x] **Level 6: vowel teams, part 1.** ai, ee, igh, oa, oo (long and short). Needs new sounds for ai, igh, oa. *Why:* teaching order, RESEARCH §6. [#10](https://github.com/deandavis182/sound-garden/issues/10)
-12. [ ] **Level 7: vowel teams, part 2.** ar, or, ur, ow, oi, er, plus stories. *Why:* teaching order. [#11](https://github.com/deandavis182/sound-garden/issues/11)
+12. [x] **Level 7: vowel teams, part 2.** ar, or, ur, ow, oi, er, plus stories. *Why:* teaching order. [#11](https://github.com/deandavis182/sound-garden/issues/11)
 13. [ ] **Grown-ups' progress page.** Per child: sounds known, tricky sounds (already computed by `tricky()`), words read, stories finished, and a plain-English "what to practise next". *Why:* mastery before moving on, RESEARCH §4. [#12](https://github.com/deandavis182/sound-garden/issues/12)
 14. [ ] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
 15. [ ] **Works offline and installs to the home screen.** Add a web app manifest and a service worker that caches the page and sounds. *Why:* design rule 8; families with poor internet. [#13](https://github.com/deandavis182/sound-garden/issues/13)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Level 7: vowel teams, part 2 (#11). ar, or, ur, ow (cow), oi (coin) and er, with 35 words, 16 sentences and three stories (A storm on the farm, The owl and the coin, The fox and the thorn). ur and er are the same sound, so ur plays the er recording; the existing ar, or and er sounds are reused. Words where a team says another sound (snow, worm, warm) are kept out by `soundgardenCheck()`. No built-in recording exists yet for ow or oi: the app asks a grown-up to record them and, until then, the speaking voice says "ow" and "oy".
 
 - 2026-12-18: Level 6: vowel teams, part 1 (#10). ai, ee, igh, oa and oo, with long oo (moon) and short oo (book) taught as two sounds with their own picture words. 35 words, 15 sentences and three stories (The goat in the boat, Night at the zoo, The snail and the train). The team-up pot takes three letters for igh, and Sound hunt now includes the new team sounds. No built-in recording exists yet for ai, igh, oa or short oo: the app asks a grown-up to record them and, until then, the speaking voice says ai, igh and oa. `soundgardenCheck()` now treats any other vowel pair (sea, pie) as untaught.
 
