@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (heart words built, waiting for review)
+Last updated: 2026-12-18 (heart words, pure-sound audit, AI sounds research and level 5 done)
 
 ## Up next (ranked)
 
@@ -49,6 +49,12 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Level 5: adjacent consonants (#6). 31 words, 14 sentences and three stories with two consonants side by side (frog, milk) and the double letters ff ll ss zz as one-sound tiles. Clusters blend sound by sound. Two story lines simplified on 2026-12-17 are back. `soundgardenCheck()` now also catches vowel teams and r-controlled vowels.
+
+- 2026-12-18: AI sounds research (#27). New research note and RESEARCH §8 on making pure letter sounds with AI tools (record, clean up, optional voice changer, cut from words when needed), a licence checklist, a recipe, tools/prepare-sound.sh, and a grown-ups' review page at tools/sound-review.html to compare candidate sounds.
+
+- 2026-12-18: Pure-sound audit (#5). The backup speaking voice no longer says "buh"/"tuh" (bouncy sounds stay silent if no recording can play); built-in sounds download on page open so the first tap uses them; bouncy sounds are clipped to a short burst of voice (trims the "uh" from y, qu, j, w and from grown-up recordings); *ng* plays once instead of three times. `soundgardenSounds()` lists every sound and what was trimmed.
 
 - 2026-12-18: Heart words (#4). A new "Heart words" activity and lesson step: hear the word, see its sounds with a ❤️ on the tricky part, then find it among three words. Each heart word has a level; two at most are introduced per lesson, in the order the sentences and stories need them, and lessons pick stories whose heart words the child has met. `soundgardenCheck()` now levels heart words too.
 
