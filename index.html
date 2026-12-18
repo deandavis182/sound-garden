@@ -199,6 +199,15 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .famres span.no{border:3px dashed var(--line);color:var(--soft)}
 .famkey{display:flex;gap:16px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
 /* == end family == */
+/* == alien == */
+.alien{width:clamp(110px,22vh,190px);height:auto;flex:none}
+.alword{font-size:clamp(72px,13vw,140px);font-weight:700;letter-spacing:.04em;line-height:1.1;background:var(--tile);border-radius:28px;box-shadow:0 6px 0 var(--line);padding:6px clamp(24px,4vw,48px);min-height:1.3em;display:grid;place-items:center}
+.alguide{font-size:16px;color:var(--soft);text-align:center;max-width:60ch}
+.alguide b{color:var(--ink)}
+.almark{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.almark button{font-size:24px;min-width:200px;min-height:72px}
+.alres span{font-size:26px}
+/* == end alien == */
 /* == backup == */
 .bkw{margin-top:0!important;display:flex;flex-direction:column;gap:10px;max-width:760px}.bkw h3{margin:12px 0 0;font-size:22px}
 .bkchk{display:flex;gap:12px;align-items:center;min-height:52px;font-size:17px;cursor:pointer}.bkchk input{width:28px;height:28px;flex:none}
@@ -222,6 +231,20 @@ input[type=text]{font:inherit;font-size:22px;padding:10px 14px;border-radius:14p
 .recgo .go{font-size:22px;min-height:72px;padding:10px 26px}
 .how details{margin-top:10px}.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::before{content:'▸';margin-right:8px}.how details[open] summary::before{content:'▾'}
 /* == end mic recording == */
+/* == progress == */
+.pgw h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pgw h3 small{font-size:15px;font-weight:400;color:var(--soft)}
+.pgnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.pgnums div{background:var(--tile);border-radius:16px;padding:10px 12px;font-size:15px;color:var(--soft);box-shadow:0 3px 0 var(--line)}.pgnums b{display:block;font-size:30px;color:var(--ink);line-height:1.1}
+.pgnext{margin:4px 0;padding-left:26px;display:flex;flex-direction:column;gap:8px;font-size:18px}.pgnext b{font-size:22px}
+.pglv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pglv .lab2{min-width:62px}
+.pgs{display:inline-flex;align-items:center;gap:4px;min-width:52px;min-height:44px;justify-content:center;padding:0 10px;border-radius:12px;font-size:22px;font-weight:700;background:var(--tile);border:3px solid var(--line)}
+.pgs i{font-style:normal;font-size:15px}
+.pgs.ok{border-color:var(--go);background:color-mix(in srgb,var(--go) 16%,var(--tile))}
+.pgs.tk{border-color:#e07a1f;background:color-mix(in srgb,#e07a1f 18%,var(--tile))}
+.pgs.no{border-style:dashed;color:var(--soft);font-weight:400}
+.pgkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--soft);align-items:center}.pgkey .pgs{min-height:32px;min-width:40px;font-size:15px}
+.pgst{margin:0;padding-left:22px;font-size:17px}
+/* == end progress == */
 @media(max-width:760px){.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.work{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:640px){.pic{font-size:64px}.track{height:72px}.bug{width:60px;height:60px}.lt{height:84px;font-size:60px;min-width:70px}.act{min-height:96px}}
@@ -250,14 +273,16 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // [sound, example word, stretchy?]
 const LIST=[['s','sun',1],['a','apple',1],['t','top',0],['p','pig',0],['i','insect',1],['n','net',1],['m','mum',1],['d','dog',0],['g','goat',0],['o','octopus',1],['c','cat',0],['e','egg',1],['u','umbrella',1],['r','rabbit',1],['h','hat',0],['b','bat',0],['f','fish',1],['l','leg',1],['j','jam',0],['v','van',1],['w','web',0],['x','fox',0],['y','yes',0],['z','zip',1],['qu','queen',0],['sh','ship',1],['ch','chip',0],['th','thin',1],['ng','ring',1],['er','her',1],['ar','car',1],['or','fork',1],['ee','bee',1],['oo','moon',1],
   // level 6 vowel teams. oo-short is the short oo in book; it shows as "oo" (see SHOW) but is its own sound
-  ['ai','rain',1],['igh','night',1],['oa','boat',1],['oo-short','book',1]];
+  ['ai','rain',1],['igh','night',1],['oa','boat',1],['oo-short','book',1],
+  // level 7 adds ow (cow) and oi (coin). ar, or and er are above; ur plays the er sound (see ALIAS below), so it has no row of its own
+  ['ow','cow',1],['oi','coin',1]];
 const STRETCHY=new Set(LIST.filter(x=>x[2]).map(x=>x[0]));
 const ALIAS={k:'c',ck:'c',q:'qu'};
 // Sounds with no built-in recording yet (the app does not try to download them). A grown-up records them in the app;
 // once a file such as sounds/ai.mp3 is added to the repo, take its sound off this list.
-const NO_FILE=new Set(['ai','igh','oa','oo-short']);
+const NO_FILE=new Set(['ai','igh','oa','oo-short','ow','oi']);
 // How a sound unit is written on screen when its name differs (the short oo of book is written oo, like moon)
-const SHOW={'oo-short':'oo'};
+const SHOW={'oo-short':'oo','ow-oh':'ow','or-er':'or','ar-or':'ar'};
 const show=u=>SHOW[u]||u;
 const sid=k=>ALIAS[k]||k;
 // What the speaking voice says for a sound only when no recording can play (no Web Audio, or the file did not load).
@@ -266,7 +291,9 @@ const sid=k=>ALIAS[k]||k;
 // rather than teach "buh" or "tuh" (RESEARCH §2.2, design rule 2).
 const SND={a:'ah',e:'eh',i:'ih',o:'aw',u:'uh',f:'ffff',l:'lll',m:'mmm',n:'nnn',r:'rrr',s:'sss',v:'vvv',z:'zzz',x:'ks',sh:'shh',th:'thh',ng:'ng',er:'er',ar:'ar',or:'or',ee:'ee',oo:'oo',
   // long vowels: the voice can say these purely, because each is a whole word (ay, eye, oh). The short oo of book can't be said on its own, so it stays silent.
-  ai:'ay',igh:'eye',oa:'oh'};
+  ai:'ay',igh:'eye',oa:'oh',
+  // level 7: ow (cow) and oi (coin) are whole words too ("ow", "oy")
+  ow:'ow',oi:'oy'};
 const fallback=(k,queue)=>{const t=SND[sid(k)];return t?(queue?add(t,.85):say(t,.85)):wait(250)};
 
 const AU={c:null,mix:null};
@@ -394,24 +421,34 @@ async function saveRec(id,v){REC[id]={sr:v.sr,data:v.data};try{await DB.put(id,{
 
 // ================= words, sentences and levels =================
 const VOW='aeiou';
-const TEAMS={sh:['s','h'],ch:['c','h'],th:['t','h'],ck:['c','k'],ng:['n','g'],qu:['q','u'],er:['e','r'],ar:['a','r'],or:['o','r'],ee:['e','e'],oo:['o','o'],ai:['a','i'],oa:['o','a'],igh:['i','g','h'],ff:['f','f'],ll:['l','l'],ss:['s','s'],zz:['z','z']};
-const TEAMW={sh:'ship',ch:'chip',th:'thin',ck:'duck',ng:'ring',qu:'queen',er:'her',ar:'car',or:'fork',ee:'bee',oo:'moon',ai:'rain',oa:'boat',igh:'night',ff:'sniff',ll:'bell',ss:'dress',zz:'buzz'};
+const TEAMS={sh:['s','h'],ch:['c','h'],th:['t','h'],ck:['c','k'],ng:['n','g'],qu:['q','u'],er:['e','r'],ar:['a','r'],or:['o','r'],ee:['e','e'],oo:['o','o'],ai:['a','i'],oa:['o','a'],igh:['i','g','h'],ur:['u','r'],ow:['o','w'],oi:['o','i'],ff:['f','f'],ll:['l','l'],ss:['s','s'],zz:['z','z']};
+const TEAMW={sh:'ship',ch:'chip',th:'thin',ck:'duck',ng:'ring',qu:'queen',er:'her',ar:'car',or:'fork',ee:'bee',oo:'moon',ai:'rain',oa:'boat',igh:'night',ur:'surf',ow:'cow',oi:'coin',ff:'sniff',ll:'bell',ss:'dress',zz:'buzz'};
 // Double letters ff ll ss zz spell one sound (h-i-ll is three sounds), so they play the single letter's sound
 Object.assign(ALIAS,{ff:'f',ll:'l',ss:'s',zz:'z'});
+// ur and er spell the same sound (fur, her), so ur plays the er recording: one sound, two spellings (level 7)
+ALIAS.ur='er';
 // sounds taught at each reading level, in teaching order. Level 5 (adjacent consonants) also opens
 // two sounds side by side (frog, milk, cats) through PATTERN_LEVEL below.
 const LEVELS={1:['s','a','t','p','i','n','m','d','g','o','c'],2:['e','h','b','r','u','l','f'],3:['k','j','v','w','x','y','z'],4:['sh','ch','th','ck','ng'],5:['ff','ll','ss','zz'],
   // level 6: vowel teams, part 1. oo has two sounds (moon, book), taught as two units written the same way
-  6:['ai','ee','igh','oa','oo','oo-short']};
-const LEVEL_NAMES={1:'s a t p i n m d g o c',2:'+ e h b r u l f',3:'+ k j v w x y z',4:'+ sh ch th ck ng',5:'+ ff ll ss zz and two sounds side by side (frog, milk)',6:'+ ai ee igh oa oo (moon and book)'};
+  6:['ai','ee','igh','oa','oo','oo-short'],
+  // level 7: vowel teams, part 2. ar or ur er are a vowel with r; ow is the ow of cow, oi the oi of coin
+  7:['ar','or','ur','ow','oi','er']};
+const LEVEL_NAMES={1:'s a t p i n m d g o c',2:'+ e h b r u l f',3:'+ k j v w x y z',4:'+ sh ch th ck ng',5:'+ ff ll ss zz and two sounds side by side (frog, milk)',6:'+ ai ee igh oa oo (moon and book)',7:'+ ar or ur ow oi er'};
 // shown with the "New sounds!" message when a level also opens a new pattern
-const LEVEL_NOTE={5:'Two sounds side by side:<br><b>f r o g</b> · <b>m i l k</b>',6:'Letters team up to make one sound:<br><b>r ai n</b> · <b>n igh t</b> · <b>b oa t</b><br>oo says two sounds: <b>m oo n</b> · <b>b oo k</b>'};
+const LEVEL_NOTE={5:'Two sounds side by side:<br><b>f r o g</b> · <b>m i l k</b>',6:'Letters team up to make one sound:<br><b>r ai n</b> · <b>n igh t</b> · <b>b oa t</b><br>oo says two sounds: <b>m oo n</b> · <b>b oo k</b>',
+  7:'More letter teams:<br><b>c ar</b> · <b>f or k</b> · <b>c ow</b> · <b>c oi n</b><br>ur and er say the same sound: <b>f ur</b> · <b>h er</b>'};
 const UNITLEVEL={};for(const l in LEVELS)LEVELS[l].forEach(u=>UNITLEVEL[u]=+l);
 // Words where oo is short (book), not long (moon). Spoken English varies, so only words where both US and UK say it short.
 const SHORT_OO=new Set('book cook hook look took good wood hood foot wool'.split(' '));
+// Words where a level 7 team says a different sound from the one taught: ow as in snow (not cow), or as in worm,
+// ar as in warm. They get their own untaught sound units, so soundgardenCheck() keeps them out of every level.
+const OTHER_SOUND={ow:['ow-oh','snow show slow low glow grow blow flow crow throw know bow row tow mow sow own bowl blown grown shown flown thrown window yellow'],
+  or:['or-er','word work worm world worse worth'],ar:['ar-or','war warm warn wart ward swarm dwarf quart']};
+for(const t in OTHER_SOUND)OTHER_SOUND[t][1]=new Set(OTHER_SOUND[t][1].split(' '));
 // A word's sound units, left to right: three-letter teams (igh) first, then two-letter ones (sh, ai), then single letters
 const units=w=>{const u=[];for(let i=0;i<w.length;){const t=[3,2].map(n=>w.slice(i,i+n)).find(x=>x.length>1&&TEAMS[x]&&UNITLEVEL[x]);
-  if(t){u.push(t==='oo'&&SHORT_OO.has(w)?'oo-short':t);i+=t.length}else{u.push(w[i]);i++}}return u};
+  if(t){const o=OTHER_SOUND[t];u.push(t==='oo'&&SHORT_OO.has(w)?'oo-short':o&&o[1].has(w)?o[0]:t);i+=t.length}else{u.push(w[i]);i++}}return u};
 // Heart words (tricky words): taught on purpose, a few at a time (RESEARCH 2.6).
 // l: the level that first needs the word. h: which sound units are the "heart" part, the bit
 // that does not follow the sounds taught (e.g. the e in "the" says "uh"). Any unit not yet
@@ -428,11 +465,12 @@ const heartAt=(w,lv)=>{const t=TRICKY[w];return units(w).map((u,i)=>t.h.includes
 // open at level 5, each consonant still its own sound (f-r-o-g). The double letters ff ll ss zz are
 // sound units at level 5 (LEVELS). The vowel teams ai ee igh oa oo are sound units at level 6, so a word
 // with two vowel letters side by side that are not one of those (sea, pie, boy) is a team not taught yet.
-// Other doubles (egg, add) and r-controlled vowels (car, her, fork) are not taught yet either, so words
-// with them stay out of every level the app teaches (design rule 1, RESEARCH 2.5).
-const PATTERN_LEVEL={adjacent:5,team:9,rvowel:7,double:9};
+// ar or ur er (car, fork, fur, her) and ow oi (cow, coin) are sound units at level 7. Any other vowel
+// followed by r (bird) and other doubles (egg, add) are not taught yet, so words with them stay out of
+// every level the app teaches (design rule 1, RESEARCH 2.5).
+const PATTERN_LEVEL={adjacent:5,team:9,rvowel:9,double:9};
 const PATTERN_WHY={adjacent:'adjacent consonants',team:'vowel team',rvowel:'r-controlled vowel',double:'double letters'};
-const VOWEL_UNITS=new Set(['a','e','i','o','u','er','ar','or','ee','oo','ai','oa','igh','oo-short']);
+const VOWEL_UNITS=new Set(['a','e','i','o','u','er','ar','or','ee','oo','ai','oa','igh','oo-short','ur','ow','oi','ow-oh','or-er','ar-or']);
 const wordPatterns=w=>{const us=units(w),out=new Set(),V=u=>VOWEL_UNITS.has(u);
   for(let i=1;i<us.length;i++){const a=us[i-1],b=us[i];
     if(V(a)&&V(b))out.add('team');
@@ -448,6 +486,11 @@ function soundgardenCheck(){
   WORDS.forEach(x=>look('word',x.w,max));
   SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
   STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
+  // alien words (made-up words for the decoding check): taught at their own level, and not a word the app uses as real
+  const real=new Set([...REAL,...WORDS.map(x=>x.w),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  ALIEN_W.forEach(x=>{look(`alien word (level ${x.l})`,x.w,x.l);const l=wordLevel(x.w);
+    if(l<x.l)out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:`only needs level ${l}`});
+    if(real.has(x.w))out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:'a real word the app uses'})});
   // heart words must be listed in teaching order, with real heart parts
   HEART_ORDER.forEach((w,i)=>{const t=TRICKY[w],n=units(w).length;
     if(i&&t.l<TRICKY[HEART_ORDER[i-1]].l)out.push({where:'heart words',word:w,level:t.l,why:'listed after a word from a later level'});
@@ -478,10 +521,17 @@ const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pi
 ['light','💡'],['night','🌃'],['flight','✈️'],['fright','😱'],
 ['boat','⛵'],['goat','🐐'],['coat','🧥'],['soap','🧼'],['road','🛣️'],['float','🛟'],
 ['moon','🌙'],['zoo','🦁'],['food','🍽️'],['boot','👢'],['spoon','🥄'],['broom','🧹'],['tooth','🦷'],
-['book','📖'],['cook','🧑‍🍳'],['hook','🪝'],['foot','🦶'],['wool','🧶'],['look','👀']].map(([w,p])=>({w,p,l:wordLevel(w)}));
+['book','📖'],['cook','🧑‍🍳'],['hook','🪝'],['foot','🦶'],['wool','🧶'],['look','👀'],
+// level 7: ar or ur ow oi er
+['car','🚗'],['star','⭐'],['farm','🚜'],['arm','💪'],['shark','🦈'],['jar','🫙'],['cart','🛒'],
+['fork','🍴'],['corn','🌽'],['horn','📯'],['storm','⛈️'],['fort','🏰'],['north','🧭'],
+['surf','🏄'],['church','⛪'],['hurt','🤕'],['curl','➰'],['burst','💥'],['turn','↩️'],
+['cow','🐄'],['owl','🦉'],['crown','👑'],['clown','🤡'],['town','🏘️'],['down','⬇️'],['frown','☹️'],
+['coin','🪙'],['oil','🛢️'],['soil','🪴'],['point','👉'],['boil','♨️'],
+['her','👧'],['fern','🌿'],['herd','🐄🐄'],['perch','🐦']].map(([w,p])=>({w,p,l:wordLevel(w)}));
 const PICS={star:'⭐',car:'🚗',fork:'🍴',corn:'🌽',bee:'🐝',tree:'🌳',moon:'🌙',boot:'👢',queen:'👸',ram:'🐏',ant:'🐜',egg:'🥚',ox:'🐂',pup:'🐶',cub:'🐻',hut:'🛖',gum:'🍬',sad:'😢',hot:'🔥',wet:'💧',big:'🐘',mum:'👩',mom:'👩',dad:'👨',bag:'👜',jet:'✈️',tub:'🛁',run:'🏃',hop:'🐇',dig:'⛏️',hug:'🤗',nap:'😴',pen:'🖊️',lid:'🫙',her:'👧',farm:'🚜',arm:'💪',horn:'📯',storm:'⛈️',feet:'🦶',sheep:'🐑',zoo:'🦁',food:'🍽️',cool:'😎',thin:'🥢',sit:'🪑',mud:'🟤',dish:'🍽️',chin:'🙂'};
 WORDS.forEach(x=>PICS[x.w]=x.p);
-const REAL=new Set(Object.keys(PICS).concat('at an am as in it is on up us if and but not yes get got let met set had has him his hid hit job jog jug kit lap lit lot man men mix nod nip pet pit pop rag rib rid rip rob rod rot rub rug sat sip sob top tip ton vat wax win yet zap bit fit fat fun gap gas hem hum lad lag mad mat mob mop pad pal pat peg pod sap sum tab tan tug wag wig yam tin vet tag shed shin shot shut chat chop much such rich this that then them with path back neck pick kick luck sick sing song long rung hang fern term herb bar jar far tar art cart dark hard park card sharp for torn sort port born short see free seen keep deep need week too boo mood room soon pool tooth feet teeth sleep sweet meet sail tail rail mail wait main pain high sigh right sight tight fight might toad load oak foam took good wood hood'.split(' ')));
+const REAL=new Set(Object.keys(PICS).concat('at an am as in it is on up us if and but not yes get got let met set had has him his hid hit job jog jug kit lap lit lot man men mix nod nip pet pit pop rag rib rid rip rob rod rot rub rug sat sip sob top tip ton vat wax win yet zap bit fit fat fun gap gas hem hum lad lag mad mat mob mop pad pal pat peg pod sap sum tab tan tug wag wig yam tin vet tag shed shin shot shut chat chop much such rich this that then them with path back neck pick kick luck sick sing song long rung hang fern term herb bar jar far tar art cart dark hard park card sharp for torn sort port born short see free seen keep deep need week too boo mood room soon pool tooth feet teeth sleep sweet meet sail tail rail mail wait main pain high sigh right sight tight fight might toad load oak foam took good wood hood now how wow down gown brown howl growl coin join foil fur burn turn curl church burp hurt surf jerk herd perch barn harm shark start sport fort cord'.split(' ')));
 const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a pin in a cap','📌🧢'],['a cat on a pig','🐈🐖'],['a cat sat on a pan','🐈🍳'],
 ['a hen in a bed','🐔🛏️'],['a bug on a log','🐛🪵'],['a rat in a hat','🐀🎩'],['the sun is hot','☀️🔥'],['a big red bus','🚌'],['a nut in a cup','🥜☕'],
 ['a fox in a box','🦊📦'],['a big bug on a web','🐛🕸️'],['a cat in a van','🐈🚐'],['a kid has a dog','🧒🐕'],
@@ -492,7 +542,12 @@ const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a p
 // level 6
 ['a goat in a boat','🐐⛵'],['the snail is in the rain','🐌🌧️'],['a bee in a tree','🐝🌳'],['the moon is up at night','🌙🌃'],['look at the book','👀📖'],
 ['the cook has a spoon','🧑‍🍳🥄'],['a sheep in a coat','🐑🧥'],['the train is on the track','🚆'],['a boot on a hook','👢🪝'],['the light is green','💡🟢'],
-['she can see a bee','👧🐝'],['a toad on the road','🐸🛣️'],['go to sleep','😴'],['i need soap','🧼'],['the zoo is good','🦁👍']].map(([s,p])=>({s,p,l:Math.max(...s.split(' ').map(wordLevel))}));
+['she can see a bee','👧🐝'],['a toad on the road','🐸🛣️'],['go to sleep','😴'],['i need soap','🧼'],['the zoo is good','🦁👍'],
+// level 7
+['a star in the dark','⭐🌑'],['the car is in the park','🚗🏞️'],['a shark has a big fin','🦈'],['corn on a fork','🌽🍴'],['a storm on the farm','⛈️🚜'],
+['a cow in the barn','🐄'],['an owl in the dark','🦉🌑'],['the king has a crown','🤴👑'],['the clown fell down','🤡⬇️'],['i can see a coin','🪙'],
+['the oil is hot','🛢️🔥'],['turn left at the church','↩️⛪'],['the cat has soft fur','🐈'],['she has a fern in the soil','👧🌿'],['the herd ran down the hill','🐄🐄⛰️'],
+['point to the star','👉⭐']].map(([s,p])=>({s,p,l:Math.max(...s.split(' ').map(wordLevel))}));
 // pre-reader cards: [level, sound, picture, word]
 const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','🐝','bee'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
 [2,'n','👃','nose'],[2,'i','🐜','insect'],[2,'o','🐙','octopus'],[2,'g','🐐','goat'],[2,'c','🐈','cat'],[2,'e','🥚','egg'],[2,'u','☂️','umbrella'],[2,'r','🐇','rabbit'],
@@ -501,7 +556,7 @@ const COLS=['#ff6b4a','#ffb703','#e85fa8','#7b6cff','#ff8c1a','#3ab7e8','#d94848
 const PRAISE=['Yes!','Great reading!','You did it!','Super!','Brilliant!','Well done!','Wow!','Fantastic!'];
 const TRY=['Try again.','Have another go.','Listen again.'];
 const LEVEL_UP={sprouts:14,seedlings:16}; // flowers needed per level
-const MAXL={sprouts:6,seedlings:3};
+const MAXL={sprouts:7,seedlings:3};
 
 // ================= state =================
 const KEY='soundgarden.v1';
@@ -509,7 +564,7 @@ const KEY='soundgarden.v1';
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{}});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let K=null,L=null,started=0,breakShown=false;
 const knownUnits=k=>{const s=[];for(let l=1;l<=k.level;l++)s.push(...LEVELS[l]);return s};
@@ -630,8 +685,8 @@ function editCard(k,i){
     <span class="lab2">Name</span><input type="text" id="nm" maxlength="16" value="${esc(k.name)}">
     <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
     <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
-    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.map(show).join(' ')}</b>`:''}</div>
-    <div class="row"><button class="go" id="dn">Done</button></div>${famEditRow(k,i)}</div>`;
+    <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.map(show).join(' ')}</b>`:''}${alienLine(k)}</div>
+    <div class="row"><button class="go" id="dn">Done</button><button id="pgb">📈 See progress</button></div>${famEditRow(k,i)}</div>`;
 }
 function wireEdit(i){
   const k=S.kids[i];
@@ -639,6 +694,7 @@ function wireEdit(i){
   document.querySelectorAll('#lv [data-l]').forEach(b=>b.onclick=()=>{k.level=+b.dataset.l;k.levelAt=k.flowers;keepName(k);save();home(i)});
   const inp=document.getElementById('nm');const done=()=>{keepName(k);save();home()};
   document.getElementById('dn').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
+  document.getElementById('pgb').onclick=()=>{keepName(k);save();pgScreen(i)};
   famWireEdit(i);
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
@@ -652,9 +708,10 @@ function mailUs(){
 }
 // What the grown-ups box says about the letter sounds
 function sndLine(){const n=LIST.filter(x=>REC[x[0]]).length,m=LIST.filter(x=>!REC[x[0]]&&!NO_FILE.has(x[0])).filter(x=>rawMissing&&!RAW[x[0]]&&!DEF[x[0]]).length,
-    // shown once a reader is at level 5 or 6, so a grown-up can record them before level 6 opens
-    need=!S.kids.some(k=>k.track==='sprouts'&&k.level>=5)?[]:LIST.filter(x=>NO_FILE.has(x[0])&&!REC[x[0]]&&!DEF[x[0]]).map(x=>`${show(x[0])} (${x[1]})`);
-  return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}${need.length?`. Level 6 needs your voice for ${need.join(', ')}: tap Record your own.`:''}`}
+    // a sound with no built-in file is listed once a reader is one level below it, so a grown-up can record it before it opens
+    top=Math.max(0,...S.kids.filter(k=>k.track==='sprouts').map(k=>k.level)),
+    need=LIST.filter(x=>NO_FILE.has(x[0])&&!REC[x[0]]&&!DEF[x[0]]&&UNITLEVEL[x[0]]<=top+1).map(x=>`${show(x[0])} (${x[1]})`);
+  return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}${need.length?`. These sounds need your voice: ${need.join(', ')}. Tap Record your own.`:''}`}
 
 // ================= grown-ups: back up and move progress =================
 /* == backup == */
@@ -773,7 +830,7 @@ function recScreen(){
     </div>
     <div class="rl">${LIST.map(([k,w,st],i)=>`<div class="rr"><b class="${cls(k)}">${show(k)}</b><span>as in <i>${w}</i></span><small>${st?'stretchy':'bouncy'}</small>
       <button data-pl="${k}" aria-label="Play ${show(k)} as in ${w}">▶</button>${mic?`<button class="btn" data-mic="${i}" aria-label="Record ${show(k)} as in ${w} with the microphone">${REC[k]?'Replace':'Add'}</button>`:`<label class="btn" for="f${i}">${REC[k]?'Replace':'Add'}</label>`}<input type="file" accept="audio/*" id="f${i}" data-one="${k}" class="vh"><span class="ok">${REC[k]?'✓':NO_FILE.has(k)?'<small>needs you</small>':''}</span></div>`).join('')}</div>
-    <div class="row" style="justify-content:space-between;align-items:center"><span class="hint" style="text-align:left">✓ marks sounds in your voice. The rest use the built-in sounds. <i>Needs you</i> marks level 6 sounds that have no built-in sound yet. Recordings stay on this tablet.</span><button id="wipe" style="min-height:48px;font-size:16px">Delete all recordings</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="hint" style="text-align:left">✓ marks sounds in your voice. The rest use the built-in sounds. <i>Needs you</i> marks level 6 and 7 sounds that have no built-in sound yet. Recordings stay on this tablet.</span><button id="wipe" style="min-height:48px;font-size:16px">Delete all recordings</button></div>
   </div>`;
   document.getElementById('bk').onclick=()=>{micOff();leave();home()};
   const st=document.getElementById('st');
@@ -841,7 +898,8 @@ function micPlay(k,v){const c=ctx();if(!c)return 0;hush();stopRec(.02);const d=p
   const g=c.createGain(),s=c.createBufferSource();s.buffer=b;s.connect(g);g.connect(AU.mix);s.start();curSnd={g,srcs:[s]};return b.duration}
 // What to say for sounds that are easy to get wrong when read off the screen
 const TEAM_TIP={ai:'Say the long <b>ay</b> of <i>rain</i>, held for about 2 seconds.',igh:'Say the long <b>eye</b> of <i>night</i>, held for about 2 seconds. Not the letters i-g-h.',
-  oa:'Say the long <b>oh</b> of <i>boat</i>, held for about 2 seconds.','oo-short':'Say the short <b>oo</b> of <i>book</i> (not the long oo of <i>moon</i>). It is quick, so about 1 second is plenty.'};
+  oa:'Say the long <b>oh</b> of <i>boat</i>, held for about 2 seconds.',
+  ow:'Say the <b>ow</b> of <i>cow</i> (not the oh of <i>snow</i>), held for about 2 seconds.',oi:'Say the <b>oy</b> of <i>coin</i>, held for about 2 seconds.','oo-short':'Say the short <b>oo</b> of <i>book</i> (not the long oo of <i>moon</i>). It is quick, so about 1 second is plenty.'};
 const isApple=()=>/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
 // The recording panel. guided: walk through the list from sound i; otherwise record just sound i.
 function micPanel(i,guided){
@@ -900,16 +958,17 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{}});
+const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[]});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
 const famAddCard=()=>S.kids.length>=FAM_MAX?'':`<button class="famadd" id="famadd"><span class="ic">＋</span><span>Add a reader</span>${S.kids.length?'':'<small>Welcome! Add each child who will play. Names and progress stay on this tablet. Moving from another tablet? Use “Back up or move progress” below.</small>'}</button>`;
 function famWireHome(){const b=document.getElementById('famadd');if(b)b.onclick=()=>famAdd()}
-const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
+const famEditRow=(k,i)=>`<div class="row fam">${k.track==='sprouts'?`<button data-fchk="${i}">Sound check</button><button data-falien="${i}">👽 Alien words</button>`:''}<button class="famrm" data-frm="${i}">Remove reader</button></div>`;
 function famWireEdit(i){
   const k=S.kids[i];
   const chk=document.querySelector('[data-fchk]');if(chk)chk.onclick=()=>{keepName(k);save();famCheck(i)};
+  const al=document.querySelector('[data-falien]');if(al)al.onclick=()=>{keepName(k);save();alien(i)}; // == alien ==
   const rm=document.querySelector('[data-frm]');if(!rm)return;
   rm.onclick=()=>{keepName(k);save();const card=rm.closest('.kid');
     card.innerHTML=`<div class="nm">Remove ${esc(k.name)}?</div>
@@ -1025,6 +1084,194 @@ function famCheck(i){
   }
 }
 /* == end family == */
+/* == alien == */
+// Alien words check (roadmap #21). A grown-up-led check with made-up words, like the alien words in England's
+// Year 1 phonics screening check: a child can't have memorised them, so reading one shows real sounding out
+// (RESEARCH 4, "Checking real decoding"). Every word uses only sounds and patterns taught at its level (soundgardenCheck checks this) and
+// none is a real word or sounds like one. The words are never practised in lessons, so the check stays fair.
+// The child sees no score and no timer, and a missed word is sounded out for them straight away.
+// Results are saved per reader in k.alien, oldest first, for the grown-ups' progress page:
+// {date:'YYYY-MM-DD', level, n, right, words:[[word,1|0],...]}. The last ALIEN_KEEP checks are kept.
+const ALIEN={1:'pim mip nid gop dop gom nop pid pag pon tid som og ip',
+  2:'heb bup fep lom fub hib lep bof teb nuf hof dut mef bem lut fim rop rel bim pem',
+  3:'jex vot wup yop zom kep jid vab wib yat zun kib vem yeb jop vux keb wug zab yix',
+  4:'shom chep thid zeck jick vock wung sheb chab thog shug thep yeng shick thack chog thub vish fath ruch',
+  5:'blim frup skob trem glap plon snid drem stup lomp dulk nust himp vond spuff grell bluzz frish clob jelp',
+  6:'faip jaip chaib jeet seeb leem heeg veesh vight zight shight goam zoab noap snoaf loob thoob zoof plaip frooch',
+  7:'zarp tarb varg jarn snarp jorb zorn lorp zurb lurp vurd jowk fowp zowd zoig joit hoib verp jerb therg'};
+const ALIEN_W=[];for(const l in ALIEN)ALIEN[l].split(' ').forEach(w=>ALIEN_W.push({w,l:+l}));
+const ALIEN_KEEP=20,ALIEN_GOOD=.8; // the screening check's expected standard is 32 of 40
+// About half the words from the reader's newest level, the rest from earlier levels; easier levels first
+function alienPick(k,n){
+  const cur=shuffle(ALIEN_W.filter(x=>x.l===k.level)),low=shuffle(ALIEN_W.filter(x=>x.l<k.level));
+  const out=cur.slice(0,low.length?Math.ceil(n/2):n);const c=out.length;
+  out.push(...low.slice(0,n-out.length));if(out.length<n)out.push(...cur.slice(c,c+n-out.length));
+  return out.sort((x,y)=>x.l-y.l)}
+const alienSvg=i=>{const c=['#7bd389','#b388ff','#4fc3f7','#ffb74d','#f06292','#aed581'][i%6],e=1+i%3,xs=e===1?[50]:e===2?[38,62]:[32,50,68];
+  return`<svg class="alien" viewBox="0 0 100 112" aria-hidden="true"><path d="M34 24 24 7M66 24l10-17" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="7" r="5.5" fill="#ffe066"/><circle cx="76" cy="7" r="5.5" fill="#ffe066"/><ellipse cx="50" cy="100" rx="27" ry="12" fill="${c}"/><ellipse cx="50" cy="54" rx="37" ry="34" fill="${c}"/>${xs.map(x=>`<circle cx="${x}" cy="47" r="9" fill="#fff"/><circle cx="${x}" cy="49" r="4.5" fill="#1f2b20"/>`).join('')}<path d="M38 70q12 10 24 0" stroke="#1f2b20" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`};
+const alienDay=d=>bkDay(d+'T12:00');
+const alienLast=k=>Array.isArray(k.alien)&&k.alien.length?k.alien[k.alien.length-1]:null;
+// one line on the grown-ups card
+const alienLine=k=>{const a=alienLast(k);return a?`<br>Alien words: <b>${a.right} of ${a.n}</b> (level ${a.level}, ${alienDay(a.date)})`:''};
+function alien(i){
+  leave();K=null;L=null;
+  const k=S.kids[i];if(!k)return home();
+  const R={q:[],res:[]},nm=esc(k.name),max=Math.min(20,ALIEN_W.filter(x=>x.l<=k.level).length);let n=Math.min(10,max);
+  const head=(title,back='Back')=>`<div class="top"><button class="back" id="bk" aria-label="${back}">←</button><h2 class="grow">${title}</h2></div>`;
+  function intro(){const last=alienLast(k);
+    app.innerHTML=`${head('Alien words: '+nm)}
+    <div class="stage"><div class="famform" style="max-width:680px">
+      <div style="display:flex;justify-content:center">${alienSvg(0)}</div>
+      <p class="say">Is ${nm} really sounding words out?</p>
+      <div class="how"><p>Each word is the name of a made-up alien, built only from sounds ${nm} has learned (up to level ${k.level}). ${nm} can't have seen these words before, so reading them shows real sounding out, not remembering.</p><ol>
+        <li>Sit with ${nm} and say: “These are names of aliens. They aren't real words, so sound them out.”</li>
+        <li>${nm} reads each name out loud. Sounding it out first is fine. Tap <b>✓ Read it</b> if they said every sound and put them together, or <b>Not yet</b>, and the app sounds it out for them.</li>
+        <li>No timer, and ${nm} sees no score. About 3 minutes. Results stay on this tablet.</li>
+      </ol>${last?`<p>Last time: <b>${last.right} of ${last.n}</b> on ${alienDay(last.date)}.</p>`:''}</div>
+      ${max>10?`<span class="lab2">How many words</span><div class="seg" id="alnum"><button data-n="10" aria-pressed="${n===10}">10 words</button><button data-n="${max}" aria-pressed="${n===max}">${max} words</button></div>`:''}
+      <div class="row" style="justify-content:center"><button class="go big" id="algo">Start</button></div>
+    </div></div>`;
+    document.getElementById('bk').onclick=()=>home(i);
+    app.querySelectorAll('#alnum [data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;intro()});
+    document.getElementById('algo').onclick=()=>{ctx();R.q=alienPick(k,n);R.res=[];item()}}
+  function item(){
+    if(!R.q.length)return result();
+    const it=R.q.shift(),w=it.w,us=units(w),no=R.res.length+1,tot=no+R.q.length;
+    const notes=[];if(us.some(u=>u==='oo'||u==='oo-short'))notes.push('oo can say <i>moon</i> or <i>book</i>: either is right');if(us.includes('th'))notes.push('th can be soft (<i>thin</i>) or buzzy (<i>this</i>): either is right');
+    app.innerHTML=`${head('Alien words','Stop the check')}
+    <div class="stage">
+      <p class="hint">${no} of ${tot}</p>
+      ${alienSvg(no)}
+      <div class="alword" id="alw" lang="zxx">${esc(w)}</div>
+      <p class="alguide">For the grown-up: <b>${us.map(show).join(' · ')}</b>${notes.map(t=>'. '+t).join('')}</p>
+      <div class="almark" id="alm"><button class="go" id="alok">✓ Read it</button><button id="alno">Not yet</button></div>
+    </div>`;
+    document.getElementById('bk').onclick=()=>{leave();result()};
+    let done=false;
+    document.getElementById('alok').onclick=()=>{if(done)return;done=true;R.res.push([w,1,it.l]);say(pickR(['Yes!','Great!','Well done!']));item()};
+    document.getElementById('alno').onclick=async()=>{if(done)return;done=true;R.res.push([w,0,it.l]);
+      const box=document.getElementById('alw'),m=document.getElementById('alm');
+      box.className='word';box.innerHTML=us.map(c=>`<div class="lt ${cls(c)}">${show(c)}</div>`).join('');m.innerHTML='';
+      const lts=[...box.children],live=()=>box.isConnected;
+      await stretchWord(us,live,j=>lts.forEach((l,x)=>l.classList.toggle('on',x===j)));
+      if(!live())return;lts.forEach(l=>l.classList.remove('on'));
+      m.innerHTML='<button class="go" id="alnx">Next ➜</button>';document.getElementById('alnx').onclick=()=>{leave();item()}};
+  }
+  function result(){
+    leave();
+    if(!R.res.length)return home(i);
+    const res=R.res;R.res=[];
+    const right=res.filter(r=>r[1]).length,nn=res.length,miss=res.filter(r=>!r[1]).map(r=>r[0]),prev=alienLast(k);
+    k.alien=Array.isArray(k.alien)?k.alien:[];
+    k.alien.push({date:dayKey(),level:k.level,n:nn,right,words:res.map(r=>[r[0],r[1]])});
+    if(k.alien.length>ALIEN_KEEP)k.alien.splice(0,k.alien.length-ALIEN_KEEP);save();
+    const teams=[...new Set(miss.flatMap(w=>units(w).filter(u=>u.length>1).map(show)))],side=miss.some(w=>wordPatterns(w).includes('adjacent'));
+    const good=right>=nn*ALIEN_GOOD;
+    app.innerHTML=`${head('Alien words: '+nm)}
+    <div class="stage"><div class="famform" style="align-items:center;text-align:center">
+      <p class="say">${nm} read ${right} of ${nn} alien words.</p>
+      <div class="famres alres">${res.map(([w,ok])=>`<span class="${ok?'':'no'}" aria-label="${w} ${ok?'read':'not yet'}">${w}</span>`).join('')}</div>
+      <div class="famkey"><span>Solid box: read it</span><span>Dashed box: not yet</span></div>
+      <p class="stats" style="font-size:18px">${good?`${nm} is sounding out new words well at level ${k.level}. Reading words they've never seen is the skill that matters.`:`${nm} is still learning to sound out words they haven't seen before. <b>Slide to blend</b> and <b>Say it, spell it</b> help most. If ${nm} reads the words in lessons easily but not these, they may be remembering words rather than sounding them out.`}${teams.length?` The missed words had the sound${teams.length>1?'s':''} <b>${teams.join(', ')}</b> in them: worth a little extra practice.`:''}${side?' Some missed words had two sounds side by side (like <i>frog</i>).':''}</p>
+      ${prev?`<p class="stats">Last time: ${prev.right} of ${prev.n} (level ${prev.level}, ${alienDay(prev.date)}).</p>`:''}
+      <div class="row" style="justify-content:center"><button class="go" id="aldone">Done</button></div>
+    </div></div>`;
+    document.getElementById('bk').onclick=()=>home(i);
+    document.getElementById('aldone').onclick=()=>home(i);
+  }
+  intro();
+}
+/* == end alien == */
+
+// ================= grown-ups: progress page =================
+/* == progress == */
+// Grown-ups' progress page (roadmap #12). Opened from a reader's Grown-ups card, never from the child's screens.
+// It only reads what the app already keeps (k.st, tricky(), level, read, again, hearts, traced): no new tracking.
+// Mastery before moving on (RESEARCH 4): a sound counts as "knows it" once it has been got right at least
+// 3 times and right at least 4 times as often as missed (about 80% or better). tricky() picks "still tricky".
+const PG_EG={k:'kid',ck:'duck',ff:'off',ll:'hill',ss:'miss',zz:'buzz',ur:'fur'};
+const pgSecure=v=>!!v&&v[0]>=3&&v[0]>=4*v[1];
+const pgMissed=v=>!!v&&v[1]>=2&&v[1]>v[0]/2; // same rule as tricky()
+// sounds taught up to the reader's level, by level, in teaching order
+const pgLevels=k=>{const o=[];for(let l=1;l<=k.level;l++)o.push([l,k.track==='sprouts'?LEVELS[l]:SEEDS.filter(s=>s[0]===l).map(s=>s[1])]);return o};
+const pgEg=(k,u)=>{if(k.track!=='sprouts'){const s=SEEDS.find(x=>x[1]===u);return s?`${s[3]} ${s[2]}`:''}const x=LIST.find(x=>x[0]===u);return PG_EG[u]||(x?x[1]:'')};
+const pgSound=(k,u)=>`<b>${esc(show(u))}</b>${pgEg(k,u)?` (as in <i>${esc(pgEg(k,u))}</i>)`:''}`;
+function pgData(k){
+  const st=k.st||{u:{},w:{}},U=st.u||{},W=st.w||{},trk=tricky(k),tset=new Set(trk);
+  const lv=pgLevels(k),all=lv.flatMap(x=>x[1]);
+  const state=u=>tset.has(u)?'tk':pgSecure(U[u])?'ok':U[u]?'try':'no';
+  const known=all.filter(u=>state(u)==='ok');
+  // words and heart words missed more than once (sentences and stories are left out)
+  const wordsMissed=Object.entries(W).filter(([w,v])=>!w.startsWith('story:')&&!w.includes(' ')&&pgMissed(v)).sort((a,b)=>b[1][1]-a[1][1]).map(x=>x[0]);
+  const stories=k.track==='sprouts'?STORIES.filter(s=>{const v=W[storyKey(s)];return v&&v[0]>0}):[];
+  const cur=lv.length?lv[lv.length-1][1]:[];
+  return{lv,all,state,known,trk,wordsMissed,stories,cur,curOk:cur.filter(u=>state(u)==='ok').length};
+}
+// "What to practise next": 2 to 4 sounds or words, tricky ones first, in plain language
+function pgNext(k,d){
+  const sp=k.track==='sprouts',out=[],used=new Set();
+  const addS=(u,why)=>{if(out.length<4&&!used.has(u)){used.add(u);out.push(why(u))}};
+  d.trk.filter(u=>d.all.includes(u)).slice(0,2).forEach(u=>addS(u,u=>`The sound ${pgSound(k,u)} is still tricky. Say it together, short and clear, then hunt for things that ${sp?'have it in them':'start with it'}.`));
+  if(sp)d.wordsMissed.slice(0,2).forEach(w=>{if(out.length>=4||used.has(w))return;used.add(w);
+    out.push(w.startsWith('heart:')?`The heart word <b>${esc(w.slice(6))}</b>. Write it on a card, point to the tricky part, and spot it in a book together.`
+      :`The word <b>${esc(w)}</b>. Point to each sound and say it, then run them together to say the word fast.`)});
+  // then sounds not secure yet: this level's being practised, earlier levels' (mastery before moving on), then new ones
+  const notOk=d.all.filter(u=>d.state(u)!=='ok'),cur=notOk.filter(u=>d.cur.includes(u));
+  const old=notOk.filter(u=>!d.cur.includes(u));
+  const order=[...cur.filter(u=>d.state(u)==='try'),...old.filter(u=>d.state(u)==='try'),...old,...cur];
+  for(const u of order){if(out.length>=(d.trk.length||d.wordsMissed.length?3:4))break;
+    addS(u,u=>d.state(u)==='no'&&!d.cur.includes(u)?`Check ${pgSound(k,u)}: it hasn't come up in the app yet. Ask them to say it when you point to it.`:d.state(u)==='no'?`A new sound: ${pgSound(k,u)}. Say it together and think of words that ${sp?'have':'start with'} it.`:`Keep going with ${pgSound(k,u)}: nearly there.`)}
+  // everything secure: keep the newest sounds fresh
+  for(const u of d.cur.slice().reverse()){if(out.length>=2)break;addS(u,u=>`Keep ${pgSound(k,u)} fresh: ${sp?'read a word with it in a book or on a sign':'spot it on a sign or a cereal box'}.`)}
+  return out.slice(0,4);
+}
+function pgMoveOn(k,d){
+  const max=MAXL[k.track],left=Math.max(0,LEVEL_UP[k.track]-(k.flowers-k.levelAt)),fl=`${left} more flower${left===1?'':'s'}`;
+  if(k.level>=max)return`${esc(k.name)} is on the last level of ${k.track==='sprouts'?'Reading words':'Letter sounds'}. Keep practising the tricky sounds and re-reading stories.`;
+  if(d.cur.length&&d.curOk===d.cur.length&&!d.trk.length)return`Ready to move on: ${esc(k.name)} knows every level ${k.level} sound. New sounds open in ${fl}, or you can choose level ${k.level+1} now under Grown-ups.`;
+  return`${esc(k.name)} knows <b>${d.curOk} of ${d.cur.length}</b> level ${k.level} sounds. New sounds open in ${fl}. If some sounds still feel hard by then, you can set the level back under Grown-ups.`;
+}
+// Alien words results (roadmap #21): the last few checks, newest first, and what the newest one says
+function pgAlien(k){const a=Array.isArray(k.alien)?k.alien.slice(-5).reverse():[],nm=esc(k.name);
+  if(!a.length)return`<h3>Alien words</h3><p class="stats">Not tried yet. <b>👽 Alien words</b> on the Grown-ups card is a 3-minute check with made-up words, to see whether ${nm} is sounding out words or remembering them.</p>`;
+  const z=a[0],miss=(z.words||[]).filter(w=>!w[1]).map(w=>w[0]);
+  return`<h3>Alien words <small>made-up words, read by sounding out</small></h3>
+    <ul class="pgst">${a.map(x=>`<li><b>${+x.right} of ${+x.n}</b> on ${alienDay(x.date)} (level ${+x.level})</li>`).join('')}</ul>
+    <p class="stats">${z.right>=z.n*ALIEN_GOOD?`${nm} sounded out most new words last time.`:`${nm} is still learning to sound out words they haven't seen. Slide to blend and Say it, spell it help most.`}${miss.length?` Not yet last time: <b>${miss.map(esc).join(', ')}</b>.`:''}</p>`}
+function pgScreen(i){
+  leave();K=null;L=null;
+  const k=S.kids[i];if(!k)return home();
+  const d=pgData(k),sp=k.track==='sprouts',next=pgNext(k,d),tr=Object.keys(k.traced||{}).length,wr=Object.keys(k.wrote||{}).length,ag=againTotal(k);
+  const chip=u=>{const s=d.state(u);return`<span class="pgs ${s}" title="${s==='ok'?'knows it':s==='tk'?'still tricky':s==='try'?'practising':'not tried yet'}">${esc(show(u))}${s==='ok'?'<i aria-label="knows it">✓</i>':s==='tk'?'<i aria-label="still tricky">!</i>':''}</span>`};
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${esc(k.name)}'s progress</h2></div>
+  <div class="stage" style="justify-content:flex-start;align-items:stretch"><div class="how bkw pgw">
+    <p class="stats">${famTrack(k.track)} · level ${k.level}${sp?` (${esc(LEVEL_NAMES[k.level])})`:''} · ${k.lessons} lesson${k.lessons===1?'':'s'}. Everything here comes from what ${esc(k.name)} has played on this tablet.</p>
+    <h3>What to practise next</h3>
+    <ol class="pgnext">${next.map(x=>`<li>${x}</li>`).join('')}</ol>
+    <p class="stats">A few minutes away from the screen helps: in the car, at bath time, or with a book at bedtime.</p>
+    <p class="bkmsg">${pgMoveOn(k,d)}</p>
+    <div class="pgnums">
+      <div><b>${d.known.length}<small style="font-size:18px"> of ${d.all.length}</small></b>sounds known</div>
+      <div><b>${d.trk.filter(u=>d.all.includes(u)).length}</b>still tricky</div>
+      ${sp?`<div><b>${k.read}</b>words read</div><div><b>${d.stories.length}<small style="font-size:18px"> of ${STORIES.length}</small></b>stories finished</div>`:''}
+      ${tr?`<div><b>${tr}</b>letters traced</div>`:''}
+    </div>
+    <h3>Sounds <small>by level</small></h3>
+    <div class="pgkey"><span><span class="pgs ok">a<i>✓</i></span> knows it</span><span><span class="pgs tk">a<i>!</i></span> still tricky</span><span><span class="pgs try">a</span> practising</span><span><span class="pgs no">a</span> not tried yet</span></div>
+    ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
+    ${sp?`<h3>Stories finished <small>${d.stories.length} of ${STORIES.length}${ag?`, read again ${ag}×`:''}</small></h3>
+    ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    ${pgAlien(k)}
+    ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
+    :`<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
+    ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
+    <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
+    <div class="row"><button class="go" id="pgdone">Done</button></div>
+  </div></div>`;
+  const back=()=>home(i);
+  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;
+}
+/* == end progress == */
 
 
 // ================= menu =================
@@ -1211,7 +1458,8 @@ function build(){
 const DICT_NEAR={a:['e','u','o'],e:['i','a','u'],i:['e','a'],o:['u','a'],u:['o','a'],b:['d','p'],d:['b','t'],p:['b','t'],t:['d','p'],
   m:['n'],n:['m','ng'],g:['c','d'],c:['g','t'],f:['v','th'],v:['f','b'],s:['z','sh'],z:['s'],r:['l','w'],l:['r'],w:['r','v'],h:['f'],
   j:['ch','g'],y:['l'],sh:['ch','s'],ch:['sh','j'],th:['f','v'],ng:['n','g'],
-  ai:['ee','igh'],ee:['ai','igh'],igh:['ai','oa'],oa:['oo','ai'],oo:['oa','ee'],'oo-short':['u','oa']};
+  ai:['ee','igh'],ee:['ai','igh'],igh:['ai','oa'],oa:['oo','ai'],oo:['oa','ee'],'oo-short':['u','oa'],
+  ar:['or','er'],or:['ar','ow'],er:['ar','or'],ow:['oi','oa'],oi:['ow','igh']};
 function dictTiles(us){
   const ids=new Set(us.map(sid)),looks=new Set(us.map(show)),pool=knownUnits(K).filter(u=>u!=='x'&&!ids.has(sid(u))&&!looks.has(show(u))),take=[];
   const add1=u=>{if(take.length<3&&pool.includes(u)&&!take.some(x=>sid(x)===sid(u)||show(x)===show(u)))take.push(u)};
@@ -1337,7 +1585,14 @@ const STORIES=[
  {t:'Night at the zoo',c:'🌙',pages:[['the moon is up','🌙'],['it is night at the zoo','🌃🦁'],['a cook has a big pot of food','🧑‍🍳🍲'],['a chimp took a spoon','🐒🥄'],['the chimp had the food','🐒🍽️'],['the cook can see the chimp in a tree','🧑‍🍳🐒🌳']],
   q:['What did the chimp take?',['🥄','a spoon'],['📖','a book']]},
  {t:'The snail and the train',c:'🐌',pages:[['a snail sat on a rail','🐌🛤️'],['a big train is on the track','🚆'],['the snail can see the light','🐌💡'],['the snail went to the green grass','🐌🌿'],['the train went past the snail','🚆🐌'],['the snail had a sleep in the rain','🐌😴🌧️']],
-  q:['Where did the snail go?',['🌿','to the grass'],['🏠','to a house']]}
+  q:['Where did the snail go?',['🌿','to the grass'],['🏠','to a house']]},
+ // level 7: ar or ur ow oi er
+ {t:'A storm on the farm',c:'⛈️',pages:[['a cow is on the farm','🐄🚜'],['a storm hit the farm','⛈️🚜'],['the cow ran to the barn','🐄💨'],['the hen and the pig ran to the barn','🐔🐖'],['the storm went on and on','⛈️'],['then the sun was up','☀️'],['the cow went back to the farm','🐄🌞']],
+  q:['Where did the cow go in the storm?',['🛖','to the barn'],['🌊','to the sea']]},
+ {t:'The owl and the coin',c:'🦉',pages:[['an owl sat in an oak','🦉🌳'],['the owl can see a coin in the soil','🦉🪙'],['the owl got down to the soil','🦉⬇️'],['the owl took the coin','🦉🪙'],['now the owl has a coin','🦉🪙✨'],['the coin is for the owl','🪙🦉']],
+  q:['What did the owl find?',['🪙','a coin'],['🍎','an apple']]},
+ {t:'The fox and the thorn',c:'🦊',pages:[['a fox ran in the wood','🦊🌲'],['the fox got a thorn in the foot','🦊🌵'],['it hurt a lot','🦊🤕'],['an owl can see the fox','🦉🦊'],['the owl can tug the thorn','🦉🌵'],['now the fox can run','🦊💨'],['the fox and the owl sit in the sun','🦊🦉☀️']],
+  q:['Who helped the fox?',['🦉','the owl'],['🐄','a cow']]}
 ].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
 // id keeps the old title for stories that were renamed, so saved re-read counts carry over
 const storyKey=s=>'story:'+(s.id||s.t);
@@ -1534,9 +1789,9 @@ function heart(){
 // ================= sound hunt =================
 function warm(){
   leave();
-  // single letters, plus the level 6 vowel teams so each new team sound gets hear-then-find practice (design rule 3)
+  // single letters, plus the level 6 and 7 vowel teams so each new team sound gets hear-then-find practice (design rule 3)
   // (the short oo of book only once a grown-up has recorded it: the voice can't say it on its own)
-  const ks=knownUnits(K).filter(u=>(u.length===1&&u!=='k'&&u!=='x')||(UNITLEVEL[u]===6&&(REC[u]||DEF[u]||SND[u])));
+  const ks=knownUnits(K).filter(u=>(u.length===1&&u!=='k'&&u!=='x')||(UNITLEVEL[u]>=6&&(has(u)||SND[sid(u)])));
   const ans=wpick(ks,'u',x=>x,x=>UNITLEVEL[x]);
   // never two choices that look the same (oo in moon and oo in book) or sound the same
   const others=[];shuffle(ks).forEach(u=>{if(others.length<2&&![ans,...others].some(o=>sid(o)===sid(u)||show(o)===show(u)))others.push(u)});
