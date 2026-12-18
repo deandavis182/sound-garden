@@ -108,6 +108,15 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .slot.cur{border-color:var(--hl);background:color-mix(in srgb,var(--hl) 22%,transparent)}
 .slot.on{background:var(--hl);color:#1f2b20;transform:translateY(-6px);transition:transform .15s,background .15s}
 /* == end dictation == */
+/* == chains == */
+.chtrail{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;font-size:clamp(26px,4vw,40px);font-weight:700;min-height:1.3em}
+.chtrail .chw{background:var(--tile);border-radius:14px;padding:0 12px;box-shadow:0 3px 0 var(--line)}
+.chtrail .chg{background:var(--hl);color:#1f2b20;border-radius:8px;padding:0 2px}
+.charr{color:var(--soft);font-size:.8em}
+.chslots .slot{box-shadow:none;color:inherit}
+.slot.chg{border-color:var(--team);background:color-mix(in srgb,var(--hl) 45%,var(--tile));outline:5px solid var(--hl);outline-offset:3px}
+.chtiles{min-height:clamp(80px,14vh,108px)}
+/* == end chains == */
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .sent{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:960px}
@@ -541,7 +550,12 @@ function soundgardenCheck(){
   SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
   STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
   // alien words (made-up words for the decoding check): taught at their own level, and not a word the app uses as real
-  const real=new Set([...REAL,...WORDS.map(x=>x.w),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  const real=new Set([...REAL,...WORDS.map(x=>x.w),...CHAINS.flat(),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  // word chains: every word decodable at the chain's level, each link changes exactly one sound, enough chains at every level
+  CHAINS.forEach(c=>{const where=`word chain "${c.join(' ')}"`;
+    c.forEach((w,i)=>{look(where,w,max);if(TRICKY[w])out.push({where,word:w,level:TRICKY[w].l,why:'heart word'});if(c.indexOf(w)!==i)out.push({where,word:w,level:wordLevel(w),why:'used twice'})});
+    for(let i=1;i<c.length;i++)if(chainDiff(c[i-1],c[i])<0)out.push({where,word:c[i],level:wordLevel(c[i]),why:`not exactly one sound changed from "${c[i-1]}"`})});
+  for(let l=1;l<=max;l++)if(chainsFor(l).length<3)out.push({where:'word chains',word:'',level:l,why:`fewer than 3 chains at level ${l}`});
   ALIEN_W.forEach(x=>{look(`alien word (level ${x.l})`,x.w,x.l);const l=wordLevel(x.w);
     if(l<x.l)out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:`only needs level ${l}`});
     if(real.has(x.w))out.push({where:`alien word (level ${x.l})`,word:x.w,level:l,why:'a real word the app uses'})});
@@ -691,7 +705,7 @@ const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('re
 
 // ================= lesson =================
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
+const PLAN={sprouts:[['warm',3],['blend',3],['build',1],['spell',2],['chain',1],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',1],['chain',1],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -1374,6 +1388,7 @@ function pgScreen(i){
     ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
     ${sp?`<h3>Stories finished <small>${d.stories.length} of ${STORIES.length}${ag?`, read again ${ag}×`:''}</small></h3>
     ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    ${+k.chains?`<p class="stats">🔗 Word chains finished (change a sound): <b>${+k.chains}</b></p>`:''}
     ${pgAlien(k)}
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
     :`${pgEars(k)}${pgNames(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
@@ -1392,7 +1407,7 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
@@ -1641,6 +1656,128 @@ function spell(){
   });
 }
 /* == end dictation == */
+
+// ================= change a sound (word chains) =================
+/* == chains == */
+// Change a sound (roadmap #15): phoneme manipulation with letters (RESEARCH 3). The child sees a word in tiles,
+// hears a new word that differs by one sound, taps the sound that changes, then picks the new sound from a few
+// tiles. Each link changes exactly one sound, so every letter position matters, the middle vowel included
+// (word building, McCandliss et al. 2003). A chain is cut at its first word above the reader's level, so every
+// word is decodable at that level (design rule 1). soundgardenCheck() checks the words and that each link
+// changes one sound only.
+const CHAINS=[
+ // level 1: s a t p i n m d g o c
+ 'cat can pan pin pig dig','sat sit pit pot pop mop','tap tip dip dig dog dot','map mat pat pit pin tin','man mad sad sap tap top','top tip tin pin pan man',
+ // level 2: + e h b r u l f
+ 'cat hat hot hop top tip','bed bad bag big bug hug','hen pen pet pit fit fin','sun bun bud bed red rod','log leg beg bag rag rug','fun fan fat bat bit bin','cup cut hut hit hip lip','mug bug big pig pin',
+ // level 3: + k j v w x y z
+ 'jam ham him hip zip zap','fox fix six sit set wet','web wet jet yet yes','kid kit bit bat vat van','wig wag wax tax tap',
+ // level 4: + sh ch th ck ng
+ 'ship shop chop chip chin thin','fish dish wish with','duck luck lock rock sock sick','king sing song long lung','chat chap chip ship shop shot','bath path pat pack back',
+ // level 5: two consonants side by side, ff ll ss zz
+ 'clap clip slip slap snap','hand band bend bent tent','bell bill hill fill fell','truck track trick brick','swim slim slam slap flap','gift lift left',
+ // level 6: ai ee igh oa oo
+ 'rain main mail nail tail sail','seed feed feet meet','night light might fight right sight','boat coat goat goal','toad road load loaf','sheep sheet meet feet feed','moon noon soon','book look hook cook',
+ // level 7: ar or ur ow oi er
+ 'card hard harm farm form fort','soil boil foil fail tail','burn turn torn corn horn born','perch porch torch torn horn','park dark dart cart','town down gown'
+].map(s=>s.split(' '));
+// the one sound unit that changes from a to b, or -1 if it is not exactly one (sounds alike, like c and k, don't count)
+const chainDiff=(a,b)=>{const x=units(a),y=units(b);if(x.length!==y.length)return -1;const d=x.map((u,i)=>u!==y[i]?i:-1).filter(i=>i>=0);return d.length===1&&sid(x[d[0]])!==sid(y[d[0]])&&show(x[d[0]])!==show(y[d[0]])?d[0]:-1};
+const chainsFor=lv=>CHAINS.map(c=>{const i=c.findIndex(w=>wordLevel(w)>lv);return i<0?c:c.slice(0,i)}).filter(c=>c.length>=3);
+const chainPic=w=>(WORDS.find(x=>x.w===w)||{}).p||PICS[w]||'';
+const chainPos=(i,n)=>i===0?'first':i===n-1?'last':n===3?'middle':['first','second','third','fourth'][i]||'next';
+// the new sound, the sound it replaces, and easy-to-confuse taught sounds: never two that sound or look the same
+function chainTiles(want,old){
+  const pool=knownUnits(K).filter(u=>u!=='x'&&sid(u)!==sid(want)&&show(u)!==show(want)),take=[];
+  const add1=u=>{if(u&&take.length<3&&pool.includes(u)&&!take.some(x=>sid(x)===sid(u)||show(x)===show(u)))take.push(u)};
+  add1(old);shuffle(DICT_NEAR[sid(want)]||[]).forEach(add1);shuffle(pool).forEach(add1);
+  return shuffle([want,...take]);
+}
+const chainRecent=[];
+function chain(){
+  leave();
+  const all=chainsFor(K.level),fresh=all.filter(c=>!chainRecent.includes(c[0]));
+  // newest level's chains a little more often, like the other activities
+  const pool=fresh.length?fresh:all,top2=pool.filter(c=>Math.max(...c.map(wordLevel))===K.level);
+  const c=(top2.length&&Math.random()<.5?pickR(top2):pickR(pool)).slice(0,L?3:5); // in a lesson: 2 changes; free play: up to 4
+  chainRecent.unshift(c[0]);chainRecent.length=Math.min(chainRecent.length,3);
+  app.innerHTML=`${top('Change a sound')}
+  <div class="stage">
+    <div class="chtrail" id="trail" aria-label="words made"></div>
+    <div class="row" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(56px,11vh,96px)">${chainPic(c[0])||SPROUT}</div>
+      <div class="dict-help"><button id="hear" class="big">🔊 Hear it</button></div></div>
+    <p class="say" id="ask"></p>
+    <div class="slots chslots" id="sl"></div>
+    <p class="hint" id="hn"></p>
+    <div class="tiles chtiles" id="tl"></div>
+    <div class="ctl"><button class="go next" id="nx">New chain</button></div>
+  </div>`;
+  wireBack(menu);wireNext(chain);
+  const $=id=>document.getElementById(id),sl=$('sl'),tl=$('tl'),pic=$('pic');
+  let step=0,us=units(c[0]),phase='',d=-1,miss=0,anyMiss=false,busy=false,gen=0;
+  const me=()=>{const my=++gen;hush();silence();return()=>gen===my&&sl.isConnected};
+  const from=()=>c[step],to=()=>c[step+1];
+  const shake=b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
+  // the words made so far, with the sound that changed in each one marked
+  const trail=()=>{$('trail').innerHTML=c.slice(0,step+1).map((w,i)=>{const x=i?chainDiff(c[i-1],w):-1;
+    return`<span class="chw">${units(w).map((u,j)=>`<span class="${cls(u)}${j===x?' chg':''}">${show(u)}</span>`).join('')}</span>`}).join('<span class="charr">➜</span>')};
+  const slots=(chg=-1,empty=-1)=>{sl.innerHTML=us.map((u,i)=>`<button class="slot ${i===empty?'cur':'full '+cls(u)}${i===chg?' chg':''}" data-s="${i}" aria-label="${i===empty?'empty':show(u)}">${i===empty?'':show(u)}</button>`).join('');
+    sl.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickSlot(+b.dataset.s,b))};
+  const pickPic=w=>{const p=chainPic(w);pic.textContent=p||SPROUT;pic.classList.remove('pop');void pic.offsetWidth;pic.classList.add('pop')};
+  async function link(){
+    phase='slot';d=chainDiff(from(),to());miss=0;anyMiss=false;tl.innerHTML='';slots();trail();
+    $('ask').innerHTML=`Change <b>${esc(from())}</b> to <b>${esc(to())}</b>`;
+    $('hn').textContent='Tap the sound that changes.';
+    const live=me();await say(`Change ${from()}`,.85);if(live())await say(`to ${to()}`,.8);
+  }
+  async function pickSlot(i,b){
+    if(busy||!to())return;
+    if(phase==='tile'&&i===d){const live=me();await say(to(),.75);return}
+    if(phase!=='slot')return;
+    if(i===d){
+      phase='tile';miss=0;slots(-1,d);
+      $('hn').textContent=`Which sound makes ${to()}?`;
+      tl.innerHTML=chainTiles(units(to())[d],units(from())[d]).map(x=>`<button data-c="${x}" class="${cls(x)}">${show(x)}</button>`).join('');
+      tl.querySelectorAll('[data-c]').forEach(t=>t.onclick=()=>pickTile(t.dataset.c,t));
+      const live=me();await say(to(),.75);
+    }else{
+      // that sound stays: play it, say both words, and after two misses show the one that changes
+      miss++;anyMiss=true;shake(b);busy=true;const live=me();
+      await tapSound(us[i]);if(live())await say(`That sound stays. ${from()}, ${to()}.`,.85);
+      if(miss>=2&&live())sl.querySelector(`[data-s="${d}"]`)?.classList.add('hintme');
+      busy=false;
+    }
+  }
+  async function pickTile(x,b){
+    if(busy||phase!=='tile')return;
+    const want=units(to())[d];
+    if(sid(x)===sid(want)){
+      busy=true;phase='';us=units(to());mark('u',want,miss===0);mark('w',to(),!anyMiss);K.read++;if(L)L.words++;
+      tl.innerHTML='';slots(d);grow();pickPic(to());petals(sl);step++;trail();
+      $('hn').textContent=`You changed the ${chainPos(d,us.length)} sound!`;
+      const live=me();await tapSound(want);if(!live())return;
+      await stretchWord(us,live,i=>sl.querySelectorAll('.slot').forEach((s,j)=>s.classList.toggle('on',j===i)));
+      if(!live())return;sl.querySelectorAll('.slot').forEach(s=>s.classList.remove('on'));
+      await say(`${c[step]}!`,.85);if(!live())return;
+      busy=false;
+      if(step<c.length-1){await wait(900);if(live())link();return}
+      // the whole chain is made
+      K.chains=(+K.chains||0)+1;save();
+      $('ask').innerHTML=`You made ${c.length-1} new word${c.length===2?'':'s'}!`;$('hn').textContent='';ready();
+      add(praise());
+    }else{
+      // name the sound that's needed straight away (RESEARCH 4: immediate, specific feedback)
+      miss++;anyMiss=true;mark('u',want,false);shake(b);busy=true;const live=me();
+      await tapSound(x);if(!live()){busy=false;return}
+      await say(`The ${chainPos(d,us.length)} sound in ${to()} is`,.9);if(live())await tapSound(want);
+      if(miss>=2)tl.querySelector(`[data-c="${CSS.escape(want)}"]`)?.classList.add('hintme');
+      busy=false;
+    }
+  }
+  $('hear').onclick=async()=>{ctx();const live=me();if(to()){await say(from(),.8);if(live())await say(`to ${to()}`,.8)}else say(c[step],.8)};
+  setTimeout(async()=>{if(!sl.isConnected)return;slots();trail();$('ask').innerHTML=`This is <b>${esc(c[0])}</b>`;const live=me();await say(`This is ${c[0]}.`,.85);if(live())link()},250);
+}
+/* == end chains == */
 
 // ================= read a sentence =================
 function read(){
@@ -2337,7 +2474,7 @@ function offInstall(){
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&Date.now()-OFF.loaded>36e5&&navigator.onLine&&!K&&app.querySelector('.kids')&&!app.querySelector('input,textarea'))location.reload()});
 
-const ACT={keys,blend,build,spell,read,heart,warm,cards,spy,shelf,story:()=>story()};
+const ACT={keys,blend,build,spell,chain,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
