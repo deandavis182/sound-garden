@@ -6,7 +6,13 @@ Sound Garden is a free phonics web app for young children. It is one static page
 
 - [RESEARCH.md](RESEARCH.md) is the authority on teaching decisions. Follow its design rules. If a change needs to break one, say why in the PR.
 - [ROADMAP.md](ROADMAP.md) is the ranked backlog. Dean (`deandavis182`) owns its order.
-- Never push to `main` and never merge. Every change goes through a PR for Dean to review.
+- Never push to `main` and never merge into `main`. Dean reviews and merges every change that reaches `main`.
+- Build work goes through the `staging` branch (Dean's choice, 2026-12-18), so parallel builds don't each need conflict fixes:
+  1. Branch from the latest `staging`, build, and open a PR into `staging` (not `main`).
+  2. Once its checks below pass, merge that PR into `staging` yourself. If `staging` moved on and the PR conflicts, merge `staging` into your branch, fix the conflict, re-run the checks, then merge. Never force-push `staging`.
+  3. Put `Closes #N` in the PR body anyway, and tick the item and add its Done line in ROADMAP.md in the same PR (staging is merged one at a time, so these don't clash).
+  4. Make sure one open PR from `staging` into `main` lists everything waiting for Dean: open it if there is none (title "Staging → main: …", one line per item with its `Closes #N`, a screenshot or two, and anything Dean must decide), or add your item to the open one's description. Dean reviews and merges only that PR.
+- Keep `staging` and `main` in step: after Dean merges the staging PR, nothing more is needed. If anything lands on `main` directly, merge `main` into `staging`.
 - Keep saved progress compatible: data lives in `localStorage` under `soundgarden.v1` and recordings in IndexedDB `soundgarden`. Migrate old data in place; never wipe it.
 - Keep it a single `index.html` unless a roadmap item says otherwise. Big touch targets, works on a tablet in portrait and landscape.
 - Word lists, sentences and stories must only use sounds taught at or below their level (design rule 1).
