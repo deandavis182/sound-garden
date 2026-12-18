@@ -513,10 +513,11 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}</div>
   <div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><a href="https://github.com/deandavis182/sound-garden/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style="font-size:16px">Ideas or problems? Tell us</a></div>`;
+   <span id="sndst">${sndLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:16px">Record your own</button><button id="mailb" style="min-height:48px;font-size:16px">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(`Hi ${K.name}!`);menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
+  document.getElementById('mailb').onclick=mailUs;
   if(rawMissing===null)rawP.then(()=>{const e=document.getElementById('sndst');if(e)e.textContent=sndLine()});
   if(edit>=0)wireEdit(edit);
 }
@@ -538,6 +539,13 @@ function wireEdit(i){
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
 
+// Feedback email. The address is put together only when a grown-up taps the button,
+// so it never sits in the page source where spam bots harvest addresses.
+function mailUs(){
+  const a=['info','sound-garden'].join('@')+'.org';
+  const t=document.getElementById('mailt');if(t)t.textContent='Email '+a;
+  location.href='mailto:'+a+'?subject='+encodeURIComponent('Sound Garden feedback');
+}
 // What the grown-ups box says about the letter sounds
 function sndLine(){const n=LIST.filter(x=>REC[x[0]]).length,m=LIST.filter(x=>!REC[x[0]]).filter(x=>rawMissing&&!RAW[x[0]]&&!DEF[x[0]]).length;
   return `Letter sounds: built-in${n?`, ${n} in your voice`:''}${m?`. ${m} of ${LIST.length} built-in sounds did not load: check the internet, then reload the page.`:''}`}
