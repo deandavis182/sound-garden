@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (heart words built, waiting for review)
+Last updated: 2026-12-18 (heart words, pure-sound audit, AI sounds research and level 5 done)
 
 ## Up next (ranked)
 
@@ -21,22 +21,23 @@ Last updated: 2026-12-18 (heart words built, waiting for review)
 5. [ ] **Say the word, then spell it (dictation).** A mode where the child hears a word (no picture of the spelling) and builds it from tiles, then hears it blended back. *Why:* segmenting to spell, RESEARCH §2.4; WWC strong evidence. [#7](https://github.com/deandavis182/sound-garden/issues/7)
 6. [ ] **Trace the letter.** Finger-trace each letter with start dots and arrows after hearing its sound. *Why:* forming letters links sounds to spelling, RESEARCH §2.4. [#20](https://github.com/deandavis182/sound-garden/issues/20)
 7. [ ] **Any family can use it.** Let a grown-up add, rename and remove readers, choose a starting track, and do a quick placement check (which sounds the child already knows). Today the app has three fixed readers. *Why:* public launch; mastery-based start, RESEARCH §4. [#8](https://github.com/deandavis182/sound-garden/issues/8)
-8. [ ] **Back up and move progress.** Export and import a progress file so families don't lose progress when they change tablets. *Why:* design rule 8 keeps data on the device. [#24](https://github.com/deandavis182/sound-garden/issues/24)
-9. [ ] **Read it again.** After a story, offer a second read with each word lighting up as the child taps it, and count re-reads in the garden. *Why:* repeated reading builds fluency, RESEARCH §5. [#9](https://github.com/deandavis182/sound-garden/issues/9)
-10. [ ] **Level 6: vowel teams, part 1.** ai, ee, igh, oa, oo (long and short). Needs new sounds for ai, igh, oa. *Why:* teaching order, RESEARCH §6. [#10](https://github.com/deandavis182/sound-garden/issues/10)
-11. [ ] **Level 7: vowel teams, part 2.** ar, or, ur, ow, oi, er, plus stories. *Why:* teaching order. [#11](https://github.com/deandavis182/sound-garden/issues/11)
-12. [ ] **Grown-ups' progress page.** Per child: sounds known, tricky sounds (already computed by `tricky()`), words read, stories finished, and a plain-English "what to practise next". *Why:* mastery before moving on, RESEARCH §4. [#12](https://github.com/deandavis182/sound-garden/issues/12)
-13. [ ] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
-14. [ ] **Works offline and installs to the home screen.** Add a web app manifest and a service worker that caches the page and sounds. *Why:* design rule 8; families with poor internet. [#13](https://github.com/deandavis182/sound-garden/issues/13)
-15. [ ] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
-16. [ ] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
-17. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
-18. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
-19. [ ] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
-20. [ ] **Learn-about books.** Decodable fact books on animals, weather, the body. *Why:* background knowledge, RESEARCH §1 and §5. [#22](https://github.com/deandavis182/sound-garden/issues/22)
-21. [ ] **Level 8: split digraphs and alternative spellings.** a-e, i-e, o-e, u-e, then ay, ea, ie, ue, ew. *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
-22. [ ] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
-23. [ ] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
+8. [ ] **Record sounds right in the app.** Tap Add next to a letter to record it with the microphone, and a guided walk-through that records every sound one by one, with playback and redo. File upload stays as a fallback. Requested by Dean. *Why:* pure, familiar sounds, RESEARCH §2.2; makes recording easy enough that parents do it. [#33](https://github.com/deandavis182/sound-garden/issues/33)
+9. [ ] **Back up and move progress.** Export and import a progress file so families don't lose progress when they change tablets. *Why:* design rule 8 keeps data on the device. [#24](https://github.com/deandavis182/sound-garden/issues/24)
+10. [ ] **Read it again.** After a story, offer a second read with each word lighting up as the child taps it, and count re-reads in the garden. *Why:* repeated reading builds fluency, RESEARCH §5. [#9](https://github.com/deandavis182/sound-garden/issues/9)
+11. [ ] **Level 6: vowel teams, part 1.** ai, ee, igh, oa, oo (long and short). Needs new sounds for ai, igh, oa. *Why:* teaching order, RESEARCH §6. [#10](https://github.com/deandavis182/sound-garden/issues/10)
+12. [ ] **Level 7: vowel teams, part 2.** ar, or, ur, ow, oi, er, plus stories. *Why:* teaching order. [#11](https://github.com/deandavis182/sound-garden/issues/11)
+13. [ ] **Grown-ups' progress page.** Per child: sounds known, tricky sounds (already computed by `tricky()`), words read, stories finished, and a plain-English "what to practise next". *Why:* mastery before moving on, RESEARCH §4. [#12](https://github.com/deandavis182/sound-garden/issues/12)
+14. [ ] **Alien words check.** A grown-up-led check with made-up words to see if a child is truly decoding. *Why:* RESEARCH §2. [#21](https://github.com/deandavis182/sound-garden/issues/21)
+15. [ ] **Works offline and installs to the home screen.** Add a web app manifest and a service worker that caches the page and sounds. *Why:* design rule 8; families with poor internet. [#13](https://github.com/deandavis182/sound-garden/issues/13)
+16. [ ] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
+17. [ ] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
+18. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
+19. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
+20. [ ] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
+21. [ ] **Learn-about books.** Decodable fact books on animals, weather, the body. *Why:* background knowledge, RESEARCH §1 and §5. [#22](https://github.com/deandavis182/sound-garden/issues/22)
+22. [ ] **Level 8: split digraphs and alternative spellings.** a-e, i-e, o-e, u-e, then ay, ea, ie, ue, ew. *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
+23. [ ] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
+24. [ ] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
 
 ## Needs Dean
 
@@ -49,6 +50,12 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Level 5: adjacent consonants (#6). 31 words, 14 sentences and three stories with two consonants side by side (frog, milk) and the double letters ff ll ss zz as one-sound tiles. Clusters blend sound by sound. Two story lines simplified on 2026-12-17 are back. `soundgardenCheck()` now also catches vowel teams and r-controlled vowels.
+
+- 2026-12-18: AI sounds research (#27). New research note and RESEARCH §8 on making pure letter sounds with AI tools (record, clean up, optional voice changer, cut from words when needed), a licence checklist, a recipe, tools/prepare-sound.sh, and a grown-ups' review page at tools/sound-review.html to compare candidate sounds.
+
+- 2026-12-18: Pure-sound audit (#5). The backup speaking voice no longer says "buh"/"tuh" (bouncy sounds stay silent if no recording can play); built-in sounds download on page open so the first tap uses them; bouncy sounds are clipped to a short burst of voice (trims the "uh" from y, qu, j, w and from grown-up recordings); *ng* plays once instead of three times. `soundgardenSounds()` lists every sound and what was trimmed.
 
 - 2026-12-18: Heart words (#4). A new "Heart words" activity and lesson step: hear the word, see its sounds with a ❤️ on the tricky part, then find it among three words. Each heart word has a level; two at most are introduced per lesson, in the order the sentences and stories need them, and lessons pick stories whose heart words the child has met. `soundgardenCheck()` now levels heart words too.
 
