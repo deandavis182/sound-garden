@@ -53,6 +53,10 @@ Order of difficulty, roughly: rhyme and syllables (pre-K) → first sound → bl
 
 For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy" and letter-sound cards with pictures are appropriate. Formal decoding can wait until the child knows a few letter-sounds and can hear first sounds.
 
+*Rhyme and beats for the youngest (Seedlings).* Children can hear and play with syllables before onsets and rimes (the rhyming part), and both before single phonemes; and they can tell whether words sound alike before they can change sounds in words (Anthony & Francis, 2005, from studies of 2- to 8-year-olds). Rhyme recognition and clapping syllables are typically secure for 80 to 90% of children only by about age 5 (Moats & Tolman, 2009, summarised by Reading Rockets), so for a 2 or 3 year old these are play, not a test. Clapping once for each syllable of a spoken word is the standard activity (Walker, Reading Rockets, *Feel the beat*).
+
+  *How the app does it.* "Does it rhyme?" says two picture words and the child taps thumbs up or down (a yes/no judgement, the easiest form, rather than producing a rhyme). "Clap the beats" says a picture word, the child taps once per beat, and the app claps it back part by part. Both use pictures only, no letters; a miss gets the answer straight away (said again, or clapped together) and another go (§4), with no timer or loss (design rule 7). Level 1 uses one- and two-beat words, three beats from level 2. The two games start the Seedlings lesson, before the letter-sound games, following this order of difficulty. The grown-ups' page shows how often the first answer was right, with a note that this is still developing at this age.
+
 ## 4. Practice, review and motivation
 
 - **Spaced and retrieval practice** (Dunlosky et al., 2013; Cepeda et al., 2006): spreading practice over days and making the child *recall* (not just look at) a sound or word is more effective than cramming. The app's weighted review (missed items return more often) applies this.
@@ -100,6 +104,14 @@ These follow from the research above. A change that breaks one needs a good reas
 7. No timers or loss states for children under 7.
 8. Works offline-ish, with no accounts, no ads and no tracking. Progress stays on the device.
 
+**How rule 8 is met (offline and home screen).** After one visit with internet, a service worker (`sw.js`) keeps the page, the built-in sounds, the icons and the font on the tablet, so the app opens and plays in airplane mode. Because new versions ship often, the page is always fetched fresh when the internet is on and the saved copy is used only offline (or after 4 seconds on a very slow line); sounds are refreshed in the background, and old saved versions are deleted. On iPad and iPhone (iOS/iPadOS 26), any site added with Share → Add to Home Screen opens as a web app by default, and manifest icons are used (heise, 2025; Firt, 2026). A home-screen app on iPad keeps **its own storage, separate from Safari**, so progress made in Safari does not appear in it: grown-ups move it with "Back up or move progress" (Firt, 2026; WebKit bug 181849). WebKit grants persistent storage more readily to home-screen web apps, so the app asks for it there (WebKit, *Updates to Storage Policy*). The sound files are saved only in the app's own cache, never offered on their own (Phonicademy licence).
+
+*Easier to read settings.* A public app has to work for children who find small, crowded or moving text hard. A grown-up can change, per tablet: text size (instructions, buttons and grown-up text; the letters and words children read are already large), the letter font, the space between letters, and motion. What the evidence supports:
+- **Bigger text.** Children aged 7 to 9 read sentences about 9% faster in larger print, and scored about 4 months higher in reading age when a test's print was kept large instead of shrinking (Wilkins, Cleave, Grayson & Wilson, 2009).
+- **More space between letters.** Extra-large letter spacing improved dyslexic children's text reading straight away, with no training, by easing crowding (Zorzi et al., 2012). The app's "More space" adds 0.12 em between letters and more between words; single-sound tiles are left alone because they are already apart.
+- **No "dyslexia font".** Special dyslexia fonts (OpenDyslexic, Dyslexie) don't improve children's reading speed or accuracy (Wery & Diliberto, 2017; Kuster et al., 2018; meta-analysis by Azzarello et al., 2026), so none is offered. Both fonts offered, Andika (SIL, designed for beginning readers) and Playpen Sans (a hand-written look), show the one-storey **a** and **g** children learn to write and **b d p q** with different shapes (checked by rendering them, 2026-12-18).
+- **Less motion.** Movement that isn't needed can distract or make some people unwell; WCAG 2.3.3 asks that it can be turned off, and the app also follows the device's reduce-motion setting (W3C, *Understanding SC 2.3.3*). Turning motion off removes bouncing, pulsing and flying petals but no information: every cue still has its text or colour.
+
 ## 8. Sounds, voices and AI tools
 
 Sound quality is teaching quality: blending only works if each sound is pure (§2.2). The full method, licence checklist, recipe and sources are in [research/ai-sounds.md](research/ai-sounds.md); these are the rules.
@@ -118,6 +130,11 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 **Ranked by teaching value**, other AI uses are: drafting decodable stories (high, with the check above), narration of words and stories in the same voice as the letter sounds (medium-high), illustrations to replace emoji (lower; design rule 6 still applies). AI listening to children read is not recommended.
 
 ## Sources
+
+- heise online (2025). *iOS 26 and iPadOS 26: changed web app behaviour on the home screen* (checked 2026-12-18). https://heise.de/-10749652
+- Firt, M. *iOS PWA Compatibility* (checked 2026-12-18). https://firt.dev/notes/pwa-ios/
+- WebKit. *Updates to Storage Policy* (persistent storage for home-screen web apps; checked 2026-12-18). https://webkit.org/?p=14403
+- WebKit Bugzilla 181849. *"Add to homescreen" apps don't share storage with Safari*. https://bugs.webkit.org/show_bug.cgi?id=181849
 
 - National Reading Panel (2000). *Teaching Children to Read*. NICHD. https://www.nichd.nih.gov/publications/pubs/nrp/findings
 - Foorman, B. et al. (2016). *Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade* (WWC practice guide). https://ies.ed.gov/ncee/wwc/PracticeGuide/21
@@ -154,6 +171,15 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - UK Department for Education. *Phonics screening check: structure and content of the check* (checked 2026-12-18). https://www.gov.uk/government/publications/phonics-screening-check-sample-materials-and-training-video/phonics-screening-check-structure-and-content-of-the-check
 - Oxford Owl. *Year 1 phonics screening check* (threshold of 32 of 40; checked 2026-12-18). https://home.oxfordowl.co.uk/year-1-phonics-screening-check/
 - Shanahan, T. *Which should we use, nonsense word tests or word ID tests?* Shanahan on Literacy (checked 2026-12-18). https://shanahanonliteracy.com/blog/which-should-we-use-nonsense-word-tests-or-word-id-tests
+- Wilkins, A., Cleave, R., Grayson, N. & Wilson, L. (2009). Typography for children may be inappropriately designed. *Journal of Research in Reading*, 32(4), 402–412. https://repository.essex.ac.uk/1476/
+- Zorzi, M. et al. (2012). Extra-large letter spacing improves reading in dyslexia. *PNAS*, 109(28), 11455–11459. https://pubmed.ncbi.nlm.nih.gov/22665803/
+- Wery, J. J. & Diliberto, J. A. (2017). The effect of a specialized dyslexia font, OpenDyslexic, on reading rate and accuracy. *Annals of Dyslexia*, 67(2), 114–127. https://pmc.ncbi.nlm.nih.gov/articles/PMC5629233
+- Kuster, S. M. et al. (2018). Dyslexie font does not benefit reading in children with or without dyslexia. *Annals of Dyslexia*, 68(1), 25–42. https://pmc.ncbi.nlm.nih.gov/articles/PMC5934461
+- Azzarello, C., Paek, S. H., Hodge, C., Jameson, M. & Lewis, J. (2026). Does font improve reading in dyslexic children? Meta-analysis of dyslexia-friendly fonts and dyslexic children's reading performance. *Annals of Dyslexia*. https://strathprints.strath.ac.uk/97732/
+- W3C. *Understanding SC 2.3.3: Animation from Interactions* (checked 2026-12-18). https://w3.org/WAI/WCAG21/Understanding/animation-from-interactions
+- Anthony, J. L. & Francis, D. J. (2005). Development of phonological awareness. *Current Directions in Psychological Science*, 14(5), 255–259. https://homepage.villanova.edu/diego.fernandezduque/Teaching/CognitivePsychology/Lectures_and_Labs/s9Language/CurrDirPhonoAwareness.pdf
+- Moats, L. & Tolman, C. (2009). *The development of phonological skills*. Excerpted from LETRS, Reading Rockets (checked 2026-12-18). https://www.readingrockets.org/topics/developmental-milestones/articles/development-phonological-skills
+- Walker, R. *Feel the beat: playing with syllables*. Reading Rockets (checked 2026-12-18). https://www.readingrockets.org/topics/phonological-and-phonemic-awareness/articles/feel-beat-playing-syllables
 - Therrien, W. J. (2004). Fluency and comprehension gains as a result of repeated reading: A meta-analysis. *Remedial and Special Education*, 25(4), 252–261. https://apps.asha.org/EvidenceMaps/Articles/ArticleSummary/903ec865-92fd-4ca5-9cea-8534b161420a
 
 ## Change log
@@ -171,3 +197,6 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §4 now says how the grown-ups' progress page shows mastery (known, still tricky, what to practise next). No new sources: it applies §4's "mastery before moving on".
 - 2026-12-18: §4 now covers checking real decoding with made-up words and how the "Alien words" check works, citing the DfE phonics screening check, Oxford Owl and Shanahan.
 - 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.
+- 2026-12-18: §3 now says how the Seedlings rhyme and syllable games work (yes/no rhyme judgement, clap once per beat, answer modelled after a miss, played before the letter-sound games), citing Anthony & Francis (2005), Moats & Tolman (2009) and Walker (Reading Rockets).
+- 2026-12-18: §7 now says how design rule 8 is met: offline use and installing to the home screen (always-fresh page, saved sounds, iPad home-screen apps keep separate progress), citing heise (2025), Firt, WebKit's storage policy and WebKit bug 181849.
+- 2026-12-18: §7 now covers the "Easier to read" settings (text size, letter spacing, fonts with a one-storey a, less motion), citing Wilkins et al. (2009), Zorzi et al. (2012), Wery & Diliberto (2017), Kuster et al. (2018), Azzarello et al. (2026) and WCAG 2.3.3.
