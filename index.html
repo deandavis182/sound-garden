@@ -542,7 +542,7 @@ const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.na
 // Feedback email. The address is put together only when a grown-up taps the button,
 // so it never sits in the page source where spam bots harvest addresses.
 function mailUs(){
-  const a=['support','sapphirebd'].join('@')+'.com';
+  const a=['info','sound-garden'].join('@')+'.org';
   const t=document.getElementById('mailt');if(t)t.textContent='Email '+a;
   location.href='mailto:'+a+'?subject='+encodeURIComponent('Sound Garden feedback');
 }
