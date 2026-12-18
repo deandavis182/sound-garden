@@ -130,6 +130,25 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .two button{width:clamp(150px,26vw,240px);height:clamp(150px,26vw,240px);font-size:clamp(90px,15vw,150px);border-radius:36px;padding:0}
 .two button.yes{background:var(--hl)}
 .big{font-size:calc(28px*var(--ts));min-height:80px;padding:0 30px}
+/* == abc == letter names (roadmap #19): name parts are purple, sound parts are the usual red/yellow */
+.nmseg{justify-content:center}
+.nmcards .card{padding:0;gap:0;overflow:hidden;min-height:170px}
+.nmc .cn,.nmc .cs,.abcbig button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;flex:1}
+.nmc small,.abcbig small{font-size:calc(14px*var(--ts));color:var(--soft);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.nmc .cn{background:color-mix(in srgb,var(--team) 14%,var(--tile));border-bottom:3px dashed var(--line);padding:6px 0}
+.nmc .cn em,.abcn em{font-style:normal;font-weight:800;color:var(--team);font-size:48px;line-height:1.05}
+.nmc .cs{padding:4px 0 8px}.nmc .cs b,.abcs b{color:var(--red);font-size:inherit;font-weight:800;vertical-align:middle}.card .cs i b{font-size:44px}.nmc .cs i,.abcs i{font-style:normal;font-size:44px;line-height:1.1}
+.nmc .on,.abcbig .on{background:var(--hl)!important}
+.abcbig{display:flex;gap:16px;justify-content:center;width:100%;max-width:560px}
+.abcbig button{min-height:150px;border-radius:28px;padding:6px}
+.abcn{background:color-mix(in srgb,var(--team) 14%,var(--tile))}.abcn em{font-size:84px}
+.abcs i{font-size:72px}.abcs.later i{opacity:.55}
+.abcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(64px*var(--ts)),1fr));gap:8px;width:100%;max-width:1000px}
+.abcgrid button{min-height:70px;padding:2px;font-size:32px;font-weight:800;color:var(--team);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.abcgrid button small{font-size:22px;color:var(--ink);font-weight:700}
+.abcgrid button.cur{outline:4px solid var(--team);outline-offset:-4px}
+.abcgrid button.on{background:var(--hl)}
+@media(max-height:640px){.abcbig button{min-height:110px}.abcn em{font-size:60px}.abcs i{font-size:52px}.abcgrid button{min-height:56px;font-size:26px}}
 /* == ears == */
 .ears .two button.on{background:var(--hl)}
 .thumbs{display:flex;gap:clamp(24px,6vw,72px);justify-content:center}
@@ -584,7 +603,7 @@ const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a p
 ['the oil is hot','🛢️🔥'],['turn left at the church','↩️⛪'],['the cat has soft fur','🐈'],['she has a fern in the soil','👧🌿'],['the herd ran down the hill','🐄🐄⛰️'],
 ['point to the star','👉⭐']].map(([s,p])=>({s,p,l:Math.max(...s.split(' ').map(wordLevel))}));
 // pre-reader cards: [level, sound, picture, word]
-const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','🐝','bee'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
+const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle'],[1,'m','🌙','moon'],[1,'p','🍕','pizza'],[1,'b','⚽','ball'],[1,'d','🦆','duck'],[1,'f','🐟','fish'],
 [2,'n','👃','nose'],[2,'i','🐜','insect'],[2,'o','🐙','octopus'],[2,'g','🐐','goat'],[2,'c','🐈','cat'],[2,'e','🥚','egg'],[2,'u','☂️','umbrella'],[2,'r','🐇','rabbit'],
 [3,'h','🏠','house'],[3,'l','🍋','lemon'],[3,'j','🧃','juice'],[3,'k','🔑','key'],[3,'v','🎻','violin'],[3,'w','🍉','watermelon'],[3,'y','🧶','yarn'],[3,'z','🦓','zebra']];
 const COLS=['#ff6b4a','#ffb703','#e85fa8','#7b6cff','#ff8c1a','#3ab7e8','#d94848'];
@@ -672,7 +691,7 @@ const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('re
 
 // ================= lesson =================
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3)
+const PLAN={sprouts:[['warm',3],['blend',3],['build',2],['spell',2],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',2],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -1329,6 +1348,9 @@ function pgAlien(k){const a=Array.isArray(k.alien)?k.alien.slice(-5).reverse():[
 function pgEars(k){const e=k.ears&&typeof k.ears==='object'?k.ears:{},row=(g,t)=>{const v=Array.isArray(e[g])?e[g]:[0,0],n=(+v[0]||0)+(+v[1]||0);return n?`<li>${t}: right first time <b>${+v[0]||0} of ${n}</b></li>`:''};
   const r=row('rhyme','👍 Does it rhyme?')+row('beats','👏 Clap the beats');
   return`<h3>Listening games <small>rhymes and beats</small></h3>${r?`<ul class="pgst">${r}</ul>`:''}<p class="stats">${r?'':'Not played yet. '}Hearing rhymes and clapping beats come before hearing single sounds. Most children can do both by about age 5, so before then it is play, not a test: rhyming books, songs and clapping names all help.</p>`}
+// Letter names (roadmap #19): letters heard by name in ABC or on name cards, and how often they said the ABC
+function pgNames(k){const n=k.names&&typeof k.names==='object'?Object.keys(k.names).filter(c=>/^[a-z]$/.test(c)).sort():[],g=+k.sung||0;
+  return`<h3>Letter names <small>${n.length} of 26 heard</small></h3>${n.length?`<p>${n.map(c=>c.toUpperCase()).join(' ')}</p>`:''}<p class="stats">${n.length||g?`Said the ABC along with the app: <b>${g}×</b>. `:'Not played yet. '}Knowing letter names helps later reading, and many names hold the sound (B, bee, says /b/). Sounds still come first: in 🔤 Letter sounds, "Names and sounds" shows both, kept apart.</p>`}
 function pgScreen(i){
   leave();K=null;L=null;
   const k=S.kids[i];if(!k)return home();
@@ -1354,7 +1376,7 @@ function pgScreen(i){
     ${d.stories.length?`<ul class="pgst">${d.stories.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`:`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
     ${pgAlien(k)}
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
-    :`${pgEars(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
+    :`${pgEars(k)}${pgNames(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
     ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
     <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
     <div class="row"><button class="go" id="pgdone">Done</button></div>
@@ -1371,11 +1393,11 @@ function menu(){
   const sp=K.track==='sprouts';
   const acts=sp
    ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['shelf','📚','Stories',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Open at level 2']]
-   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
+   :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
-    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
+    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
     <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
@@ -1954,19 +1976,30 @@ function warm(){
 }
 
 // ================= seedlings: letter sound cards =================
+// Sound first (RESEARCH 3). With "Names and sounds" on (per reader), each card shows the letter's name and its
+// sound in two separate parts: "This is B" lights the name part, then "it says /b/, ball" lights the sound part.
 function cards(){
   leave();
-  const list=SEEDS.filter(s=>s[0]<=K.level);let taps=0;const seen=new Set();
+  const list=SEEDS.filter(s=>s[0]<=K.level);let taps=0;const seen=new Set();const nm=!!K.nameCards;
   app.innerHTML=`${top('Letter sounds')}
-  <div class="stage"><div class="cards">${list.map(([,c,p],i)=>`<button class="card" data-i="${i}"><b>${c}</b><span>${p}</span></button>`).join('')}</div>
+  <div class="stage"><div class="seg nmseg" role="group" aria-label="Cards show"><button data-nm="0" aria-pressed="${!nm}">🔊 Sounds</button><button data-nm="1" aria-pressed="${nm}">🔤 Names and sounds</button></div>
+  <div class="cards${nm?' nmcards':''}">${list.map(([,c,p],i)=>nm
+    ?`<button class="card nmc" data-i="${i}" aria-label="${c.toUpperCase()}, says ${c}"><span class="cn"><small>name</small><em>${c.toUpperCase()}${c}</em></span><span class="cs"><small>sound 🔊</small><i><b>${c}</b> ${p}</i></span></button>`
+    :`<button class="card" data-i="${i}"><b>${c}</b><span>${p}</span></button>`).join('')}</div>
   ${L?'<div class="ctl"><button class="go next" id="nx">Next ➜</button></div>':''}</div>`;
   wireBack(menu);wireNext(cards);
+  app.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{K.nameCards=b.dataset.nm==='1';save();cards()});
+  let my=0;
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
-    const [,c,,word]=list[+b.dataset.i];
+    const [,c,,word]=list[+b.dataset.i],me=++my;
     b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
     seen.add(c);if(++taps%6===0){grow();petals(b)}
     if(L&&seen.size>=6)ready();
-    await tapSound(c);await say(word,.85);
+    if(!nm){await tapSound(c);await say(word,.85);return}
+    app.querySelectorAll('.nmc .on').forEach(e=>e.classList.remove('on'));
+    const cn=b.querySelector('.cn'),cs=b.querySelector('.cs');
+    cn.classList.add('on');abcHeard(c);await say(`This is ${c.toUpperCase()}.`,.85);cn.classList.remove('on');if(me!==my||!b.isConnected)return;
+    cs.classList.add('on');await say('It says',.9);await tapSound(c);await say(word,.85);cs.classList.remove('on');
   });
 }
 
@@ -2219,6 +2252,55 @@ function beats(){
 }
 // ================= end ears =================
 
+// ================= seedlings: letter names and the alphabet (== abc ==, roadmap #19) =================
+// Letter names come alongside sounds for the youngest, never instead of them (RESEARCH 3, letter names): the big
+// card keeps the name (left) and the sound (right) apart, and a sound is only played for letters on the child's
+// cards. "Say the ABC" says the 26 names in the rhythm of the alphabet song, lighting each letter.
+// Sprouts (Reading words) don't get this: they stay sound-first.
+// Each child keeps letters heard by name and how often they said the ABC (older saves have none: start empty).
+S.kids.forEach(k=>{if(!k.names||typeof k.names!=='object'||Array.isArray(k.names))k.names={};k.sung=+k.sung||0});
+function abcHeard(c){if(!K)return;K.names=K.names&&typeof K.names==='object'?K.names:{};K.names[c]=(K.names[c]||0)+1;save()}
+// pauses (ms) after a letter, in the rhythm of the song: ABCD EFG, HIJK LMNOP, QRS TUV, WX, Y and Z
+const ABC_GAP={d:250,g:700,k:250,p:700,s:250,v:700,x:350,y:0};
+function abc(){
+  leave();
+  const seeds=SEEDS.filter(s=>s[0]<=K.level),seed=c=>seeds.find(s=>s[1]===c);
+  let cur=seeds.length?seeds[0][1]:'a',taps=0,run=0,sang=false;const seen=new Set();
+  app.innerHTML=`${top('ABC')}
+  <div class="stage abc">
+    <div class="abcbig"><button class="abcn" id="an" aria-label="Letter name"><small>name</small><em id="anl"></em></button><button class="abcs" id="as" aria-label="Letter sound"><small>sound 🔊</small><i><b id="asl"></b> <span id="asp"></span></i></button></div>
+    <button class="big" id="sing">🎵 Say the ABC</button>
+    <div class="abcgrid" id="ag">${ABC.map(c=>`<button data-l="${c}" aria-label="${c.toUpperCase()}">${c.toUpperCase()}<small>${c}</small></button>`).join('')}</div>
+    ${L?'<div class="ctl"><button class="go next" id="nx">Next ➜</button></div>':''}
+  </div>`;
+  wireBack(menu);wireNext(abc);
+  const an=document.getElementById('an'),as=document.getElementById('as'),tiles=[...app.querySelectorAll('[data-l]')];
+  const pick=c=>{cur=c;document.getElementById('anl').textContent=c.toUpperCase()+c;const s=seed(c);
+    document.getElementById('asp').textContent=s?s[2]:'🌱';document.getElementById('asl').textContent=s?c:'';as.classList.toggle('later',!s);as.setAttribute('aria-label',s?'Letter sound':'Sound comes later');
+    tiles.forEach(t=>t.classList.toggle('cur',t.dataset.l===c))};
+  const light=(el,on)=>el&&el.classList.toggle('on',on);
+  const sayName=async c=>{light(an,true);abcHeard(c);await say(`${c.toUpperCase()}.`,.8);light(an,false)};
+  const saySound=async c=>{const s=seed(c);if(!s){await say('You will learn its sound later.',.9);return}light(as,true);await say('It says',.9);await tapSound(c);await say(s[3],.85);light(as,false)};
+  const stopSong=()=>{run++;tiles.forEach(t=>t.classList.remove('on'));light(an,false);light(as,false)};
+  const tap=async(c,full)=>{stopSong();hush();pick(c);const me=run;seen.add(c);
+    if(++taps%6===0){grow();petals(an)}if(L&&(seen.size>=4||sang))ready();
+    await say('This is',.9);if(me!==run)return;await sayName(c);if(me!==run||!full)return;if(seed(c))await saySound(c)};
+  tiles.forEach(t=>t.onclick=()=>{ctx();tap(t.dataset.l,true)});
+  an.onclick=()=>{ctx();stopSong();hush();sayName(cur)};
+  as.onclick=()=>{ctx();stopSong();hush();saySound(cur)};
+  document.getElementById('sing').onclick=async()=>{
+    ctx();stopSong();hush();const me=run;
+    for(const c of ABC){if(me!==run||!app.contains(an))return;
+      tiles.forEach(t=>t.classList.toggle('on',t.dataset.l===c));pick(c);
+      if(c==='z')await say('and',1);await say(c.toUpperCase(),.95);await wait(ABC_GAP[c]??60)}
+    if(me!==run)return;tiles.forEach(t=>t.classList.remove('on'));
+    K.sung=(+K.sung||0)+1;save();if(!sang){sang=true;grow();petals(document.getElementById('sing'))}
+    await say("That's the alphabet! Well done!",.9);if(L)ready()};
+  pick(cur);
+  setTimeout(()=>{if(app.contains(an))tap(cur,true)},250);
+}
+// ================= end abc =================
+
 // ================= works offline and installs to the home screen (ROADMAP #13, design rule 8) =================
 // sw.js saves the page and the sounds on the tablet. The page is always fetched fresh when the internet is on,
 // so a new version arrives on the next visit; the saved copy is used only offline.
@@ -2259,6 +2341,7 @@ const ACT={keys,blend,build,spell,read,heart,warm,cards,spy,shelf,story:()=>stor
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
+ACT.abc=abc; // == abc ==
 home();
 }
 </script>
