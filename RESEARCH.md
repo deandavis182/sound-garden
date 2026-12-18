@@ -83,6 +83,23 @@ These follow from the research above. A change that breaks one needs a good reas
 7. No timers or loss states for children under 7.
 8. Works offline-ish, with no accounts, no ads and no tracking. Progress stays on the device.
 
+## 8. Sounds, voices and AI tools
+
+Sound quality is teaching quality: blending only works if each sound is pure (§2.2). The full method, licence checklist, recipe and sources are in [research/ai-sounds.md](research/ai-sounds.md); these are the rules.
+
+**What a good built-in sound is.** Pure (no "uh" after a consonant). Stretchy sounds last 0.6 to 1.2 s with a steady middle, because the app loops the middle of the clip while a finger holds it; bouncy sounds last under 0.3 s. Under about 30 ms of silence before the sound and 80 ms after. One voice, one mic and one session for the whole set. Mono mp3, 44.1 kHz, 96 kbps, peak about -2 dBFS, named after the sound (`sounds/sh.mp3`). `tools/prepare-sound.sh` makes this format and `tools/sound-review.html` checks it.
+
+**What AI is and isn't good at here.** Text-to-speech is unreliable for isolated sounds: given a lone letter or phonetic symbol it tends to say the letter name or add a vowel, and vendors' phoneme tags are designed for whole words (ElevenLabs; Microsoft Q&A; OpenAI forum; Mandis, 2025). AI is reliable for whole words, for cleaning up a recording, and for turning one person's recording into a consistent voice (ElevenLabs Voice Isolator and Voice Changer). So the preferred method is: a grown-up records every sound, AI cleans it and optionally changes the voice, and any sound that still isn't pure is cut out of a whole word that TTS said. Compared approaches and the best one for each sound are in the research note.
+
+**Rules for any AI voice or media in the app.**
+1. Use a plan that grants commercial use and keep a record of tool, plan, voice and date for every file (`sounds/SOURCES.md` when sounds are swapped). ElevenLabs' free plan does not include a commercial licence; content made on a paid plan can be used indefinitely, except Beta features.
+2. Tell grown-ups the voice is AI-generated (OpenAI's usage policies require it; we do it for every tool) and keep every credit line a licence requires.
+3. Never clone or imitate a real person's voice without their written consent, never a child's voice, and never send children's recordings or data to an AI service (design rule 8).
+4. Replace a whole set of sounds at once in one voice, after listening on the review page. Keep the Phonicademy credit until none of its files remain.
+5. AI-drafted words, sentences and stories are drafts: they ship only if `soundgardenCheck()` returns `[]` and Dean has read them (Education Week, 2026, reports chatbots slip untaught phonics patterns into "decodable" text).
+
+**Ranked by teaching value**, other AI uses are: drafting decodable stories (high, with the check above), narration of words and stories in the same voice as the letter sounds (medium-high), illustrations to replace emoji (lower; design rule 6 still applies). AI listening to children read is not recommended.
+
 ## Sources
 
 - National Reading Panel (2000). *Teaching Children to Read*. NICHD. https://www.nichd.nih.gov/publications/pubs/nrp/findings
@@ -101,8 +118,16 @@ These follow from the research above. A change that breaks one needs a good reas
 - Dunlosky, J. et al. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest*, 14(1).
 - Cepeda, N. et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*, 132(3).
 
+- ElevenLabs. *Pronunciation*, *Voice changer*, *Voice isolator* and *Can I publish the content I generate on the platform?* (checked 2026-12-18). https://elevenlabs.io/docs/product/prompting/pronunciation, https://elevenlabs.io/docs/overview/capabilities/voice-changer, https://elevenlabs.io/docs/overview/capabilities/voice-isolator, https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+- OpenAI. *Text to speech* guide (usage policy on disclosure; model shutdown dates; checked 2026-12-18). https://developers.openai.com/api/docs/guides/text-to-speech
+- Microsoft Q&A. *Inconsistencies in IPA pronunciation in text to speech*. https://learn.microsoft.com/en-us/answers/questions/2116545/inconsistencies-in-ipa-pronunciation-in-text-to-sp
+- OpenAI developer forum. *Any idea why text-to-speech hallucinate when using phonetic symbols?* https://community.openai.com/t/any-idea-why-text-to-speech-hallucinate-when-using-phonetic-symbols/1276716
+- Mandis, G. (2025). *Exploring phonics with OpenAI*. https://george.mand.is/2025/06/exploring-phonics-with-openai/
+- Schwartz, S. (2026). *Using AI-generated text in reading class? Watch for these pitfalls*. Education Week. https://www.edweek.org/technology/using-ai-generated-text-in-reading-class-watch-for-these-pitfalls/2026/09
+
 ## Change log
 
 - 2026-12-17: First version.
 - 2026-12-17: §2.5 now says what counts as "taught" (sounds and spelling patterns), with the NSW decodable texts guidance and Letters and Sounds Phase 4 as sources.
 - 2026-12-18: §2.6 now says how heart words are taught in the app (permanent and temporary heart parts, at most two new per lesson, find-the-word practice), citing UFLI and Farrell, Hunter & Osenga.
+- 2026-12-18: New §8 "Sounds, voices and AI tools": what a good built-in sound is, what AI voice tools can and can't do for phonics sounds, rules for AI voices and media, and a ranking of other AI uses. Detail and recipe in research/ai-sounds.md; review page in tools/sound-review.html.
