@@ -38,6 +38,8 @@ What this means for the app:
 
    *Vowel teams (level 6).* Letters and Sounds teaches ai, ee, igh, oa and oo in Phase 3, each as one sound written with two or three letters (igh is a trigraph), and teaches oo twice: long as in *moon* and short as in *book* (DfES, 2007; Oxford Owl). Sound Garden follows that: each team is one tile and one sound when blending and spelling, long and short oo are separate sounds with their own picture words, and a word only uses short oo where both US and UK speakers say it short (book, look, foot). Any other vowel pair (sea, pie, boy) is an untaught team until a later level.
 
+   *Vowel teams, part 2 (level 7).* Letters and Sounds Phase 3 goes on to ar, or, ur, ow, oi and er (with ear, air and ure), again one sound per grapheme (DfES, 2007; Oxford Owl). Sound Garden teaches ar, or, ur, ow, oi and er at level 7, each one tile and one sound. ur and er spell the same sound (*fur*, *her*), so they play one recording, and a spelling task never offers both as choices: choosing between spellings of one sound is a later skill (§2.4). ow is taught as in *cow*; its other sound (*snow*) is an alternative pronunciation that Letters and Sounds leaves to Phase 5, so words like *snow*, *worm* (or saying "er") and *warm* (ar saying "or") are treated as untaught. Only one-syllable words are used, so the final *er* of words like *letter* (which says "uh") does not appear.
+
 6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
 
    *How Sound Garden does it.* Most common irregular words have only one or two letters that don't follow the expected sounds, so the child decodes the rest and learns just those letters "by heart" (UFLI Foundations). A word can be **permanently** irregular (the spelling is unique to it or a very few words, like the *e* in *the* or *o* in *of*) or **temporarily** irregular (the child has not yet been taught that sound, like *th* before level 4). The app marks both with a heart, and a temporary heart disappears once the sound is taught. The routine follows UFLI: say the word, sound out the regular parts, point out the heart part, then practise recognising it. Farrell, Hunter and Osenga (Reading Rockets) fold "2 or 3" irregular words into a phonics lesson and check them by having the child find the word in a list and in text; Sound Garden introduces at most two per lesson, just before the first sentence or story that needs them, and reviews missed ones more often. UFLI notes many children remember an irregular word after 1–4 exposures, while a struggling reader may need 20 or more, which is why heart words keep coming back in review.
@@ -80,7 +82,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 | Early alphabetic | 4–6 | Single letter-sounds, blending CVC words, first decodable sentences | Sprouts levels 1–3 |
 | Digraphs | 5–6 | sh ch th ng ck, qu, first tricky words | Sprouts level 4 |
 | Adjacent consonants | 5–6 | CVCC and CCVC (frog, milk, stamp) | Sprouts level 5 |
-| Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Sprouts level 6 (ai ee igh oa oo); ar or ur ow oi er next |
+| Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Sprouts level 6 (ai ee igh oa oo) and level 7 (ar or ur ow oi er) |
 | Alternative spellings | 6–7 | a-e, i-e, ay, ea, ie, ue, ew, ph... | Not yet |
 | Multisyllable and morphology | 7–9 | Syllable types, suffixes (-ed, -ing), prefixes | Not yet |
 | Fluent reading | 7–11 | Repeated reading, comprehension, vocabulary, knowledge | Not yet |
@@ -124,7 +126,7 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - Five from Five. *Teaching consonant blends* (cites Moats, L. (2010), *Speech to Print*). https://fivefromfive.com.au/?p=827
 - Oxford Owl. *What is Letters and Sounds?* (Phase 2 graphemes ff, ll, ss; Phase 4 adjacent consonants). https://home.oxfordowl.co.uk/reading/what-is-letters-and-sounds/
 - DfES (2007). *Letters and Sounds: Principles and Practice of High Quality Phonics*, Phase 4 (adjacent consonants). Summary: https://spellzone.com/curriculum/letters-and-sounds/phase-4.cfm
-- DfES (2007). *Letters and Sounds*, Phase 3 (ai ee igh oa oo oo). https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf
+- DfES (2007). *Letters and Sounds*, Phase 3 (ai ee igh oa oo oo ar or ur ow oi ear air ure er) and Phase 5 (alternative pronunciations such as ow in *snow*). https://assets.publishing.service.gov.uk/media/5a7aa7b6e5274a34770e630c/Letters_and_Sounds_-_DFES-00281-2007.pdf
 - UK Department for Education. *Validation of systematic synthetic phonics programmes: core criteria*. https://www.gov.uk/government/publications/phonics-teaching-materials-core-criteria-and-self-assessment/validation-of-systematic-synthetic-phonics-programmes-supporting-documentation
 - Education Endowment Foundation. *Teaching and Learning Toolkit: Phonics*. https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/phonics
 - Gough, P. & Tunmer, W. (1986). Decoding, reading, and reading disability. *Remedial and Special Education*, 7(1).
@@ -168,3 +170,4 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-18: §5 now says how "Read it again" works (tap each word while re-reading, sound out a stuck word, a flower for up to three re-reads a day), citing Therrien (2004).
 - 2026-12-18: §4 now says how the grown-ups' progress page shows mastery (known, still tricky, what to practise next). No new sources: it applies §4's "mastery before moving on".
 - 2026-12-18: §4 now covers checking real decoding with made-up words and how the "Alien words" check works, citing the DfE phonics screening check, Oxford Owl and Shanahan.
+- 2026-12-18: §2.5 now says how level 7 teaches ar or ur ow oi er (ur and er share a sound and a recording; ow as in cow, other pronunciations later), citing Letters and Sounds Phases 3 and 5 (DfES 2007; Oxford Owl). §6 table updated.
