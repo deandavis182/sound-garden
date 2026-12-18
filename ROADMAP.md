@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-18 (word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -32,7 +32,7 @@ Last updated: 2026-12-18 (works offline; Seedlings rhyme and syllable games; dic
 16. [x] **Easier to read settings.** Text size, clearer font, less motion. *Why:* public app for all children. [#23](https://github.com/deandavis182/sound-garden/issues/23)
 17. [x] **Seedlings: rhyme and syllable games.** Two short listening games for pre-K: "Does it rhyme?" and "Clap the beats". *Why:* RESEARCH §3 (order of difficulty). [#14](https://github.com/deandavis182/sound-garden/issues/14)
 18. [ ] **Letter names and the alphabet.** For Seedlings: "this is B, it says /b/". *Why:* letter-name knowledge predicts later reading. [#19](https://github.com/deandavis182/sound-garden/issues/19)
-19. [ ] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
+19. [x] **Change a sound (word chains).** cat → hat → hot → hop, using tiles. *Why:* phoneme manipulation with letters, RESEARCH §3. [#15](https://github.com/deandavis182/sound-garden/issues/15)
 20. [ ] **Story talk.** One or two "why" or "what next" questions after each story, spoken aloud, with no wrong answer. *Why:* language comprehension, RESEARCH §1 and §5. [#16](https://github.com/deandavis182/sound-garden/issues/16)
 21. [ ] **Learn-about books.** Decodable fact books on animals, weather, the body. *Why:* background knowledge, RESEARCH §1 and §5. [#22](https://github.com/deandavis182/sound-garden/issues/22)
 22. [ ] **Level 8: split digraphs and alternative spellings.** a-e, i-e, o-e, u-e, then ay, ea, ie, ue, ew. *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
@@ -50,6 +50,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-18: Change a sound (word chains) (#15). New "🔗 Change a sound" activity for Reading words readers: the app shows a word in tiles and says a new word that differs by one sound (cat → hat → hot → hop). The child taps the sound that changes, then picks the new sound from four tiles (the old sound and easy-to-mix-up taught sounds are among them). A wrong tap is answered straight away ("that sound stays", or the needed sound is named), and two misses light up the answer. After each change the changed tile is highlighted, the new word is blended back, and a trail shows every word so far with its changed sound marked. 45 chains across levels 1 to 7, each cut at its first word above the reader's level; `soundgardenCheck()` checks every word's level and that each link changes exactly one sound. One short chain (two changes) is now a lesson step, in place of one Build a word turn (level 1) or one Say it, spell it turn (level 2 and up), so lessons stay about the same length. Saved progress gains a per-reader `chains` count, shown on the progress page; older saves load unchanged.
 
 - 2026-12-18: Easier to read settings (#23). "Easier to read" in the grown-ups box on the home screen: text size (Normal, Bigger, Biggest) for instructions, buttons and grown-up text; letters in Andika or Playpen Sans, both with the one-storey a and b d p q that are easy to tell apart; "More space" between letters; and "Less motion", which also turns on by itself when the tablet's reduce-motion setting is on. A preview shows the change straight away. Saved per tablet under its own key (`soundgarden.display`), so backups and saved progress are unchanged, and the default look is exactly as before.
 
