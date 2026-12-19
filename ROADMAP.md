@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-18 (Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-19 (plural -s that says z; Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -39,6 +39,7 @@ Last updated: 2026-12-18 (Level 10 two-syllable words and endings; Level 9 alter
 23. [x] **Level 9: alternative spellings.** ay, ea, ie, ue, ew (second part of #17). *Why:* RESEARCH §6. [#17](https://github.com/deandavis182/sound-garden/issues/17)
 24. [x] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
 25. [x] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
+26. [x] **Plural -s that says z.** A small step for *-s* saying /z/ (*dogs, beds, pens*) alongside /s/ (*cats*), with words, sentences and a teaching moment. Requested by Dean. *Why:* children meet it in their first books; RESEARCH §2.5, §5–6. [#64](https://github.com/deandavis182/sound-garden/issues/64)
 
 ## Needs Dean
 
@@ -51,6 +52,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-19: Plural -s that says z (#64). The ending -s is taught at level 5 with both its sounds: s as in *cats* and z as in *dogs*. The app works out which from the sound before it (z after b d g l m n ng r v and after vowel teams, as in *trees* and *fries*), so blending *dogs* says d-o-g-z, and the s tile in Build a word and Say it, spell it plays z for those words. Ten new level 5 words (dogs, beds, pens, bugs, hills, hens, legs, drums, bells, pigs) and three more with s (hats, caps, nuts), plus five sentences (*the cats nap on the beds*). A new "🐕 What does s say?" activity opens the first time with *cats* and *dogs* side by side, then asks s or z; it is one lesson step from level 5 (at level 10 it also asks about -ed). The ending -s is outlined in orange like -ing and -ed. `soundgardenCheck()` now knows which sound each -s says, and keeps out *as* and *his*. The progress page shows "s says z" as a level 5 sound. Saved progress loads unchanged (a reader gains `endsS` once they have seen the cats-and-dogs screen); the offline cache version is bumped.
 
 - 2026-12-18: Two-syllable words and endings (#18), built as level 10. 41 words (sunset, picnic, rabbit, chipmunk, jumping, jumped, rained, landed), 18 sentences and three stories (The picnic, The chipmunk, The magnet). A dotted line shows the break between parts while blending, building and spelling (sun | set); after the slide the app says each part, then the word, and "👏 Say the parts" does it again. The endings -ing and -ed are outlined in orange. -ed is one tile with three sounds (jumped says t, rained says d, landed says id), and a new "🦘 What does ed say?" activity, also one lesson step at level 10, has the child pick which. Tapping a long word in a sentence or story sounds it out part by part. Level 10 uses only spellings from levels 1 to 8, so it stays decodable alongside level 9 (alternative spellings). 13 level 10 alien words. `soundgardenCheck()` now checks each part of a long word on its own and flags any word with two vowel sounds that isn't split. Saved progress loads unchanged; the offline cache version is bumped.
 
