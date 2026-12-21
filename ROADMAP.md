@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-19 (plural -s that says z; Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-21 (nine items added from a review of top reading apps and recent research; plural -s that says z; Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -40,6 +40,15 @@ Last updated: 2026-12-19 (plural -s that says z; Level 10 two-syllable words and
 24. [x] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
 25. [x] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
 26. [x] **Plural -s that says z.** A small step for *-s* saying /z/ (*dogs, beds, pens*) alongside /s/ (*cats*), with words, sentences and a teaching moment. Requested by Dean. *Why:* children meet it in their first books; RESEARCH §2.5, §5–6. [#64](https://github.com/deandavis182/sound-garden/issues/64)
+27. [ ] **Spaced review across days.** Keep the date each sound and word was last got right and bring it back after growing gaps (about 1, 3, 7, 14 days; sooner after a miss), asking for it before playing it. Each lesson's warm-up starts with what is due. Added from the reading-app research, 2026-12-21. *Why:* RESEARCH §4 (spacing by days). [#68](https://github.com/deandavis182/sound-garden/issues/68)
+28. [ ] **Which picture? (sentence meaning).** Read a decodable sentence, then tap the picture it describes, where the pictures differ only in a small word or ending (*in/on the box*, *dog/dogs*). *Why:* RESEARCH §5 (sentence meaning). [#69](https://github.com/deandavis182/sound-garden/issues/69)
+29. [ ] **Read it to me.** Record yourself reading a story page and hear it back beside the app's reading; keep a "best reading" per story. Stays on the tablet, no speech recognition. *Why:* RESEARCH §4–5 (oral reading practice; what the evidence on apps says). [#70](https://github.com/deandavis182/sound-garden/issues/70)
+30. [ ] **Print it out.** Fold-up story booklets with boxes to draw the pictures, sound and heart-word cards, and a one-page progress report, printed from the browser. *Why:* RESEARCH §2.4 (writing on paper), §5 (paper and screens). [#71](https://github.com/deandavis182/sound-garden/issues/71)
+31. [ ] **Read together.** An optional switch that shows a grown-up one short line to say at each lesson step, and an off-screen game at the end. *Why:* RESEARCH §4 (grown-ups in the loop). [#72](https://github.com/deandavis182/sound-garden/issues/72)
+32. [ ] **Quick sounds: a private speed note.** Note quietly how fast known sounds come and show grown-ups "comes quickly" and "still slow" sounds. Nothing is timed or shown to the child. Builds on #68. *Why:* RESEARCH §4 (speed is for grown-ups). [#73](https://github.com/deandavis182/sound-garden/issues/73)
+33. [ ] **Grow your own garden.** The child chooses which flower and where it goes, and picks their next story from two or three. No shop or streaks. *Why:* RESEARCH §4 (rewards and choice). [#74](https://github.com/deandavis182/sound-garden/issues/74)
+34. [ ] **Worth a chat with your teacher.** A calm, non-diagnostic note on the progress page when a sound stays insecure after many spaced reviews or stays slow. Dean approves the wording in the PR. Needs #68 and #73 first. *Why:* RESEARCH §4. [#75](https://github.com/deandavis182/sound-garden/issues/75)
+35. [ ] **More books for levels 1 to 4.** Two new decodable stories at each of levels 1 to 4, with picture and talk questions. *Why:* "ran out of content" is the top complaint about other apps; RESEARCH §2.5, §5. [#76](https://github.com/deandavis182/sound-garden/issues/76)
 
 ## Needs Dean
 
@@ -50,6 +59,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Make the new voice.** After #27 lands, use your AI tools with its recipe to make candidate sounds, compare them on the review page, and pick a voice. The daily run can then swap the files in and update the credit line.
 - [ ] **When to teach *and*, plural *-s* and ff/ll/ss.** The app now treats all three as level 5 (adjacent consonants), so they were taken out of levels 1–4. Many UK programmes teach them earlier, alongside the first letters, because they let early stories sound natural. Dean can choose to keep them at level 5 or add a small step before it.
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
+- [ ] **Grown-ups' text in other languages.** Translate the grown-ups' instructions, tips and talk questions (Spanish first) while phonics audio stays English, as the Reading League and NCEL statement on English learners suggests. Needs a fluent speaker to check each language, so Dean decides whether and which.
+- [ ] **AI listening to children read.** The best-rated reading tutor (Amira) listens to children read, but browser speech recognition only runs on the device on desktop Chrome, general recognisers mishear slow sounding-out, and US COPPA rules count children's voiceprints as personal information from 2026. RESEARCH §8 says not recommended. Dean can ask for an on-device-only experiment later; until then "Read it to me" (#70) records without judging.
 
 ## Done
 
