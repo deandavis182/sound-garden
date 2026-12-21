@@ -363,13 +363,53 @@ let T=null;
 try{window.claude?.use?.('tts')?.then(t=>{T=t}).catch(()=>{})}catch(e){}
 const SY=window.speechSynthesis;
 let voice=null;
-const pick=()=>{try{const v=SY.getVoices();voice=v.find(x=>/^en[-_](US|GB|AU)/i.test(x.lang)&&/samantha|karen|female|google us|natural/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+// The tablet's own voice is the fallback. Prefer its most natural English voice (Apple's Enhanced and Premium voices,
+// Microsoft's Natural ones), never a novelty voice, and leave the pitch alone (a raised pitch sounds more robotic).
+const ODD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|espeak|mbrola/i;
+const vScore=x=>(/enhanced|premium|natural|neural/i.test(x.name)?10:0)+(/^en[-_](US|GB)/i.test(x.lang)?3:/^en[-_](AU|CA|IE|NZ)/i.test(x.lang)?2:0)+(/samantha|ava|allison|susan|serena|karen|moira|tessa|kate|aria|jenny|libby|sonia|zira|google (us|uk) english/i.test(x.name)?4:0)-(ODD.test(x.name)?50:0);
+const pick=()=>{try{const v=SY.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.sort((a,b)=>vScore(b)-vScore(a))[0]||null}catch(e){}};
 if(SY){pick();SY.onvoiceschanged=pick}
-const web=(t,rate,replace)=>new Promise(res=>{if(!SY){res();return}try{if(replace)SY.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1.1;u.onend=u.onerror=()=>res();SY.speak(u)}catch(e){res()}});
+const web=(t,rate,replace)=>new Promise(res=>{if(!SY){res();return}try{if(replace)SY.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1;u.onend=u.onerror=()=>res();SY.speak(u)}catch(e){res()}});
 const soft=e=>e&&['not_granted','rate_limited','busy','unavailable'].includes(e.code);
-const say=(t,rate=.9)=>T?T.speak(t,{rate,language:'en'}).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,true)}):web(t,rate,true);
-const add=(t,rate=.9)=>T?T.add([{text:t,rate,language:'en'}]).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,false)}):web(t,rate,false);
-const hush=()=>{try{T?.stop()}catch(e){}try{SY?.cancel()}catch(e){}};
+// ================= natural voice: ready-made clips for what the app says =================
+// Everything the app says aloud (prompts, praise, words, sentences, stories) has a clip in voice/, made ahead of time
+// with an open AI voice by tools/make-voice.py (see voice/SOURCES.md). Clips sound like a person and say every word
+// the same way on every tablet. The tablet's own voice is used only for a phrase with no clip (a reader's name) or
+// when a clip can't load. Clips are named by a hash of their text (vKey), so a changed line gets a new clip.
+const VC={have:null,buf:new Map(),src:null,gen:0,miss:new Set()};
+// The text a clip says: spaces tidied, a full stop or ! at the end dropped (so "cat", "cat." and "cat!" share one clip)
+const vKey=t=>String(t).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim().replace(/[.!]+$/,'').trim();
+const vHash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+// A line is said as its sentences, one clip each; an array is said part by part (a word dropped into a prompt)
+const vParts=t=>(Array.isArray(t)?t:[t]).flatMap(x=>String(x).split(/(?<=[.!?][”"]?)\s+(?=\S)/)).map(s=>s.trim()).filter(s=>/[a-z0-9]/i.test(s));
+const vReady=fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{VC.have=new Set(j&&j.clips||[])}).catch(()=>{VC.have=new Set()});
+const vHas=p=>!!VC.have&&VC.have.has(vHash(vKey(p)));
+function vLoad(p){
+  const h=vHash(vKey(p));
+  if(VC.buf.has(h))return VC.buf.get(h);
+  const pr=until(vReady,1500).then(()=>{if(!VC.have||!VC.have.has(h)){VC.miss.add(vKey(p));return null}
+    if(!ctx())return null;
+    return until(fetch('voice/'+h+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&decodeP(b)),4000)})
+    .then(b=>{if(!b)VC.buf.delete(h);return b||null},()=>{VC.buf.delete(h);return null});
+  VC.buf.set(h,pr);if(VC.buf.size>300)VC.buf.delete(VC.buf.keys().next().value);
+  return pr;
+}
+const vPlay=b=>new Promise(res=>{try{const c=ctx(),s=c.createBufferSource();s.buffer=b;s.connect(AU.mix);s.onended=()=>{if(VC.src===s)VC.src=null;res()};VC.src=s;s.start()}catch(e){res()}});
+// the tablet's own voice, for a phrase with no clip
+const dev=(t,rate)=>T?T.speak(t,{rate,language:'en'}).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,false)}):web(t,rate,false);
+let vTail=Promise.resolve();
+function speak(t,rate,queue){
+  if(!queue)hush();
+  const g=VC.gen,ps=vParts(t),loads=ps.map(vLoad);
+  const run=async()=>{for(let i=0;i<ps.length;i++){if(g!==VC.gen)return;const b=await loads[i];if(g!==VC.gen)return;if(b)await vPlay(b);else await dev(ps[i],rate)}};
+  const p=queue?vTail.then(run,run):run();
+  vTail=p.catch(()=>{});return p;
+}
+const say=(t,rate=.9)=>speak(t,rate,false);
+const add=(t,rate=.9)=>speak(t,rate,true);
+const hush=()=>{VC.gen++;try{VC.src?.stop()}catch(e){}VC.src=null;try{T?.stop()}catch(e){}try{SY?.cancel()}catch(e){}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ================= letter sounds: built-in recordings, held by looping =================
@@ -1004,7 +1044,7 @@ function lessonDone(){
     <p class="hint">That's today's lesson. Come back tomorrow to grow more flowers.</p>
     <div class="ctl"><button class="go big" id="gm">Back to the garden</button></div></div></div>`;
   wireBack(menu);document.getElementById('gm').onclick=menu;
-  petals(document.querySelector('.bigf'));say(K.track==='sprouts'?`Amazing! You read ${words} words today!`:'Great listening! Well done!');
+  petals(document.querySelector('.bigf'));say(K.track==='sprouts'?['Amazing!','You read',words,'words today!']:'Great listening! Well done!');
 }
 
 // ================= slide-to-blend engine =================
@@ -1041,7 +1081,7 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}${famAddCard()}</div>
   ${bkFlash?`<p class="bkmsg" role="status">${esc(bkFlash)}</p>`:''}<div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span id="offst"${offLine()?'':' hidden'}>${offLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:calc(16px*var(--ts))">Record your own</button><button id="bkb" style="min-height:48px;font-size:calc(16px*var(--ts))">Back up or move progress</button><button id="eab" style="min-height:48px;font-size:calc(16px*var(--ts))">Easier to read</button>${offStandalone()?'':'<button id="instb" style="min-height:48px;font-size:calc(16px*var(--ts))">📲 Add to home screen</button>'}<span id="instt" role="status"></span><button id="mailb" style="min-height:48px;font-size:calc(16px*var(--ts))">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
+   <span id="sndst">${sndLine()}</span><span id="offst"${offLine()?'':' hidden'}>${offLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><span>Voice: Kokoro, an open-source AI voice (not a real person)</span><button id="recb" style="min-height:48px;font-size:calc(16px*var(--ts))">Record your own</button><button id="bkb" style="min-height:48px;font-size:calc(16px*var(--ts))">Back up or move progress</button><button id="eab" style="min-height:48px;font-size:calc(16px*var(--ts))">Easier to read</button>${offStandalone()?'':'<button id="instb" style="min-height:48px;font-size:calc(16px*var(--ts))">📲 Add to home screen</button>'}<span id="instt" role="status"></span><button id="mailb" style="min-height:48px;font-size:calc(16px*var(--ts))">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();bkFlash='';K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
@@ -1973,7 +2013,7 @@ function spell(){
       miss++;anyMiss=true;mark('u',us[pos],false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       busy=true;const live=me();
       await tapSound(c);if(!live()){busy=false;return}
-      await say(isEnd(us[pos])?`The ending in ${w} says`:`The ${which()} sound in ${w} is`,.9);if(live())await tapSound(us[pos]);
+      await say(isEnd(us[pos])?['The ending in',w,'says']:[`The ${which()} sound in`,w,'is'],.9);if(live())await tapSound(us[pos]);
       if(miss>=2)[...app.querySelectorAll('[data-c]')].find(x=>sid(x.dataset.c)===sid(us[pos])&&!x.classList.contains('used'))?.classList.add('hintme');
       busy=false;
     }
@@ -2099,7 +2139,7 @@ function chain(){
       // name the sound that's needed straight away (RESEARCH 4: immediate, specific feedback)
       miss++;anyMiss=true;mark('u',want,false);shake(b);busy=true;const live=me();
       await tapSound(x);if(!live()){busy=false;return}
-      await say(`The ${chainPos(d,us.length)} sound in ${to()} is`,.9);if(live())await tapSound(want);
+      await say([`The ${chainPos(d,us.length)} sound in`,to(),'is'],.9);if(live())await tapSound(want);
       if(miss>=2)tl.querySelector(`[data-c="${CSS.escape(want)}"]`)?.classList.add('hintme');
       busy=false;
     }
@@ -2533,7 +2573,7 @@ function heart(){
     find.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{
       if(got)return;const o=b.dataset.o;
       if(o===w){got=true;b.classList.add('on','pop');mark('w','heart:'+w,miss===0);grow();petals(b);await say(`${spoken}! ${praise()}`,.85);ready()}
-      else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await say(`That says ${SIGHT[o]||o}.`,.85);
+      else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await say(['That says',SIGHT[o]||o],.85);
         if(miss>=2)find.querySelector(`[data-o="${CSS.escape(w)}"]`)?.classList.add('hintme');await ask()}
     });
   };
@@ -2911,6 +2951,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     ch.port1.onmessage=e=>{const d=e.data||{};OFF.state=d.ok===d.of?'ready':'part';offShow()};
     const fonts=performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
     reg.active.postMessage({type:'save-sounds',urls,fonts},[ch.port2]);
+    // then the natural voice's clips, quietly in the background (see sw.js)
+    vReady.then(()=>{if(VC.have&&VC.have.size)reg.active.postMessage({type:'save-voice',urls:[...VC.have].map(h=>'voice/'+h+'.mp3')})});
   }).catch(()=>{OFF.state='';offShow()});
 }
 // Ask the browser to keep this tablet's progress (granted quietly for home-screen apps; never shows a prompt there)
@@ -3000,13 +3042,16 @@ S.kids.forEach(lsGrow);
 const lsSentences=text=>{const toks=text.split(' '),out=[];let cur=[];toks.forEach((t,i)=>{cur.push(i);if(/[.!?][”"]?$/.test(t)){out.push(cur);cur=[]}});if(cur.length)out.push(cur);return out};
 // Speak one sentence and call on(i) as each word is spoken. Uses the voice's word boundaries where it gives them
 // (most tablets); otherwise each word is lit for a time that follows its syllables and the pauses after commas.
-function lsSpeak(toks,rate,on){
+// A ready-made clip (see vLoad) gives no word boundaries, so the words are timed the same way, stretched to the clip.
+async function lsSpeak(toks,rate,on){
   const text=toks.join(' '),starts=[];let c=0;toks.forEach(t=>{starts.push(c);c+=t.length+1});
   let bound=false;const timers=[];
   const syl=t=>Math.max(1,(lsBare(t).match(/[aeiouy]+/g)||[]).length)+(/[,;:—]$/.test(t)?1.2:/[.!?][”"]?$/.test(t)?.6:0);
-  const clock=()=>{let acc=0;const per=.27/rate;toks.forEach((t,i)=>{timers.push(setTimeout(()=>{if(!bound)on(i)},acc*1000));acc+=syl(t)*per})};
+  const clock=(per=.27/rate)=>{let acc=0;toks.forEach((t,i)=>{timers.push(setTimeout(()=>{if(!bound)on(i)},acc*1000));acc+=syl(t)*per})};
   const stop=()=>timers.forEach(clearTimeout);
-  if(!T&&SY)return new Promise(res=>{try{SY.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1.1;
+  if(vHas(text)){hush();const g=VC.gen,b=await vLoad(text);if(g!==VC.gen)return;
+    if(b){const n=toks.reduce((a,t)=>a+syl(t),0)-.6;clock(b.duration*.93/Math.max(1,n));await vPlay(b);stop();return}}
+  if(!T&&SY)return new Promise(res=>{try{SY.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1;
     let begun=false,ended=false;u.onstart=()=>{if(!begun&&!ended){begun=true;clock()}};
     u.onboundary=e=>{if(e.name&&e.name!=='word')return;bound=true;let i=0;while(i+1<starts.length&&starts[i+1]<=e.charIndex)i++;on(i)};
     u.onend=u.onerror=()=>{ended=true;stop();res()};SY.speak(u);setTimeout(()=>{if(!begun&&!ended){begun=true;clock()}},700)}catch(e){stop();res()}});
@@ -3092,6 +3137,49 @@ function listenEnd(s,run){
 function lsProgress(k){const m=k.listen&&typeof k.listen==='object'?k.listen:{},heard=LISTEN.filter(s=>+m[s.id]>0),n=heard.reduce((a,s)=>a+(+m[s.id]),0);
   return heard.length?`<p class="stats">🎧 Listen and learn: heard <b>${heard.length} of ${LISTEN.length}</b> stories (${n} time${n===1?'':'s'}): ${heard.map(s=>esc(s.t)).join(', ')}. The app reads these aloud, so they are not counted in words read.</p>`:''}
 /* == end listen and learn == */
+
+// Every line the app can say, for tools/make-voice.py: run soundgardenVoiceLines() in the page. Returns
+// {lines: the phrases to make clips for (vKey text), words: {word: its sound units} for the pronunciation check}.
+// Lines come from the word lists, sentences and stories, the prompts written in say() and add() calls in this
+// script, and the prompts that drop a word into a sentence (each listed below with the words it can take).
+function soundgardenVoiceLines(){
+  const L=new Map(),put=t=>vParts(t).forEach(p=>{const k=vKey(p);if(k&&!L.has(k))L.set(k,p)}),words={};
+  // read: a word a child reads (its sounds are checked against how the voice says it); pictures and examples aren't
+  const word=(w,read=true)=>{w=String(w).toLowerCase().replace(/[^a-z']/g,'');if(!w)return;put(SIGHT[w]||w);if(read&&!TRICKY[w]&&/^[a-z]+$/.test(w)&&wordLevel(w)<=MAXL.sprouts)words[w]=units(w)};
+  const toks=t=>t.split(/\s+/).forEach(word);
+  // prompts written in the code: string literals inside say(...) and add(...) (not classList.add)
+  const src=[...document.scripts].map(x=>x.textContent).join('\n');
+  for(const m of src.matchAll(/(?<![.\w$])(?:say|add)\(/g)){let d=0,i=m.index+m[0].length-1,a='';
+    for(;i<src.length;i++){const ch=src[i];if(ch==='(')d++;else if(ch===')'&&!--d)break;a+=ch}
+    for(const q of a.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`/g)){const t=(q[1]??q[2]??q[3]).replace(/\\'/g,"'");
+      if(q[3]!==undefined)vParts(t).filter(x=>!x.includes('${')).forEach(put);else if(!/^[a-z]+$/.test(t)||t==='and')put(t)}}
+  [PRAISE,TRY,EAR_YES].forEach(a=>a.forEach(put));
+  // words, sentences, stories and books
+  WORDS.forEach(x=>word(x.w));Object.keys(TRICKY).forEach(word);
+  Object.keys(SYL).forEach(w=>{word(w);const ss=sylUnits(w);sylSay(w).forEach((x,j)=>{if(!x)return;put(x);if(ss.length>1&&ss[j]&&/^[a-z]+$/.test(x)&&!words[x]&&wordLevel(w)<=MAXL.sprouts)words[x]=ss[j]})});
+  SENT.forEach(x=>{put(x.s);toks(x.s)});
+  STORIES.forEach(s=>{s.pages.forEach(([t])=>{put(t);toks(t)});if(s.q){put(s.q[0]);put(s.q[1][1]);put(s.q[2][1])}(s.talk||[]).forEach(put)});
+  // games: chains, rhyme, beats, letter cards and names, team keys, endings
+  CHAINS.forEach(c=>c.forEach((w,i)=>{word(w);put(`Change ${w}`);put(`to ${w}`);if(!i)put(`This is ${w}.`);if(i)put(`${c[i-1]}, ${w}.`)}));
+  ['first','second','third','fourth','middle','last','next'].forEach(x=>put(`The ${x} sound in`));
+  RHYME.forEach(r=>r.forEach(([w])=>word(w,0)));BEATS.forEach(([w,,ps])=>{word(w,0);ps.forEach(put)});['One beat!','Two beats!','Three beats!','They rhyme! They sound the same at the end.',"They don't rhyme."].forEach(put);
+  SEEDS.forEach(s=>{word(s[3],0);put(`That's a ${s[3]}.`)});LIST.forEach(x=>word(x[1],0));
+  Object.values(TEAMW).forEach(w=>{word(w,0);put(`like ${w}`)});[...Object.values(PG_EG),...Object.values(ED_EG)].forEach(w=>word(w,0));
+  const and=ls=>ls.length>2?ls.slice(0,-1).join(', ')+' and '+ls[ls.length-1]:ls.join(' and ');
+  Object.keys(TEAMW).forEach(t=>put(`${and(t.split(''))} team up!`));['two','three'].forEach(n=>put(`They stay as ${n} sounds.`));
+  ABC.forEach(c=>{put(`This is ${c.toUpperCase()}.`);put(c.toUpperCase())});
+  for(let l=1;l<=MAXL.sprouts;l++)['book','story'].forEach(b=>put(`This ${b} opens at level ${l}. Keep reading!`));
+  for(let n=1;n<=100;n++)put(String(n));
+  // listen and learn: read a sentence at a time; words to know
+  LISTEN.forEach(s=>{s.pages.forEach(([t])=>{const ws=t.split(' ');lsSentences(t).forEach(z=>put(z.map(i=>ws[i]).join(' ')));ws.forEach(x=>put(x.replace(/[“”"—,.!?;:]/g,'')))});
+    s.vocab.forEach(v=>put(lsExplain(s,v)));(s.talk||[]).forEach(put)});
+  return{lines:[...L.values()],words};
+}
+window.soundgardenVoiceLines=soundgardenVoiceLines;
+// the phrases said since the page opened that had no clip (said by the tablet's own voice), for checking
+window.soundgardenVoiceMisses=()=>[...VC.miss];
+// the clip file for a line (for tools and checks)
+window.soundgardenVoiceFile=t=>'voice/'+vHash(vKey(t))+'.mp3';
 
 const ACT={ends,keys,blend,build,spell,chain,read,heart,warm,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});

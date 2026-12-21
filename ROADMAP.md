@@ -10,7 +10,7 @@ Rules for this list:
 - Public suggestions only get added after Dean labels the issue `approved` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Keep the twins' current path (CVC words → digraphs → adjacent consonants → vowel teams) ahead of later-grade features.
 
-Last updated: 2026-12-19 (plural -s that says z; Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
+Last updated: 2026-12-21 (a natural voice; plural -s that says z; Level 10 two-syllable words and endings; Level 9 alternative spellings; Level 8 split digraphs; listen and learn; learn-about books; word chains; works offline; Seedlings rhyme and syllable games; dictation, letter tracing, any family and in-app recording done; builds now go through the staging branch)
 
 ## Up next (ranked)
 
@@ -40,6 +40,7 @@ Last updated: 2026-12-19 (plural -s that says z; Level 10 two-syllable words and
 24. [x] **Two-syllable words and endings.** -s, -ed, -ing, compound words (sunset, picnic). *Why:* morphology and multisyllable reading, RESEARCH §5–6. [#18](https://github.com/deandavis182/sound-garden/issues/18)
 25. [x] **Listen and learn.** Read-aloud stories above decoding level with word highlighting, for older kids. *Why:* vocabulary and comprehension, RESEARCH §1 and §5. [#25](https://github.com/deandavis182/sound-garden/issues/25)
 26. [x] **Plural -s that says z.** A small step for *-s* saying /z/ (*dogs, beds, pens*) alongside /s/ (*cats*), with words, sentences and a teaching moment. Requested by Dean. *Why:* children meet it in their first books; RESEARCH §2.5, §5–6. [#64](https://github.com/deandavis182/sound-garden/issues/64)
+27. [x] **A natural voice.** Everything the app says (prompts, words, sentences, stories) as ready-made clips in an open AI voice instead of the tablet's robot voice, with each reading word checked against its sounds. Requested by Dean. *Why:* the model must say each word the way its sounds say it, RESEARCH §1 and §8. [#79](https://github.com/deandavis182/sound-garden/issues/79)
 
 ## Needs Dean
 
@@ -52,6 +53,8 @@ These need a decision or something only Dean can do. The daily run skips them an
 - [ ] **Feedback without a GitHub account.** Public feedback currently needs a free GitHub account. A simple form (for example a Google Form or a no-cost form service) could feed the same review step if Dean wants it.
 
 ## Done
+
+- 2026-12-21: A natural voice (#79). Everything the app says now plays a ready-made clip made with Kokoro, an open-source AI voice (Apache 2.0, stock American voice, no account or cost), instead of the tablet's own text-to-speech: 2,568 clips covering prompts, praise, every word, sentence and story, story questions, listen-and-learn stories and their words to know. Before a clip is made, each of the 587 words a child reads is checked against its phonics sounds; all matched, and made-up syllables (*lin* in *lin|ger*) and *an* said alone are said from their sounds. *read* is said "red" where it should be, and a letter on its own is said as its name. Listen-and-learn still lights each word, timed to the clip. The tablet's voice is only a fallback now (a reader's name, or a clip that can't load), it prefers the tablet's most natural voice, and it no longer raises the pitch. Clips save for use offline in the background. The grown-ups box says the voice is AI. `tools/voice-lines.cjs` and `tools/make-voice.py` remake the clips after any change to what the app says (see CLAUDE.md). Saved progress is untouched; the offline cache version is bumped.
 
 - 2026-12-19: Plural -s that says z (#64). The ending -s is taught at level 5 with both its sounds: s as in *cats* and z as in *dogs*. The app works out which from the sound before it (z after b d g l m n ng r v and after vowel teams, as in *trees* and *fries*), so blending *dogs* says d-o-g-z, and the s tile in Build a word and Say it, spell it plays z for those words. Ten new level 5 words (dogs, beds, pens, bugs, hills, hens, legs, drums, bells, pigs) and three more with s (hats, caps, nuts), plus five sentences (*the cats nap on the beds*). A new "🐕 What does s say?" activity opens the first time with *cats* and *dogs* side by side, then asks s or z; it is one lesson step from level 5 (at level 10 it also asks about -ed). The ending -s is outlined in orange like -ing and -ed. `soundgardenCheck()` now knows which sound each -s says, and keeps out *as* and *his*. The progress page shows "s says z" as a level 5 sound. Saved progress loads unchanged (a reader gains `endsS` once they have seen the cats-and-dogs screen); the offline cache version is bumped.
 

@@ -29,3 +29,12 @@ Each ROADMAP.md item links a GitHub issue labelled `roadmap`. ROADMAP.md on `mai
 ## Checking a change
 
 Open `index.html` in a headless browser (for example Playwright with Chromium), go through the changed screens at tablet size, and check the console has no errors. Also check that every word in `WORDS`, `SENT` and `STORIES` passes the level rule: run `soundgardenCheck()` in the page (for example with Playwright's `page.evaluate`). It must return `[]`; anything else lists the word, where it is and which sound or pattern is untaught.
+
+## The voice
+
+Everything the app says has a ready-made clip in `voice/` (Kokoro, an open AI voice; see `voice/SOURCES.md`). The tablet's own voice is only a fallback, so a new or changed line without a clip sounds robotic. After changing anything the app says (word lists, sentences, stories, questions, or the text in a `say()` or `add()` call), remake the clips in the same PR:
+
+    node tools/voice-lines.cjs > /tmp/voice-lines.json
+    python3 tools/make-voice.py /tmp/voice-lines.json
+
+Setup steps are at the top of `tools/make-voice.py`. It checks each word a child reads against its phonics sounds and stops if a word has no pronunciation (add it to `FIX`). A prompt that drops a word into a sentence needs its lines listed in `soundgardenVoiceLines()`, or pass the parts as an array (`say(['The ending in', w, 'says'])`). In the page, `soundgardenVoiceMisses()` lists anything said so far with no clip.
