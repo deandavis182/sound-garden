@@ -84,6 +84,10 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .pic{font-size:clamp(72px,15vh,140px);line-height:1;min-height:1.1em;display:grid;place-items:center}
 .word{display:flex;gap:clamp(8px,2vw,20px);justify-content:center}
 /* level 10: the break between syllables (sun|set) and the ending (-ing, -ed), in tiles and slots */
+.rvitem{min-height:clamp(110px,18vw,160px);display:grid;place-items:center}
+.rvw{font-size:clamp(64px,11vw,110px);font-weight:700;background:var(--tile);border-radius:24px;box-shadow:0 6px 0 var(--line);padding:4px clamp(20px,4vw,40px);display:flex;align-items:center;gap:12px}
+.rvh{font-size:.4em}
+.rvdots{display:flex;gap:10px}.rvdots i{width:16px;height:16px;border-radius:50%;background:var(--line)}.rvdots i.d{background:#43a047}.rvdots i.c{background:#ffb703}
 .sylg{flex:0 0 auto;width:0;align-self:stretch;border-left:5px dotted var(--team);margin:0 clamp(4px,1.4vw,14px);opacity:.75}
 .word.long{gap:clamp(5px,1.1vw,12px)}.word.long .lt{min-width:clamp(54px,8.6vw,100px);font-size:clamp(46px,8vw,96px);height:clamp(78px,13vw,136px);padding:0 6px;border-radius:18px}
 .slots.long{gap:8px}.slots.long .slot{min-width:clamp(54px,8.4vw,96px);font-size:clamp(44px,7.6vw,86px);padding:0 4px;border-radius:18px}
@@ -363,13 +367,53 @@ let T=null;
 try{window.claude?.use?.('tts')?.then(t=>{T=t}).catch(()=>{})}catch(e){}
 const SY=window.speechSynthesis;
 let voice=null;
-const pick=()=>{try{const v=SY.getVoices();voice=v.find(x=>/^en[-_](US|GB|AU)/i.test(x.lang)&&/samantha|karen|female|google us|natural/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+// The tablet's own voice is the fallback. Prefer its most natural English voice (Apple's Enhanced and Premium voices,
+// Microsoft's Natural ones), never a novelty voice, and leave the pitch alone (a raised pitch sounds more robotic).
+const ODD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|junior|ralph|fred|kathy|princess|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|espeak|mbrola/i;
+const vScore=x=>(/enhanced|premium|natural|neural/i.test(x.name)?10:0)+(/^en[-_](US|GB)/i.test(x.lang)?3:/^en[-_](AU|CA|IE|NZ)/i.test(x.lang)?2:0)+(/samantha|ava|allison|susan|serena|karen|moira|tessa|kate|aria|jenny|libby|sonia|zira|google (us|uk) english/i.test(x.name)?4:0)-(ODD.test(x.name)?50:0);
+const pick=()=>{try{const v=SY.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.sort((a,b)=>vScore(b)-vScore(a))[0]||null}catch(e){}};
 if(SY){pick();SY.onvoiceschanged=pick}
-const web=(t,rate,replace)=>new Promise(res=>{if(!SY){res();return}try{if(replace)SY.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1.1;u.onend=u.onerror=()=>res();SY.speak(u)}catch(e){res()}});
+const web=(t,rate,replace)=>new Promise(res=>{if(!SY){res();return}try{if(replace)SY.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1;u.onend=u.onerror=()=>res();SY.speak(u)}catch(e){res()}});
 const soft=e=>e&&['not_granted','rate_limited','busy','unavailable'].includes(e.code);
-const say=(t,rate=.9)=>T?T.speak(t,{rate,language:'en'}).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,true)}):web(t,rate,true);
-const add=(t,rate=.9)=>T?T.add([{text:t,rate,language:'en'}]).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,false)}):web(t,rate,false);
-const hush=()=>{try{T?.stop()}catch(e){}try{SY?.cancel()}catch(e){}};
+// ================= natural voice: ready-made clips for what the app says =================
+// Everything the app says aloud (prompts, praise, words, sentences, stories) has a clip in voice/, made ahead of time
+// with an open AI voice by tools/make-voice.py (see voice/SOURCES.md). Clips sound like a person and say every word
+// the same way on every tablet. The tablet's own voice is used only for a phrase with no clip (a reader's name) or
+// when a clip can't load. Clips are named by a hash of their text (vKey), so a changed line gets a new clip.
+const VC={have:null,buf:new Map(),src:null,gen:0,miss:new Set()};
+// The text a clip says: spaces tidied, a full stop or ! at the end dropped (so "cat", "cat." and "cat!" share one clip)
+const vKey=t=>String(t).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim().replace(/[.!]+$/,'').trim();
+const vHash=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+// A line is said as its sentences, one clip each; an array is said part by part (a word dropped into a prompt)
+const vParts=t=>(Array.isArray(t)?t:[t]).flatMap(x=>String(x).split(/(?<=[.!?][”"]?)\s+(?=\S)/)).map(s=>s.trim()).filter(s=>/[a-z0-9]/i.test(s));
+const vReady=fetch('voice/index.json').then(r=>r.ok?r.json():null).then(j=>{VC.have=new Set(j&&j.clips||[])}).catch(()=>{VC.have=new Set()});
+const vHas=p=>!!VC.have&&VC.have.has(vHash(vKey(p)));
+function vLoad(p){
+  const h=vHash(vKey(p));
+  if(VC.buf.has(h))return VC.buf.get(h);
+  const pr=until(vReady,1500).then(()=>{if(!VC.have||!VC.have.has(h)){VC.miss.add(vKey(p));return null}
+    if(!ctx())return null;
+    return until(fetch('voice/'+h+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&decodeP(b)),4000)})
+    .then(b=>{if(!b)VC.buf.delete(h);return b||null},()=>{VC.buf.delete(h);return null});
+  VC.buf.set(h,pr);if(VC.buf.size>300)VC.buf.delete(VC.buf.keys().next().value);
+  return pr;
+}
+const vPlay=b=>new Promise(res=>{try{const c=ctx(),s=c.createBufferSource();s.buffer=b;s.connect(AU.mix);s.onended=()=>{if(VC.src===s)VC.src=null;res()};VC.src=s;s.start()}catch(e){res()}});
+// the tablet's own voice, for a phrase with no clip
+const dev=(t,rate)=>T?T.speak(t,{rate,language:'en'}).catch(e=>{if(e?.code==='not_granted')T=null;if(soft(e))return web(t,rate,false)}):web(t,rate,false);
+let vTail=Promise.resolve();
+function speak(t,rate,queue){
+  if(!queue)hush();
+  const g=VC.gen,ps=vParts(t),loads=ps.map(vLoad);
+  const run=async()=>{for(let i=0;i<ps.length;i++){if(g!==VC.gen)return;const b=await loads[i];if(g!==VC.gen)return;if(b)await vPlay(b);else await dev(ps[i],rate)}};
+  const p=queue?vTail.then(run,run):run();
+  vTail=p.catch(()=>{});return p;
+}
+const say=(t,rate=.9)=>speak(t,rate,false);
+const add=(t,rate=.9)=>speak(t,rate,true);
+const hush=()=>{VC.gen++;try{VC.src?.stop()}catch(e){}VC.src=null;try{T?.stop()}catch(e){}try{SY?.cancel()}catch(e){}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ================= letter sounds: built-in recordings, held by looping =================
@@ -885,7 +929,7 @@ const KEY='soundgarden.v1';
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[]});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Easier to read settings (roadmap #23): text size, font, letter spacing and less motion. Saved per device under their own
 // key (not in soundgarden.v1), so a backup moved to another tablet doesn't change how that tablet looks.
@@ -913,12 +957,33 @@ const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // practice tracking: kind 'u' (sounds) or 'w' (words); [right, wrong]
-const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;save()};
+const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);save()};
+// ---- spaced review across days (roadmap #68, RESEARCH 4) ----
+// Beside the right/wrong counts, each sound and word keeps k.sr['u:a'] or k.sr['w:cat'] =
+// [day it was last got right when due (0 after a miss), step, days it was got right on, last such day].
+// It comes back SR_GAP[step] days later. Got right when due, it moves a step on; a miss sends it back to the start
+// and makes it due straight away. Right on SR_SECURE different days counts as secure. Days are the tablet's local days.
+// An item met before this was added (counts but no date) is due. Sentences and stories keep no dates.
+const SR_GAP=[1,3,7,14,28],SR_SECURE=4;
+const srToday=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const srKeep=(kind,key)=>kind==='u'||(kind==='w'&&!key.includes(' ')&&!key.startsWith('story:'));
+function srMark(k,kind,key,ok){
+  if(!srKeep(kind,key))return;const m=k.sr||(k.sr={}),id=kind+':'+key,t=srToday();let v=m[id];
+  if(!ok){m[id]=v?[0,0,v[2],v[3]]:[0,0,0,0];return}
+  if(!v)v=m[id]=[t,0,0,0];
+  else if(!v[0])v[0]=t;
+  else if(t>=v[0]+SR_GAP[v[1]]){v[1]=Math.min(v[1]+1,SR_GAP.length-1);v[0]=t}
+  if(v[3]<t){v[2]++;v[3]=t}
+}
+const srMet=(k,kind,key)=>!!((k.sr||{})[kind+':'+key]||(k.st[kind]||{})[key]);
+// due: met, and never dated, just missed, or its gap has passed
+const srDue=(k,kind,key)=>{const v=(k.sr||{})[kind+':'+key];if(!v)return!!(k.st[kind]||{})[key];return!v[0]||srToday()>=v[0]+SR_GAP[v[1]]};
+const srSecure=(k,kind,key)=>{const v=(k.sr||{})[kind+':'+key];return!!v&&v[0]>0&&v[2]>=SR_SECURE};
 const recent=[];
 // weighted pick: missed items come back more often, mastered ones less, newest level a little more, no quick repeats
 function wpick(arr,kind,keyf,lvf){
   const m=K.st[kind]||{};let tot=0;
-  const ws=arr.map(x=>{const k=keyf(x),[r,w]=m[k]||[0,0];let v=Math.max(.25,1+w*1.5-r*.3);if(lvf&&lvf(x)===K.level&&K.level>1)v*=1.6;if(recent.includes(k))v*=.05;tot+=v;return v});
+  const ws=arr.map(x=>{const k=keyf(x),[r,w]=m[k]||[0,0];let v=Math.max(.25,1+w*1.5-r*.3);if(srDue(K,kind,k))v*=1.5;if(lvf&&lvf(x)===K.level&&K.level>1)v*=1.6;if(recent.includes(k))v*=.05;tot+=v;return v});
   let t=Math.random()*tot;for(let i=0;i<arr.length;i++){t-=ws[i];if(t<=0){const k=keyf(arr[i]);recent.unshift(k);recent.length=Math.min(recent.length,3);return arr[i]}}
   return arr[arr.length-1];
 }
@@ -993,6 +1058,8 @@ function startLesson(){
   // level 5 and up: one "What does the ending say?" turn after blending (-s, and -ed at level 10), in place of one Sound
   // hunt turn, so the lesson keeps its length
   if(K.track==='sprouts'&&K.level>=5){plan.find(x=>x[0]==='warm')[1]--;plan.splice(plan.findIndex(x=>x[0]==='blend')+1,0,['ends',1])}
+  // Reading words: the warm-up starts with "Say it first", what is due for review, in place of one Sound hunt turn (roadmap #68)
+  if(K.track==='sprouts'){const i=plan.findIndex(x=>x[0]==='warm');if(i>=0){if(plan[i][1]>1)plan[i][1]--;plan.splice(i,0,['review',1])}}
   L={plan,si:0,k:0,words:0};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
 function advance(){if(!L)return;L.k++;if(L.k>=L.plan[L.si][1]){L.si++;L.k=0}if(L.si>=L.plan.length){lessonDone();return}ACT[L.plan[L.si][0]]()}
 function lessonDone(){
@@ -1004,7 +1071,7 @@ function lessonDone(){
     <p class="hint">That's today's lesson. Come back tomorrow to grow more flowers.</p>
     <div class="ctl"><button class="go big" id="gm">Back to the garden</button></div></div></div>`;
   wireBack(menu);document.getElementById('gm').onclick=menu;
-  petals(document.querySelector('.bigf'));say(K.track==='sprouts'?`Amazing! You read ${words} words today!`:'Great listening! Well done!');
+  petals(document.querySelector('.bigf'));say(K.track==='sprouts'?['Amazing!','You read',words,'words today!']:'Great listening! Well done!');
 }
 
 // ================= slide-to-blend engine =================
@@ -1041,7 +1108,7 @@ function home(edit=-1){
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}${famAddCard()}</div>
   ${bkFlash?`<p class="bkmsg" role="status">${esc(bkFlash)}</p>`:''}<div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
-   <span id="sndst">${sndLine()}</span><span id="offst"${offLine()?'':' hidden'}>${offLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><button id="recb" style="min-height:48px;font-size:calc(16px*var(--ts))">Record your own</button><button id="bkb" style="min-height:48px;font-size:calc(16px*var(--ts))">Back up or move progress</button><button id="eab" style="min-height:48px;font-size:calc(16px*var(--ts))">Easier to read</button>${offStandalone()?'':'<button id="instb" style="min-height:48px;font-size:calc(16px*var(--ts))">📲 Add to home screen</button>'}<span id="instt" role="status"></span><button id="mailb" style="min-height:48px;font-size:calc(16px*var(--ts))">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
+   <span id="sndst">${sndLine()}</span><span id="offst"${offLine()?'':' hidden'}>${offLine()}</span><span>Phonics sounds: Phonicademy (phonicademy.com)</span><span>Voice: Kokoro, an open-source AI voice (not a real person)</span><button id="recb" style="min-height:48px;font-size:calc(16px*var(--ts))">Record your own</button><button id="bkb" style="min-height:48px;font-size:calc(16px*var(--ts))">Back up or move progress</button><button id="eab" style="min-height:48px;font-size:calc(16px*var(--ts))">Easier to read</button>${offStandalone()?'':'<button id="instb" style="min-height:48px;font-size:calc(16px*var(--ts))">📲 Add to home screen</button>'}<span id="instt" role="status"></span><button id="mailb" style="min-height:48px;font-size:calc(16px*var(--ts))">Ideas or problems? Email us</button><span id="mailt"></span></div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ctx();bkFlash='';K=S.kids[+b.dataset.play];if(!started)started=Date.now();say(famHi(K));menu()});
   app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>home(+b.dataset.ren));
   document.getElementById('recb').onclick=recScreen;
@@ -1365,7 +1432,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[]});
+const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{}});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -1472,7 +1539,7 @@ function famCheck(i){
     let best=0;for(let l=1;l<=FAM_TOP;l++){if(R.res.some(r=>r[2]===l)&&score(l)>=FAM_PASS)best=l;else break}
     const sug=Math.max(1,best),known=R.res.filter(r=>r[1]).map(r=>r[0]),missed=R.res.filter(r=>!r[1]).map(r=>r[0]);
     // the check counts as practice, so sounds they missed come back a little more often in lessons
-    R.res.forEach(([u,ok])=>{const v=k.st.u[u]||(k.st.u[u]=[0,0]);v[ok?0:1]++});
+    R.res.forEach(([u,ok])=>{const v=k.st.u[u]||(k.st.u[u]=[0,0]);v[ok?0:1]++;srMark(k,'u',u,ok)});
     k.check={date:new Date().toISOString().slice(0,10),known,missed,suggested:sug};save();
     const few=score(1)<=1&&R.res.filter(r=>r[2]===1).length>=FAM_PER;
     app.innerHTML=`${head('Sound check: '+esc(k.name))}
@@ -1619,6 +1686,14 @@ function pgData(k){
   const cur=lv.length?lv[lv.length-1][1]:[];
   return{lv,all,state,known,trk,wordsMissed,stories,tales:stories.filter(s=>!s.fact),facts:stories.filter(s=>s.fact),cur,curOk:cur.filter(u=>state(u)==='ok').length};
 }
+// Spaced review (roadmap #68): what is due today and what is secure (got right on 4 or more different days)
+function pgReview(k,d){
+  const sp=k.track==='sprouts',us=d.all.filter(u=>srMet(k,'u',u)),ws=sp?srWords(k).filter(w=>srMet(k,'w',w)):[];
+  const n=(list,kind,f)=>list.filter(x=>f(k,kind,x)).length,du=n(us,'u',srDue),dw=n(ws,'w',srDue),su=n(us,'u',srSecure),sw=n(ws,'w',srSecure);
+  const both=(a,b)=>sp?`<b>${a}</b> sound${a===1?'':'s'} and <b>${b}</b> word${b===1?'':'s'}`:`<b>${a}</b> sound${a===1?'':'s'}`;
+  return`<h3>Review across days <small>spaced practice</small></h3>
+    <p>Due for review today: ${both(du,dw)}. Secure: ${both(su,sw)}.</p>
+    <p class="stats">After a child gets a sound or word right, the app brings it back after about 1, 3, 7, 14 and then 28 days${sp?', at the start of each lesson in “Say it first”, where the child says it before hearing it':''}. A miss brings it back sooner. <b>Secure</b> means got right on ${SR_SECURE} or more different days. Practice from before the app kept dates shows as due once.</p>`}
 // story books and learn-about books are counted apart on the progress page
 const NTALES=()=>STORIES.filter(s=>!s.fact).length,NFACTS=()=>STORIES.filter(s=>s.fact).length;
 const pgBooks=(k,list)=>`<ul class="pgst">${list.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`;
@@ -1678,6 +1753,7 @@ function pgScreen(i){
       ${sp?`<div><b>${k.read}</b>words read</div><div><b>${d.tales.length}<small style="font-size:calc(18px*var(--ts))"> of ${NTALES()}</small></b>stories finished</div><div><b>${d.facts.length}<small style="font-size:calc(18px*var(--ts))"> of ${NFACTS()}</small></b>learn-about books</div>`:''}
       ${tr?`<div><b>${tr}</b>letters traced</div>`:''}
     </div>
+    ${pgReview(k,d)}
     <h3>Sounds <small>by level</small></h3>
     <div class="pgkey"><span><span class="pgs ok">a<i>✓</i></span> knows it</span><span><span class="pgs tk">a<i>!</i></span> still tricky</span><span><span class="pgs try">a</span> practising</span><span><span class="pgs no">a</span> not tried yet</span></div>
     ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
@@ -1705,7 +1781,7 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…'],['listen','🎧','Listen and learn','I read, you listen']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
@@ -1973,7 +2049,7 @@ function spell(){
       miss++;anyMiss=true;mark('u',us[pos],false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       busy=true;const live=me();
       await tapSound(c);if(!live()){busy=false;return}
-      await say(isEnd(us[pos])?`The ending in ${w} says`:`The ${which()} sound in ${w} is`,.9);if(live())await tapSound(us[pos]);
+      await say(isEnd(us[pos])?['The ending in',w,'says']:[`The ${which()} sound in`,w,'is'],.9);if(live())await tapSound(us[pos]);
       if(miss>=2)[...app.querySelectorAll('[data-c]')].find(x=>sid(x.dataset.c)===sid(us[pos])&&!x.classList.contains('used'))?.classList.add('hintme');
       busy=false;
     }
@@ -2099,7 +2175,7 @@ function chain(){
       // name the sound that's needed straight away (RESEARCH 4: immediate, specific feedback)
       miss++;anyMiss=true;mark('u',want,false);shake(b);busy=true;const live=me();
       await tapSound(x);if(!live()){busy=false;return}
-      await say(`The ${chainPos(d,us.length)} sound in ${to()} is`,.9);if(live())await tapSound(want);
+      await say([`The ${chainPos(d,us.length)} sound in`,to(),'is'],.9);if(live())await tapSound(want);
       if(miss>=2)tl.querySelector(`[data-c="${CSS.escape(want)}"]`)?.classList.add('hintme');
       busy=false;
     }
@@ -2533,7 +2609,7 @@ function heart(){
     find.querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{
       if(got)return;const o=b.dataset.o;
       if(o===w){got=true;b.classList.add('on','pop');mark('w','heart:'+w,miss===0);grow();petals(b);await say(`${spoken}! ${praise()}`,.85);ready()}
-      else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await say(`That says ${SIGHT[o]||o}.`,.85);
+      else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await say(['That says',SIGHT[o]||o],.85);
         if(miss>=2)find.querySelector(`[data-o="${CSS.escape(w)}"]`)?.classList.add('hintme');await ask()}
     });
   };
@@ -2566,6 +2642,64 @@ function warm(){
     else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await tapSound(c);await say(pickR(TRY));
       if(miss>=2)app.querySelector(`[data-c="${ans}"]`)?.classList.add('hintme');await hear()}
   });
+}
+
+// ================= say it first (spaced review) =================
+// Roadmap #68, RESEARCH 4: sounds and words come back after growing gaps of days, and the child says each one
+// before hearing it (recall, not recognition: the see-and-say direction of design rule 3). Due items come first,
+// missed ones and the most overdue at the front; if fewer than three are due, the current level's sounds (then words)
+// fill in. A grown-up or the child taps "I said it" or "Not yet"; "Not yet" is answered straight away by sounding it out.
+// Sounds whose tile looks like another's (oo in moon and book) are left to words, where the word tells them apart.
+function srSounds(k){const ks=knownUnits(k).filter(u=>!isEnd(u)&&(u.length===1||has(u)||SND[sid(u)]));return ks.filter(u=>!ks.some(o=>o!==u&&show(o)===show(u)))}
+const srWords=k=>[...new Set([...WORDS.filter(x=>x.l<=k.level).map(x=>x.w),...(k.hearts||[]).map(w=>'heart:'+w)])];
+const srPri=(k,kind,key)=>{const v=(k.sr||{})[kind+':'+key];if(!v)return 50+((k.st[kind]||{})[key]||[0,0])[1];return v[0]?srToday()-v[0]-SR_GAP[v[1]]:1000};
+function srDueList(k){const by=(kind,list)=>shuffle(list.filter(x=>srDue(k,kind,x))).sort((a,b)=>srPri(k,kind,b)-srPri(k,kind,a));
+  return{u:by('u',srSounds(k)),w:k.track==='sprouts'?by('w',srWords(k)):[]}}
+function reviewSet(k,n=4){
+  const d=srDueList(k),out=[];
+  for(let i=0;out.length<n&&(i<d.u.length||i<d.w.length);i++){if(d.u[i])out.push(['u',d.u[i]]);if(out.length<n&&d.w[i])out.push(['w',d.w[i]])}
+  const has2=(kind,x)=>out.some(o=>o[0]===kind&&o[1]===x);
+  const cur=srSounds(k).filter(u=>UNITLEVEL[u]===k.level&&!has2('u',u)),curW=WORDS.filter(x=>x.l===k.level&&!has2('w',x.w)).map(x=>x.w);
+  for(const u of shuffle(cur).sort((a,b)=>srSecure(k,'u',a)-srSecure(k,'u',b))){if(out.length>=3)break;out.push(['u',u])}
+  for(const w of shuffle(curW)){if(out.length>=3)break;out.push(['w',w])}
+  return out;
+}
+function review(){
+  leave();
+  const set=reviewSet(K);let i=0;
+  app.innerHTML=`${top('Say it first')}
+  <div class="stage">
+    <p class="say">Say it before you hear it!</p>
+    <div class="rvdots" aria-hidden="true">${set.map(()=>'<i></i>').join('')}</div>
+    <div class="rvitem" id="rvi"></div>
+    <div class="ctl" id="rvc"></div>
+    <p class="hint" id="rvn"></p>
+    <div class="ctl"><button class="go next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(review);
+  const item=document.getElementById('rvi'),ctl=document.getElementById('rvc'),note=document.getElementById('rvn'),dots=[...app.querySelectorAll('.rvdots i')];
+  const live=()=>item.isConnected;
+  const hearIt=async([kind,key])=>{ctx();hush();silence();if(kind==='u')await tapSound(key);else if(key.startsWith('heart:'))await say(SIGHT[key.slice(6)]||key.slice(6),.85);else await say(key,.85)};
+  function show1(){
+    const it=set[i],[kind,key]=it;dots.forEach((d,j)=>d.className=j<i?'d':j===i?'c':'');note.textContent='';
+    const w=key.startsWith('heart:')?key.slice(6):key;
+    item.innerHTML=kind==='u'?`<div class="word"><div class="lt ${cls(key)}">${esc(show(key))}</div></div>`:`<div class="rvw">${key.startsWith('heart:')?'<span class="rvh" aria-label="heart word">❤️</span>':''}${esc(w)}</div>`;
+    item.classList.remove('pop');void item.offsetWidth;item.classList.add('pop');
+    ctl.innerHTML='<button class="go big" id="rvh">🔊 Hear it</button>';
+    say(i?'Say it!':'Say it, then tap to hear it.');
+    document.getElementById('rvh').onclick=async()=>{
+      ctl.innerHTML='';await hearIt(it);if(!live()||set[i]!==it)return;
+      ctl.innerHTML='<button class="go big" id="rvy">👍 I said it</button><button class="big" id="rvx">🤔 Not yet</button>';
+      document.getElementById('rvy').onclick=async()=>{ctl.innerHTML='';mark(kind,key,true);if(kind==='w'&&!key.startsWith('heart:')){K.read++;if(L)L.words++}
+        grow();petals(item);await say(praise());if(live())next1()};
+      document.getElementById('rvx').onclick=async()=>{ctl.innerHTML='';mark(kind,key,false);note.textContent='Listen, then say it with me.';
+        await say('Say it with me.');if(!live())return;
+        if(kind==='w'&&!key.startsWith('heart:'))await soundOut(w,live);else await hearIt(it);
+        if(!live())return;ctl.innerHTML='<button class="go big" id="rvm">Next one ➜</button>';if(i===set.length-1){ctl.innerHTML='';ready()}else document.getElementById('rvm').onclick=next1};
+    };
+  }
+  function next1(){if(i<set.length-1){i++;show1()}else{dots.forEach(d=>d.className='d');ctl.innerHTML='';note.textContent='All done!';ready()}}
+  show1();
 }
 
 // ================= seedlings: letter sound cards =================
@@ -2911,6 +3045,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     ch.port1.onmessage=e=>{const d=e.data||{};OFF.state=d.ok===d.of?'ready':'part';offShow()};
     const fonts=performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
     reg.active.postMessage({type:'save-sounds',urls,fonts},[ch.port2]);
+    // then the natural voice's clips, quietly in the background (see sw.js)
+    vReady.then(()=>{if(VC.have&&VC.have.size)reg.active.postMessage({type:'save-voice',urls:[...VC.have].map(h=>'voice/'+h+'.mp3')})});
   }).catch(()=>{OFF.state='';offShow()});
 }
 // Ask the browser to keep this tablet's progress (granted quietly for home-screen apps; never shows a prompt there)
@@ -3000,13 +3136,16 @@ S.kids.forEach(lsGrow);
 const lsSentences=text=>{const toks=text.split(' '),out=[];let cur=[];toks.forEach((t,i)=>{cur.push(i);if(/[.!?][”"]?$/.test(t)){out.push(cur);cur=[]}});if(cur.length)out.push(cur);return out};
 // Speak one sentence and call on(i) as each word is spoken. Uses the voice's word boundaries where it gives them
 // (most tablets); otherwise each word is lit for a time that follows its syllables and the pauses after commas.
-function lsSpeak(toks,rate,on){
+// A ready-made clip (see vLoad) gives no word boundaries, so the words are timed the same way, stretched to the clip.
+async function lsSpeak(toks,rate,on){
   const text=toks.join(' '),starts=[];let c=0;toks.forEach(t=>{starts.push(c);c+=t.length+1});
   let bound=false;const timers=[];
   const syl=t=>Math.max(1,(lsBare(t).match(/[aeiouy]+/g)||[]).length)+(/[,;:—]$/.test(t)?1.2:/[.!?][”"]?$/.test(t)?.6:0);
-  const clock=()=>{let acc=0;const per=.27/rate;toks.forEach((t,i)=>{timers.push(setTimeout(()=>{if(!bound)on(i)},acc*1000));acc+=syl(t)*per})};
+  const clock=(per=.27/rate)=>{let acc=0;toks.forEach((t,i)=>{timers.push(setTimeout(()=>{if(!bound)on(i)},acc*1000));acc+=syl(t)*per})};
   const stop=()=>timers.forEach(clearTimeout);
-  if(!T&&SY)return new Promise(res=>{try{SY.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1.1;
+  if(vHas(text)){hush();const g=VC.gen,b=await vLoad(text);if(g!==VC.gen)return;
+    if(b){const n=toks.reduce((a,t)=>a+syl(t),0)-.6;clock(b.duration*.93/Math.max(1,n));await vPlay(b);stop();return}}
+  if(!T&&SY)return new Promise(res=>{try{SY.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-US';u.rate=rate;u.pitch=1;
     let begun=false,ended=false;u.onstart=()=>{if(!begun&&!ended){begun=true;clock()}};
     u.onboundary=e=>{if(e.name&&e.name!=='word')return;bound=true;let i=0;while(i+1<starts.length&&starts[i+1]<=e.charIndex)i++;on(i)};
     u.onend=u.onerror=()=>{ended=true;stop();res()};SY.speak(u);setTimeout(()=>{if(!begun&&!ended){begun=true;clock()}},700)}catch(e){stop();res()}});
@@ -3093,7 +3232,50 @@ function lsProgress(k){const m=k.listen&&typeof k.listen==='object'?k.listen:{},
   return heard.length?`<p class="stats">🎧 Listen and learn: heard <b>${heard.length} of ${LISTEN.length}</b> stories (${n} time${n===1?'':'s'}): ${heard.map(s=>esc(s.t)).join(', ')}. The app reads these aloud, so they are not counted in words read.</p>`:''}
 /* == end listen and learn == */
 
-const ACT={ends,keys,blend,build,spell,chain,read,heart,warm,cards,spy,shelf,story:()=>story()};
+// Every line the app can say, for tools/make-voice.py: run soundgardenVoiceLines() in the page. Returns
+// {lines: the phrases to make clips for (vKey text), words: {word: its sound units} for the pronunciation check}.
+// Lines come from the word lists, sentences and stories, the prompts written in say() and add() calls in this
+// script, and the prompts that drop a word into a sentence (each listed below with the words it can take).
+function soundgardenVoiceLines(){
+  const L=new Map(),put=t=>vParts(t).forEach(p=>{const k=vKey(p);if(k&&!L.has(k))L.set(k,p)}),words={};
+  // read: a word a child reads (its sounds are checked against how the voice says it); pictures and examples aren't
+  const word=(w,read=true)=>{w=String(w).toLowerCase().replace(/[^a-z']/g,'');if(!w)return;put(SIGHT[w]||w);if(read&&!TRICKY[w]&&/^[a-z]+$/.test(w)&&wordLevel(w)<=MAXL.sprouts)words[w]=units(w)};
+  const toks=t=>t.split(/\s+/).forEach(word);
+  // prompts written in the code: string literals inside say(...) and add(...) (not classList.add)
+  const src=[...document.scripts].map(x=>x.textContent).join('\n');
+  for(const m of src.matchAll(/(?<![.\w$])(?:say|add)\(/g)){let d=0,i=m.index+m[0].length-1,a='';
+    for(;i<src.length;i++){const ch=src[i];if(ch==='(')d++;else if(ch===')'&&!--d)break;a+=ch}
+    for(const q of a.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`/g)){const t=(q[1]??q[2]??q[3]).replace(/\\'/g,"'");
+      if(q[3]!==undefined)vParts(t).filter(x=>!x.includes('${')).forEach(put);else if(!/^[a-z]+$/.test(t)||t==='and')put(t)}}
+  [PRAISE,TRY,EAR_YES].forEach(a=>a.forEach(put));
+  // words, sentences, stories and books
+  WORDS.forEach(x=>word(x.w));Object.keys(TRICKY).forEach(word);
+  Object.keys(SYL).forEach(w=>{word(w);const ss=sylUnits(w);sylSay(w).forEach((x,j)=>{if(!x)return;put(x);if(ss.length>1&&ss[j]&&/^[a-z]+$/.test(x)&&!words[x]&&wordLevel(w)<=MAXL.sprouts)words[x]=ss[j]})});
+  SENT.forEach(x=>{put(x.s);toks(x.s)});
+  STORIES.forEach(s=>{s.pages.forEach(([t])=>{put(t);toks(t)});if(s.q){put(s.q[0]);put(s.q[1][1]);put(s.q[2][1])}(s.talk||[]).forEach(put)});
+  // games: chains, rhyme, beats, letter cards and names, team keys, endings
+  CHAINS.forEach(c=>c.forEach((w,i)=>{word(w);put(`Change ${w}`);put(`to ${w}`);if(!i)put(`This is ${w}.`);if(i)put(`${c[i-1]}, ${w}.`)}));
+  ['first','second','third','fourth','middle','last','next'].forEach(x=>put(`The ${x} sound in`));
+  RHYME.forEach(r=>r.forEach(([w])=>word(w,0)));BEATS.forEach(([w,,ps])=>{word(w,0);ps.forEach(put)});['One beat!','Two beats!','Three beats!','They rhyme! They sound the same at the end.',"They don't rhyme."].forEach(put);
+  SEEDS.forEach(s=>{word(s[3],0);put(`That's a ${s[3]}.`)});LIST.forEach(x=>word(x[1],0));
+  Object.values(TEAMW).forEach(w=>{word(w,0);put(`like ${w}`)});[...Object.values(PG_EG),...Object.values(ED_EG)].forEach(w=>word(w,0));
+  const and=ls=>ls.length>2?ls.slice(0,-1).join(', ')+' and '+ls[ls.length-1]:ls.join(' and ');
+  Object.keys(TEAMW).forEach(t=>put(`${and(t.split(''))} team up!`));['two','three'].forEach(n=>put(`They stay as ${n} sounds.`));
+  ABC.forEach(c=>{put(`This is ${c.toUpperCase()}.`);put(c.toUpperCase())});
+  for(let l=1;l<=MAXL.sprouts;l++)['book','story'].forEach(b=>put(`This ${b} opens at level ${l}. Keep reading!`));
+  for(let n=1;n<=100;n++)put(String(n));
+  // listen and learn: read a sentence at a time; words to know
+  LISTEN.forEach(s=>{s.pages.forEach(([t])=>{const ws=t.split(' ');lsSentences(t).forEach(z=>put(z.map(i=>ws[i]).join(' ')));ws.forEach(x=>put(x.replace(/[“”"—,.!?;:]/g,'')))});
+    s.vocab.forEach(v=>put(lsExplain(s,v)));(s.talk||[]).forEach(put)});
+  return{lines:[...L.values()],words};
+}
+window.soundgardenVoiceLines=soundgardenVoiceLines;
+// the phrases said since the page opened that had no clip (said by the tablet's own voice), for checking
+window.soundgardenVoiceMisses=()=>[...VC.miss];
+// the clip file for a line (for tools and checks)
+window.soundgardenVoiceFile=t=>'voice/'+vHash(vKey(t))+'.mp3';
+
+const ACT={ends,keys,blend,build,spell,chain,read,heart,warm,review,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
