@@ -14,7 +14,7 @@
 //
 // Saved progress is not touched: it lives in localStorage (soundgarden.v1) and IndexedDB (soundgarden), not here.
 
-const VERSION = 'sg-2026-12-19-plural-s-z';
+const VERSION = 'sg-2026-12-21-natural-voice';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const PAGE_WAIT = 4000; // ms to wait for the network before showing the saved page (only when a saved page exists)
@@ -22,7 +22,9 @@ const PAGE_WAIT = 4000; // ms to wait for the network before showing the saved p
 const scopeURL = new URL(self.registration.scope);
 const PAGE = new URL('./', scopeURL).href;
 const isPage = url => url.origin === scopeURL.origin && (url.pathname === scopeURL.pathname || url.pathname === scopeURL.pathname + 'index.html');
-const isAsset = url => url.origin === scopeURL.origin && /^(sounds\/[\w-]+\.mp3|icons\/[\w-]+\.png|manifest\.webmanifest)$/.test(url.pathname.slice(scopeURL.pathname.length));
+const isAsset = url => url.origin === scopeURL.origin && /^(sounds\/[\w-]+\.mp3|icons\/[\w-]+\.png|manifest\.webmanifest|voice\/index\.json)$/.test(url.pathname.slice(scopeURL.pathname.length));
+// Voice clips (voice/<hash>.mp3) are named after their text, so a saved clip never changes: it is used as saved.
+const isClip = url => url.origin === scopeURL.origin && /^voice\/[a-z0-9]+\.mp3$/.test(url.pathname.slice(scopeURL.pathname.length));
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -54,6 +56,7 @@ self.addEventListener('activate', e => {
 // It also sends the font files it loaded, so the first visit is enough to work offline.
 self.addEventListener('message', e => {
   const d = e.data || {};
+  if (d.type === 'save-voice' && Array.isArray(d.urls)) { e.waitUntil(saveVoice(d.urls)); return; }
   if (d.type !== 'save-sounds' || !Array.isArray(d.urls)) return;
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
@@ -85,6 +88,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.mode === 'navigate' && isPage(url)) { e.respondWith(page(e)); return; }
   if (isAsset(url) && !req.headers.has('range')) { e.respondWith(saved(e, req)); return; }
+  if (isClip(url) && !req.headers.has('range')) { e.respondWith(clip(e, req)); return; }
   if (FONT_HOSTS.includes(url.hostname)) { e.respondWith(saved(e, req)); return; }
   // anything else (tools pages, feedback links) goes straight to the network as usual
 });
@@ -119,4 +123,38 @@ async function saved(e, req) {
   });
   if (have) { e.waitUntil(net.catch(() => {})); return have; }
   return net;
+}
+
+// A voice clip: the saved copy if there is one, otherwise fetched and saved for next time.
+async function clip(e, req) {
+  const c = await caches.open(VERSION);
+  const have = await c.match(req);
+  if (have) return have;
+  const r = await fetch(req);
+  if (r && r.ok) e.waitUntil(c.put(req, r.clone()));
+  return r;
+}
+
+// The page sends the list of voice clips once the letter sounds are saved. They are saved a few at a time in the
+// background (about 13 MB the first time, then only new or changed clips), so the voice works without internet too.
+// Clips no longer listed are dropped.
+async function saveVoice(urls) {
+  const c = await caches.open(VERSION);
+  const want = new Set();
+  const todo = [];
+  for (const u of urls) {
+    const url = new URL(u, scopeURL);
+    if (!isClip(url)) continue;
+    want.add(url.href);
+    if (!(await c.match(url.href))) todo.push(url.href);
+  }
+  for (const req of await c.keys()) if (isClip(new URL(req.url)) && !want.has(req.url)) await c.delete(req);
+  let i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      const u = todo[i++];
+      try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (_) { return; }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
 }
