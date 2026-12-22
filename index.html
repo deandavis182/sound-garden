@@ -24,7 +24,7 @@
 :root[data-space=wide] :is(.lt,.slot,.tiles button,.key,.cell,.ghost,.two button,.trpick button,.pgs,.famres span,.card b){letter-spacing:0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:linear-gradient(var(--sky2),var(--sky) 55%,var(--grass) 55%,var(--grass2));color:var(--ink);font:calc(20px*var(--ts))/1.35 var(--font);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;font-variant-ligatures:none}
+body{background:linear-gradient(var(--sky2),var(--sky) 55%,var(--grass) 55%,var(--grass2));color:var(--ink);font:calc(20px*var(--ts))/1.35 var(--font);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;font-variant-ligatures:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sun{position:fixed;top:-60px;right:-40px;width:200px;height:200px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 24px color-mix(in srgb,var(--sun) 30%,transparent);pointer-events:none}
 .hill{position:fixed;left:-10%;right:-10%;bottom:-30vh;height:60vh;border-radius:50%;background:var(--grass2);opacity:.5;pointer-events:none}
 #app{position:relative;height:100%;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
@@ -241,6 +241,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .legend{display:flex;gap:18px;font-size:calc(15px*var(--ts));color:var(--soft);flex-wrap:wrap;justify-content:center}
 .legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-2px;margin-right:6px;background:var(--tile);border:2px solid var(--line)}
 .legend i.b{background:var(--bounce)}
+.tks{display:contents}
 .ghost{position:fixed;z-index:9;pointer-events:none;translate:-50% -60%;min-width:84px;padding:0 10px;height:92px;border-radius:18px;background:var(--hl);color:#1f2b20;display:grid;place-items:center;font-size:52px;font-weight:700;box-shadow:0 12px 24px rgba(0,0,0,.3)}
 .toast{position:fixed;left:50%;top:16%;translate:-50% 0;z-index:10;background:var(--card);border:4px solid var(--hl);border-radius:26px;padding:16px 26px;font-size:clamp(26px,4.2vw,42px);font-weight:700;box-shadow:0 14px 30px rgba(0,0,0,.25);text-align:center;pointer-events:none;max-width:90vw}
 .toast .hint{font-size:calc(18px*var(--ts))}
@@ -355,6 +356,114 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .lswords button.on{background:var(--hl);color:#1f2b20}.lswords button.on small{color:#1f2b20}
 @media(max-height:640px){.lspic{font-size:56px}.lswords button{min-height:110px}.lswords .em{font-size:40px}}
 /* == end listen and learn == */
+/* == phones == */
+/* The app is laid out for a tablet. These two blocks fit the same screens on a phone, upright and sideways, so nothing
+   runs off the side and the parts a child taps are on screen together. They come last and leave tablets alone. */
+@media(max-width:600px){
+#app{padding:max(8px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+.top{gap:8px;min-height:52px;margin-bottom:8px}.top h2{font-size:calc(22px*var(--ts));overflow-wrap:anywhere}
+.top .back{min-width:52px;min-height:52px;padding:0 12px}
+.top .dots{order:9;margin:0 auto;padding:5px 12px;max-width:100%}.top .dots i{width:11px;height:11px}
+.stage{padding:14px 10px;gap:16px;border-radius:26px}
+.menu{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(136px*var(--ts))),1fr));gap:12px}
+.act{min-height:112px;padding:10px 8px;font-size:calc(19px*var(--ts));line-height:1.2}
+.lesson{padding:10px 14px;gap:12px}.lesson .ic{font-size:44px}
+.shelfh .jump{float:none;display:block;margin-top:8px;min-height:44px}
+.pic{font-size:clamp(52px,11vh,88px)!important}
+.picrow{flex-wrap:nowrap;gap:16px!important}.picrow .dict-help{flex-direction:column}
+.big{font-size:calc(22px*var(--ts));min-height:60px;padding:4px 20px}
+.dict-help button{min-height:56px;font-size:calc(19px*var(--ts));padding:4px 16px}
+.ctl{gap:10px}.ctl button{min-width:120px;font-size:calc(19px*var(--ts));padding:4px 16px}
+.word,.word.long{width:100%;gap:5px}
+.word .lt,.word.long .lt{flex:1 1 0;min-width:max-content;max-width:92px;padding:0 4px;height:clamp(68px,22vw,92px);font-size:clamp(40px,14vw,60px);border-radius:16px}
+.word.long .lt{font-size:clamp(28px,9.6vw,44px);height:72px;padding:0 2px}
+.word .sylg,.slots .sylg{margin:0 1px;border-left-width:4px}
+.slots,.slots.long{width:100%;gap:6px}
+.slots .slot,.slots.long .slot{flex:1 1 0;min-width:max-content;max-width:84px;padding:0 3px;border-width:4px;height:clamp(64px,20vw,84px);font-size:clamp(38px,13vw,56px);border-radius:16px}
+.slots.long .slot{font-size:clamp(28px,9.6vw,44px)}
+.tiles{gap:10px}.tiles button{min-width:clamp(56px,19vw,76px);height:clamp(60px,18vw,72px);font-size:clamp(38px,11vw,46px);padding:0 8px}
+.sent,.sent.sm{gap:14px 9px}.sent button,.sent.sm button{font-size:34px;min-height:60px;padding:2px 14px}
+.edsay{gap:10px;width:100%}.edsay button{flex:1 1 0;min-width:0;min-height:96px;padding:6px 4px}.edsay button small{font-size:calc(15px*var(--ts))}
+.plteach .plcard{min-width:0;min-height:160px;padding:12px 6px}.plcard .pp{font-size:36px}
+.plcard .word .lt{height:52px;font-size:30px;border-radius:12px;padding:0 2px}
+.two{gap:14px}.two button{width:clamp(120px,38vw,150px);height:clamp(120px,38vw,150px);font-size:clamp(72px,22vw,90px)}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(96px*var(--ts))),1fr));gap:10px}.card{min-height:124px}.card b{font-size:48px}.card span{font-size:40px}
+.nmcards{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(132px*var(--ts))),1fr))}
+.talk button{padding:12px 18px;min-height:60px}
+.trrow{flex-wrap:nowrap;gap:12px}.trrow .big{min-width:64px;padding:4px 12px}.trace{height:clamp(200px,43vh,400px)}
+.kb-stage{gap:8px;padding-top:10px}
+.pot{flex-direction:row;align-items:center;gap:12px}.pot .ps{gap:5px}
+.zone{padding:5px 8px;gap:5px;border-width:3px}
+.cell,.line .cells .cell{min-width:44px;width:44px;height:48px;font-size:32px;padding:0 4px;border-radius:12px}.line .cells .cell{width:auto}
+.line .cells{gap:5px;min-height:48px}.line .track{height:46px}.line .bug{width:42px;height:42px}
+.key{min-height:clamp(42px,7.4vh,52px)}
+}
+@media(max-width:600px),(max-height:500px) and (orientation:landscape){
+.stage>*{flex-shrink:0}
+.kid .row .go{min-width:max-content}.seg button{min-width:46px}
+.rr{grid-template-columns:auto minmax(0,1fr) auto 44px auto auto;gap:6px}.rr b{min-width:36px}
+/* on the sound keyboard the pot and the word line stay in view, and team keys are one row to swipe sideways: a finger
+   that moves up from a key is dragging the letter, so the page can't be scrolled from the keys (sideways, team keys go back in the grid: drags there are too slanted) */
+.work{position:sticky;top:0;z-index:2;background:var(--card);flex:none;gap:6px}
+.tks{display:flex;gap:6px;grid-column:1/-1;overflow-x:auto;padding-bottom:7px}
+.tks:empty{display:none}
+.tks .key{flex:none;min-width:52px;padding:0 6px;touch-action:pan-x}
+#clr{flex:none;padding:0 12px!important}
+}
+@media(max-width:600px) and (max-height:600px){
+/* small phones: the word line gives its height to the keys */
+.line .zhead .lab{display:none}.line .zhead{justify-content:flex-end;min-height:36px}#clr{min-height:36px!important}.line .cells{flex-wrap:nowrap}.line .cells .cell{min-width:36px}.line .track{height:40px}.line .bug{width:36px;height:36px}
+}
+@media(max-height:500px) and (orientation:landscape){
+#app{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.top{min-height:44px;margin-bottom:6px;flex-wrap:nowrap}.top h2{font-size:calc(20px*var(--ts))}.top h1{font-size:30px}
+.top .back{min-height:44px;min-width:52px;padding:0 12px;font-size:24px}
+.count{padding:2px 12px 2px 6px;font-size:19px}.count svg{width:22px;height:32px}
+.dots{padding:6px 12px;flex:none}.dots i{width:11px;height:11px}
+.stage{padding:8px 12px;gap:9px;border-radius:22px;box-shadow:0 6px 0 color-mix(in srgb,var(--grass2) 70%,black)}
+.act{min-height:92px;padding:6px 8px;font-size:calc(18px*var(--ts));line-height:1.15}.act .ic{font-size:30px}
+.lesson{min-height:64px;padding:6px 16px;font-size:26px}.lesson .ic{font-size:36px}
+.say{font-size:calc(22px*var(--ts))}.hint{font-size:calc(16px*var(--ts));line-height:1.2}
+.big,.ctl button,.dict-help button{min-height:46px;font-size:calc(19px*var(--ts));padding:2px 18px;min-width:110px}
+/* the picture (and the Hear it buttons beside it) moves to the left edge, so the word and its tiles get the height */
+.stage:has(>.pic){padding-left:112px}
+.stage>.pic{position:absolute;left:8px;width:100px;top:0;bottom:0;margin:auto;height:max-content;font-size:56px!important;line-height:1.1;text-align:center}
+.stage:has(>.picrow){padding-left:188px}
+.stage>.picrow{position:absolute;left:12px;width:168px;top:0;bottom:0;margin:auto;height:max-content;flex-direction:column;flex-wrap:nowrap;gap:8px!important}
+.picrow .pic{font-size:52px!important}.picrow .dict-help{flex-direction:column;gap:9px}.picrow button{padding:2px 12px}
+.stage>:is(.pic,.picrow):first-child+*{margin-top:auto}
+.lt,.word.long .lt{height:66px;min-width:56px;font-size:46px;border-radius:16px}
+.word .lt .hrt{top:-22px;font-size:24px}.hw{margin-top:18px}
+.track{height:54px}.bug{width:48px;height:48px}
+.slot,.slots.long .slot{height:62px;min-width:56px;font-size:42px;border-width:4px;border-radius:16px}
+.tiles{gap:9px 7px}.tiles button{height:56px;min-height:56px;min-width:50px;font-size:34px;padding:0 6px;border-radius:16px}.chtiles{min-height:56px}
+.chtrail{font-size:22px}
+.sent,.sent.sm{gap:12px 9px}.sent button,.sent.sm button{font-size:32px;min-height:50px;padding:0 14px}
+.edsay button{min-height:62px;padding:4px 12px;font-size:26px}.edsay button small{font-size:15px}
+.plteach .plcard{min-height:0;gap:4px;padding:8px}.plcard .pp{font-size:30px}.plcard .lt{height:46px;font-size:30px;min-width:38px}
+.two button,.ears .two button{width:112px;height:92px;font-size:62px;border-radius:24px}
+.thumbs button{height:58px;width:110px;font-size:36px;border-radius:20px}
+.picb{font-size:48px;padding:2px 18px;border-radius:22px}.claps{min-height:34px;font-size:26px}.clapb{width:96px;height:96px;font-size:52px}
+.stage:has(>.rvitem)>.ctl:last-child{position:absolute;right:12px;bottom:14px}#rvn{margin-bottom:auto}
+.rvitem{min-height:78px}.rvw{font-size:48px;border-radius:18px}.rvdots i{width:11px;height:11px}
+.tr-stage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto 1fr;gap:8px 18px;align-items:center;justify-items:center}
+.tr-stage>*{margin:0!important}
+.trace{grid-column:1;grid-row:1/4;height:calc(100vh - 86px);min-height:190px}.trrow{align-self:end}.tr-stage .ctl{align-self:start;grid-column:2}
+.tr-stage .trpick{grid-column:2}.trpick button{min-width:46px;min-height:46px}
+.kb-stage{gap:6px}
+.work{grid-template-columns:auto minmax(0,1fr)}
+.zone{padding:4px 8px;gap:4px;border-width:3px;border-radius:16px}
+.cell,.line .cells .cell{min-width:42px;width:42px;height:42px;font-size:28px;padding:0 6px;border-radius:12px}.line .cells .cell{width:auto}
+.line{position:relative;padding-right:104px}.line .cells{min-height:42px;flex-wrap:nowrap}.line .track{height:40px}.line .bug{width:36px;height:36px}
+.line .zhead{position:absolute;right:8px;top:6px;bottom:6px;width:90px;flex-direction:column}.line .zhead .lab{display:none}.line .lineinfo{flex-direction:column;gap:0;font-size:16px;text-align:center;line-height:1.1}.line .lineinfo .p{font-size:28px}
+.keys{grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}.tks{display:contents}.tks .key{min-width:0;padding:0;touch-action:none}.key{min-height:42px;font-size:26px;border-radius:12px}
+.abcbig button{min-height:84px}
+.done .bigf svg{width:60px;height:95px}.done{gap:8px}.done .bigf.emo{font-size:56px}
+.lspic{font-size:44px}.lspop .em{font-size:44px}.lspop>div{padding:10px 20px;gap:2px;max-height:100%;overflow:auto}
+.stage:has(>.alword){padding-left:120px}.stage:has(>.alword)>.alien{position:absolute;left:16px;width:92px;top:0;bottom:0;margin:auto}.alword{font-size:60px;padding:0 24px}.almark button{min-height:50px;min-width:150px}
+.mic .box{gap:4px;padding:8px 12px 12px}.mic .box>*{flex:none}.mic .say{font-size:18px}.mic .big{font-size:48px;min-height:0}.mic .rec{width:64px;height:64px;font-size:28px}
+}
+/* == end phones == */
 </style>
 </head>
 <body>
@@ -1834,7 +1943,8 @@ function keys(){
     btn.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){btn.classList.remove('down');holdEnd();if(big)drop('line',btn.dataset.k)}};
     btn.oncontextmenu=e=>e.preventDefault();
   }
-  const drawKeys=()=>{const all=ABC.concat(big?K.teams:[]);kb.innerHTML=all.map(c=>`<button class="key ${STRETCHY.has(sid(c))?'st':'bo'} ${c.length>1?'tk':VOW.includes(c)?'vow':''}" data-k="${c}" aria-label="${c}">${c}</button>`).join('');kb.querySelectorAll('.key').forEach(wireKey)};
+  const keyHTML=c=>`<button class="key ${STRETCHY.has(sid(c))?'st':'bo'} ${c.length>1?'tk':VOW.includes(c)?'vow':''}" data-k="${c}" aria-label="${c}">${c}</button>`;
+  const drawKeys=()=>{kb.innerHTML=ABC.map(keyHTML).join('')+`<div class="tks">${big?K.teams.map(keyHTML).join(''):''}</div>`;kb.querySelectorAll('.key').forEach(wireKey)};
   drawKeys();
   if(!big)return;
   // The pot holds two letters, or three when the first two can start a three-letter team (i g … igh)
@@ -1898,7 +2008,7 @@ function blend(){
   app.innerHTML=`${top('Slide to blend')}
   <div class="stage">
     <div class="pic" id="pic">${SPROUT}</div>
-    <div style="display:flex;flex-direction:column;gap:18px;align-items:stretch;min-width:min(88vw,560px)">
+    <div style="display:flex;flex-direction:column;gap:18px;align-items:stretch;min-width:min(100%,560px);max-width:100%">
       <div class="word${longc(us)}">${sylHTML(w,us,(c,j)=>`<div class="lt ${cls(c)}${sdc(c)}${endc(w,j)}">${inWord(c)}</div>`,()=>'<div class="lt tm sde">e</div>',()=>'<div class="sylg" aria-hidden="true"></div>')}</div>
       <div class="track" id="trk" aria-label="Slide the ladybug to read the word">${bugSvg}<span class="arrow">➜</span></div>
     </div>
@@ -1940,7 +2050,7 @@ function build(){
   const tiles=shuffle([...us,...extra]);
   app.innerHTML=`${top('Build a word')}
   <div class="stage">
-    <div class="row" style="align-items:center;justify-content:center;gap:24px"><div class="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div><button id="hear" class="big">🔊 Hear it</button></div>
+    <div class="row picrow" style="align-items:center;justify-content:center;gap:24px"><div class="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div><button id="hear" class="big">🔊 Hear it</button></div>
     <div class="slots${longc(us)}">${slotsHTML(us,-1,w)}</div>
     <div class="tiles">${tiles.map(c=>`<button data-c="${c}" class="${cls(c)}">${show(c)}</button>`).join('')}</div>
     <div class="ctl"><button class="go next" id="nx">Next word</button></div>
@@ -2005,7 +2115,7 @@ function spell(){
   const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w),tiles=dictTiles(us);
   app.innerHTML=`${top('Say it, spell it')}
   <div class="stage">
-    <div class="row" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div>
+    <div class="row picrow" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div>
       <div class="dict-help"><button id="hear" class="big">🔊 Hear it</button><button id="slow">🐢 Say it slowly</button></div></div>
     <div class="slots${longc(us)}">${slotsHTML(us,0,w)}</div>
     <p class="hint" id="hn">Listen to the word. Tap its sounds in order.</p>
@@ -2108,7 +2218,7 @@ function chain(){
   app.innerHTML=`${top('Change a sound')}
   <div class="stage">
     <div class="chtrail" id="trail" aria-label="words made"></div>
-    <div class="row" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(56px,11vh,96px)">${chainPic(c[0])||SPROUT}</div>
+    <div class="row picrow" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(56px,11vh,96px)">${chainPic(c[0])||SPROUT}</div>
       <div class="dict-help"><button id="hear" class="big">🔊 Hear it</button></div></div>
     <p class="say" id="ask"></p>
     <div class="slots chslots" id="sl"></div>
