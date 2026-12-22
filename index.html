@@ -356,6 +356,12 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .lswords button.on{background:var(--hl);color:#1f2b20}.lswords button.on small{color:#1f2b20}
 @media(max-height:640px){.lspic{font-size:56px}.lswords button{min-height:110px}.lswords .em{font-size:40px}}
 /* == end listen and learn == */
+/* == which == */
+.wpics{display:flex;gap:clamp(12px,2.4vw,26px);justify-content:center;width:100%}.wpics[hidden]{display:none}
+.wpics button{flex:0 1 min(280px,38vh);aspect-ratio:1;padding:8px;border-radius:30px}
+.wpics svg{display:block;width:100%;height:100%;border-radius:22px;letter-spacing:0;word-spacing:0}
+.wpics button.yes{background:var(--hl);outline:5px solid var(--go)}
+/* == end which == */
 /* == phones == */
 /* The app is laid out for a tablet. These two blocks fit the same screens on a phone, upright and sideways, so nothing
    runs off the side and the parts a child taps are on screen together. They come last and leave tablets alone. */
@@ -387,6 +393,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .plteach .plcard{min-width:0;min-height:160px;padding:12px 6px}.plcard .pp{font-size:36px}
 .plcard .word .lt{height:52px;font-size:30px;border-radius:12px;padding:0 2px}
 .two{gap:14px}.two button{width:clamp(120px,38vw,150px);height:clamp(120px,38vw,150px);font-size:clamp(72px,22vw,90px)}
+.wpics{flex-wrap:wrap;gap:12px}.wpics button{flex:0 0 min(46%,24vh);padding:6px;border-radius:22px}.wpics svg{border-radius:17px}
 .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(96px*var(--ts))),1fr));gap:10px}.card{min-height:124px}.card b{font-size:48px}.card span{font-size:40px}
 .nmcards{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(132px*var(--ts))),1fr))}
 .talk button{padding:12px 18px;min-height:60px}
@@ -442,6 +449,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .edsay button{min-height:62px;padding:4px 12px;font-size:26px}.edsay button small{font-size:15px}
 .plteach .plcard{min-height:0;gap:4px;padding:8px}.plcard .pp{font-size:30px}.plcard .lt{height:46px;font-size:30px;min-width:38px}
 .two button,.ears .two button{width:112px;height:92px;font-size:62px;border-radius:24px}
+.wpics button{flex:0 0 min(30%,40vh);padding:5px;border-radius:20px}.wpics svg{border-radius:16px}
 .thumbs button{height:58px;width:110px;font-size:36px;border-radius:20px}
 .picb{font-size:48px;padding:2px 18px;border-radius:22px}.claps{min-height:34px;font-size:26px}.clapb{width:96px;height:96px;font-size:52px}
 .stage:has(>.rvitem)>.ctl:last-child{position:absolute;right:12px;bottom:14px}#rvn{margin-bottom:auto}
@@ -830,9 +838,9 @@ const sylSay=w=>{const s=SYL[w];if(!s)return[w];const t=s.parts.slice();
 const MULTI=
   // two syllables, each a closed syllable or a syllable the app already teaches (compound words first: sun|set)
   'sun|set hot|dog lap|top bath|tub desk|top cob|web hill|top up|set back|pack pop|corn pan|cake pan|cakes moon|light bed|time sun|shine star|fish tree|top '+
-  'pic|nic nap|kin in|sect chip|munk muf|fin muf|fins rab|bit mag|net gob|lin den|tist pump|kin '+
+  'pic|nic nap|kin in|sect chip|munk un|der muf|fin muf|fins rab|bit mag|net gob|lin den|tist pump|kin '+
   // endings: -ing, and -ed with its three sounds (t, d, id)
-  'jump+ing fish+ing sing+ing rest+ing cook+ing hunt+ing kick+ing camp+ing '+
+  'jump+ing land+ing paint+ing rain+ing fill+ing plant+ing fish+ing sing+ing rest+ing cook+ing hunt+ing kick+ing camp+ing '+
   'jump+ed kick+ed mix+ed sniff+ed rush+ed look+ed help+ed '+
   'rain+ed fill+ed yell+ed boil+ed thrill+ed '+
   'land+ed melt+ed plant+ed paint+ed hunt+ed rest+ed test+ed end+ed '+
@@ -911,9 +919,14 @@ function soundgardenCheck(){
   const look=(where,text,lv)=>text.split(' ').forEach(w=>{const l=wordLevel(w);if(l>max||l>lv)out.push({where,word:w,level:l,why:why(w)||`above level ${lv}`})});
   WORDS.forEach(x=>look('word',x.w,max));
   SENT.forEach(x=>look(`sentence "${x.s}"`,x.s,max));
+  // Which picture?: decodable like SENT, from level 2, two or three choices, enough sets at every level
+  WHICH.forEach(g=>{const where=`which picture "${g.t}"`;g.ss.forEach((s,i)=>{look(where,s,max);if(SENT.some(x=>x.s===s))out.push({where,word:s,level:g.l,why:'also in SENT, so their practice would mix'});
+      if(g.ss.some((_,j)=>j<i&&g.draw(j)===g.draw(i)))out.push({where,word:s,level:g.l,why:'same picture as another choice'})});
+    if(g.l<2||g.ss.length<2||g.ss.length>3)out.push({where,word:'',level:g.l,why:'needs 2 or 3 choices and level 2 or up'})});
+  for(let l=2;l<=max;l++)if(WHICH.filter(g=>g.l===l).length<3)out.push({where:'which picture',word:'',level:l,why:`fewer than 3 sets at level ${l}`});
   STORIES.forEach(x=>{look(`story title "${x.t}"`,x.t.toLowerCase(),max);x.pages.forEach(([t],i)=>look(`story "${x.t}" page ${i+1}`,t,max))});
   // alien words (made-up words for the decoding check): taught at their own level, and not a word the app uses as real
-  const real=new Set([...REAL,...WORDS.map(x=>x.w),...CHAINS.flat(),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
+  const real=new Set([...REAL,...WORDS.map(x=>x.w),...CHAINS.flat(),...HEART_ORDER,...SENT.flatMap(x=>x.s.split(' ')),...WHICH_S.flatMap(x=>x.s.split(' ')),...STORIES.flatMap(x=>x.pages.flatMap(([t])=>t.split(' ')))]);
   // word chains: every word decodable at the chain's level, each link changes exactly one sound, enough chains at every level
   CHAINS.forEach(c=>{const where=`word chain "${c.join(' ')}"`;
     c.forEach((w,i)=>{look(where,w,max);if(TRICKY[w])out.push({where,word:w,level:TRICKY[w].l,why:'heart word'});if(c.indexOf(w)!==i)out.push({where,word:w,level:wordLevel(w),why:'used twice'})});
@@ -1159,8 +1172,10 @@ const wireNext=again=>{const b=document.getElementById('nx');if(b)b.onclick=()=>
 const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('ready');b.textContent=L?'Next ➜':b.textContent}};
 
 // ================= lesson =================
+// 'which' (Which picture?, roadmap #69) took one of the three blend turns, so the lesson keeps its length: its sentence is
+// blending practice too.
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',1],['spell',2],['chain',1],['heart',1],['read',2]],stories:[['warm',3],['blend',3],['build',1],['spell',1],['chain',1],['heart',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
+const PLAN={sprouts:[['warm',3],['blend',3],['build',1],['spell',2],['chain',1],['heart',1],['read',2]],stories:[['warm',3],['blend',2],['build',1],['spell',1],['chain',1],['heart',1],['which',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -1871,6 +1886,7 @@ function pgScreen(i){
     <h3>Learn-about books finished <small>${d.facts.length} of ${NFACTS()}</small></h3>
     ${d.facts.length?pgBooks(k,d.facts):`<p class="stats">No learn-about books finished yet. They are true-fact books about animals, weather and the body, from level ${Math.min(...STORIES.filter(s=>s.fact).map(s=>s.l))}.</p>`}
     ${+k.chains?`<p class="stats">🔗 Word chains finished (change a sound): <b>${+k.chains}</b></p>`:''}
+    ${pgWhich(k)}
     ${pgAlien(k)}
     ${k.hearts&&k.hearts.length?`<h3>Heart words met <small>${k.hearts.length}</small></h3><p>${k.hearts.map(esc).join(', ')}</p>`:''}`
     :`${pgEars(k)}${pgNames(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
@@ -1890,7 +1906,7 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],...(K.level>=2?[['which','🖼️','Which picture?','Read it, then find it']]:[]),['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…'],['listen','🎧','Listen and learn','I read, you listen']];
   acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
@@ -2319,6 +2335,149 @@ function read(){
     if(!got){got=true;mark('w',it.s,helped<2);const n=ws.filter(x=>!SIGHT[x]).length;K.read+=n;if(L)L.words+=n;grow();petals(p);ready()}
     await say(it.s,.85);add(praise())};
 }
+
+// ================= which picture? (sentence meaning, roadmap #69) =================
+/* == which == */
+// The child reads a sentence, taps "I read it!", and only then sees two or three pictures that differ in one small word
+// or ending: in/on/at, dog/dogs, naps/digs, is landing/landed (RESEARCH 5, sentence meaning; design rule 6). A wrong tap
+// reads the sentence back and lights up the word that decides it; two misses light up the picture.
+// The pictures are drawn here from simple shapes and emoji, so what differs (where, how many, done or not) is plain on
+// every tablet. Emoji animals face left on every platform, so whatever they look at or go to is on their left.
+const wpE=(c,x,y,s,t='')=>`<text x="${x}" y="${y+s*.35}" font-size="${s}" text-anchor="middle"${t?` transform="${t}"`:''}>${c}</text>`;
+const wpR=(x,y,w,h,f,r=4,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${t}/>`;
+const wpP=(d,f,t='')=>`<path d="${d}" fill="${f}"${t}/>`;
+const wpL=(d,c='#5a6b5b',w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const wpSky=wpR(0,0,200,200,'#d6efff',0),wpGround=wpR(0,170,200,30,'#8fcf7c',0);
+const wpDraw=x=>`<svg viewBox="0 0 200 200" aria-hidden="true">${wpSky}${wpGround}${x}</svg>`;
+// things something can be in, on, at or under. in/on: [behind, in front, x, y, size] of the animal
+const wpHouse=(wall,roof)=>{const h=wpR(40,92,120,84,wall)+wpP('M26 96L58 62H142L174 96Z',roof)+wpR(68,112,64,64,'#3b2a20',6);return{in:[h,'',100,146,54],on:[h,'',100,36,58]}};
+const wpVessel=(front,lid,back='')=>({in:[back,front,100,88,72],on:[front+lid,'',100,60,64]});
+const wpShoe=(c,trim)=>{const s=wpP('M52 72H112V122Q160 122 168 152V176H52Z',c)+trim;return{in:['',s,82,54,56],on:[s,'',144,102,48]}};
+const wpBed=top=>wpR(22,58,12,118,'#8a5a35')+wpR(166,86,12,90,'#8a5a35')+wpR(28,102,144,22,'#f6f1e4',6)+wpR(36,84,42,20,'#ffffff',8)+(top?wpR(84,96,84,28,'#5b8def',8):'');
+const wpGlass=up=>wpP(up?'M52 70H148L136 176H64Z':'M64 70H136L148 176H52Z','#ffffff',' fill-opacity=".45" stroke="#6aa5c9" stroke-width="5"');
+const WP={
+  hut:wpHouse('#e2b983','#a8693a'),shed:wpHouse('#b9c4cc','#5d7285'),barn:wpHouse('#cf4436','#7d2a22'),
+  pot:wpVessel(wpR(26,116,148,14,'#5d6670',7)+wpR(44,100,112,76,'#7d8894',14),wpR(38,92,124,12,'#5d6670',6)),
+  bag:wpVessel(wpP('M46 104H154L164 176H36Z','#c98f4e')+wpL('M78 126Q100 156 122 126','#8a5a35',6),wpR(44,94,112,14,'#8a5a35',6),wpP('M46 104L58 90H142L154 104Z','#8a5a35')),
+  box:wpVessel(wpR(42,104,116,72,'#d9a566',2)+wpR(92,104,16,30,'#efd3a4',0),wpR(38,92,124,14,'#c48d4c',2),wpP('M42 104L18 84H66L78 104ZM158 104L182 84H134L122 104Z','#c48d4c')),
+  hat:{in:[wpR(24,98,152,8,'#1e2430'),wpR(56,104,88,72,'#2c3444',6)+wpR(56,112,88,14,'#e8432f',0)+wpR(24,100,152,12,'#2c3444',6),100,82,64],
+    on:[wpR(56,96,88,72,'#2c3444',6)+wpR(56,146,88,14,'#e8432f',0)+wpR(24,164,152,12,'#2c3444',6),'',100,64,64]},
+  bed:{in:[wpBed(false),wpR(74,82,96,42,'#5b8def',12),60,82,50],on:[wpBed(true),'',112,68,58],under:[wpBed(true),'',100,150,50]},
+  van:(v=>({in:[v+wpR(70,82,66,42,'#ffffff',6),wpR(70,82,66,42,'none',6,' stroke="#2c5f8a" stroke-width="5"'),103,104,42],on:[v+wpR(70,82,66,42,'#bfe3f7',6),'',104,42,56]}))(
+    wpP('M20 164V124L42 72H170Q182 72 182 86V164Z','#4a90c8')+wpP('M34 118L48 84H60V118Z','#bfe3f7')+[56,146].map(x=>`<circle cx="${x}" cy="164" r="17" fill="#2a2f36"/><circle cx="${x}" cy="164" r="7" fill="#cfd6dc"/>`).join('')),
+  sock:wpShoe('#e85fa8',[72,94,116].map(y=>wpR(52,y,60,10,'#ffffff',0)).join('')+wpP('M150 131Q166 138 168 152V176H150Z','#ffffff')+wpP('M52 150Q74 152 74 176H52Z','#ffffff')),boot:wpShoe('#8a5a35',wpR(46,68,72,18,'#5e3b20',8)+wpR(46,168,126,10,'#3b2413',4)),
+  boat:{in:['',wpP('M18 128H182L156 172H44Z','#d2553f')+wpP('M0 166Q25 154 50 166T100 166T150 166T200 166V200H0Z','#4fa8dc'),100,100,74],
+    at:[wpR(0,160,112,40,'#4fa8dc',0)+wpP('M4 122H110L92 166H22Z','#d2553f')+wpP('M112 160H200V200H104Z','#8fcf7c'),'',158,138,68]},
+  hole:{in:[`<ellipse cx="100" cy="164" rx="66" ry="18" fill="#4a3222"/>`,wpP('M30 164Q34 184 100 184T170 164L200 170V200H0V170Z','#8fcf7c'),100,136,72]},
+  cake:{in:[`<ellipse cx="100" cy="104" rx="66" ry="16" fill="#fff4f8"/>`,wpP('M34 104Q100 136 166 104V170Q100 184 34 170Z','#f3a6c4')+wpP('M34 136Q100 164 166 136V146Q100 174 34 146Z','#fff4f8'),100,98,84],
+    on:[wpP('M34 104V170Q100 184 166 170V104Z','#f3a6c4')+wpP('M34 136Q100 164 166 136V146Q100 174 34 146Z','#fff4f8')+`<ellipse cx="100" cy="104" rx="66" ry="16" fill="#fff4f8"/>`,'',100,84,66,'rotate(-45 100 84)']},
+  sea:{in:[wpR(0,110,200,90,'#4fa8dc',0),wpP('M0 142Q25 128 50 142T100 142T150 142T200 142V200H0Z','#2f86bd'),100,118,82],
+    at:[wpR(0,130,200,70,'#f2d79b',0)+wpP('M0 128H70Q96 150 84 200H0Z','#4fa8dc'),'',142,140,78]},
+  hay:{in:[wpP('M22 176Q26 74 100 66Q174 74 178 176Z','#e6bd4a'),wpP('M40 176Q44 128 72 134L82 122L96 136L110 122L122 136L136 124Q160 136 164 176Z','#d3a52f')+wpL('M66 150l14 14M100 146l-10 18M124 148l14 14','#a87f1c'),100,112,54],
+    on:[wpP('M22 176Q26 84 100 82Q174 84 178 176Z','#e6bd4a')+wpL('M60 126l14 16M100 112l-12 18M130 124l14 16M80 154l14 10M124 158l-12 8','#a87f1c'),'',100,56,56]},
+  cup:{in:[wpGlass(true),'',100,142,56],on:[wpGlass(false),'',100,42,56],under:[wpGlass(false),'',100,146,56]}};
+// something in, on, at (or and), or under one of them
+const wpAt=(thing,c)=>rel=>{const t=WP[thing],k=t[rel];
+  if(k)return k[0]+wpE(c,k[2],k[3],k[4],k[5])+k[1];
+  const p=t.on||t.in; // beside it: the thing on its own, a little smaller, on the left
+  return`<g transform="translate(-13 44) scale(.75)">${p[0]}${p[1]}</g>${wpE(c,158,146,60)}`};
+const wpMany=(c,spots,s)=>w=>(/s$/.test(w)?spots:spots.slice(0,1)).map(([x,y])=>wpE(c,x,y,s)).join('');
+const wpHas=(who,c)=>w=>wpE(who,58,120,96)+wpMany(c,[[134,146],[168,104],[124,96]],44)(w);
+const wpHill=up=>wpP(up?'M0 70L200 176V200H0Z':'M200 70L0 176V200H200Z','#6fb85c');
+const wpZzz='<g fill="#5b6bd6" font-weight="700" font-family="Andika,sans-serif"><text x="52" y="84" font-size="26">z</text><text x="34" y="62" font-size="34">z</text><text x="10" y="36" font-size="44">z</text></g>';
+const wpTable=wpR(20,92,160,14,'#8a5a35')+wpR(32,104,12,72,'#8a5a35',0)+wpR(156,104,12,72,'#8a5a35',0);
+const wpWater=wpP('M0 134Q25 122 50 134T100 134T150 134T200 134V200H0Z','#4fa8dc');
+const wpSun=(x=160,y=40)=>`<circle cx="${x}" cy="${y}" r="20" fill="#ffc928"/>`;
+const wpPlane=wpP('M18 100Q24 84 52 84H146L164 58H178L172 100Q170 112 150 112H40Q18 112 18 100Z','#f7f9fb',' stroke="#7c8b99" stroke-width="4"')+wpP('M84 100H122L146 126H128Z','#e8432f')+[52,72,92,112].map(x=>`<circle cx="${x}" cy="95" r="5" fill="#4a90c8"/>`).join('');
+// [sentence with the choices in {a|b|c}, how to draw it for each choice]
+const WHICH=[
+  // level 2
+  ['the hen is {in|on|at} the hut',wpAt('hut','🐔')],['the bug is {in|on} the pot',wpAt('pot','🐛')],['the rat is {in|on} the hat',wpAt('hat','🐀')],
+  ['the cat is {in|on|at} the bag',wpAt('bag','🐈')],['the rat is {in|on|at} the bed',wpAt('bed','🐀')],
+  ['the pig ran {to|in} the mud',w=>{const m=wpP('M10 172Q8 148 60 150T120 170Q118 190 62 190T10 172Z','#7a5230');
+    return w==='in'?`<g transform="translate(-14 -40) scale(1.55 1.2)">${m}</g>`+wpE('🐖',100,122,84)+wpL('M28 136l-12-16M172 136l12-16M44 122l-6-18M158 122l6-18','#7a5230',7):m+wpE('🐖',142,124,72)+wpL('M182 104h14M184 122h14M182 140h14')}],
+  // level 3
+  ['the fox is {in|on|at} the box',wpAt('box','🦊')],['the dog is {in|on|at} the van',wpAt('van','🐕')],['the kid is {in|at} the box',wpAt('box','🧒')],
+  // level 4
+  ['the duck is {in|on|at} the shed',wpAt('shed','🦆')],['the chick is {in|on} the sock',wpAt('sock','🐤')],
+  ['the chick is {with|on} the duck',w=>wpE('🦆',w==='on'?100:72,122,112)+(w==='on'?wpE('🐤',112,50,50):wpE('🐤',162,148,50))],
+  // level 5: and, one or more (-s), what someone does
+  ['a cat {and|in|on} a box',wpAt('box','🐈')],
+  ['the {dog|dogs} ran up the hill',w=>wpHill(true)+(w==='dogs'?[36,96,156]:[96]).map(x=>wpE('🐕',x,70+x*.53-32,54,`rotate(27 ${x} ${38+x*.53})`)).join('')],
+  ['the bug is on the {log|logs}',w=>(w==='logs'?[[14,140],[104,140],[58,104]]:[[58,140]]).map(([x,y])=>wpR(x,y,86,36,'#9a6a3f',18)+`<circle cx="${x+18}" cy="${y+18}" r="13" fill="#e2b983"/>`).join('')+wpE('🐛',102,w==='logs'?84:120,46)],
+  ['the man has the {bag|bags}',wpHas('👨','👜')],['the king has the {cat|cats}',wpHas('🤴','🐈')],
+  ['the {nut|nuts} fell off the desk',w=>`<g transform="translate(-34 0)">${wpTable}</g>`+wpMany('🥜',[[172,134],[176,86],[158,166]],36)(w)+wpL('M164 58q18 0 20 14')],
+  ['the pup {naps|digs|hops}',w=>w==='naps'?wpE('🐕',116,136,86)+wpZzz:w==='hops'?wpE('🐕',100,84,86)+wpL('M52 164q12-24 30-24M110 142q22 0 34 22')+wpP('M56 178a44 7 0 0 1 88 0Z','#6fae5d')
+    :`<ellipse cx="54" cy="178" rx="46" ry="13" fill="#4a3222"/>`+wpE('🐕',122,136,86)+wpP('M150 178Q172 138 198 178Z','#7a5230')+[[26,118],[48,96],[14,92],[66,72]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#7a5230"/>`).join('')],
+  ['the frog {jumps|swims|naps}',w=>w==='naps'?wpE('🐸',118,136,80)+wpZzz:w==='swims'?wpE('🐸',100,112,86)+wpWater:wpE('🐸',100,66,80)+wpL('M40 168q6-48 34-60M160 168q-6-48-34-60')+wpP('M60 178a40 7 0 0 1 80 0Z','#6fae5d')],
+  // level 6
+  ['the goat is {in|at} the boat',wpAt('boat','🐐')],['the snail is {in|on} the boot',wpAt('boot','🐌')],
+  ['i can see the {bee|bees}',wpMany('🐝',[[100,96],[44,54],[156,54],[48,138],[154,140]],54)],
+  // level 7
+  ['the car went {up|down} the hill',w=>{const u=w==='up';return wpHill(u)+wpE('🚗',100,96,72,`rotate(${u?27:-27} 100 96)`)+(u?wpL('M150 104l16 9M146 122l16 9'):wpL('M142 48l16-9M150 66l16-9'))}],
+  ['the cow is {in|on|at} the barn',wpAt('barn','🐄')],
+  ['look at the {star|stars}',w=>wpR(0,0,200,170,'#1d2b5e',0)+wpMany('⭐',[[100,84],[42,46],[158,46],[52,126],[150,128]],50)(w)],
+  // level 8
+  ['the snake is {in|at} the hole',wpAt('hole','🐍')],['the bone is {in|on} the cake',wpAt('cake','🦴')],['the man made the {cake|cakes}',wpHas('👨','🎂')],
+  // level 9
+  ['the seal is {in|at} the sea',wpAt('sea','🦭')],['the jay is {in|on} the hay',wpAt('hay','🐦')],
+  ['the {pea|peas} fell off the tray',w=>wpR(16,96,112,12,'#8a5a35',6)+wpR(62,106,20,70,'#5d7285',0)+(w==='peas'?[[152,156],[166,118],[146,84],[182,152]]:[[154,132]]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#4f9e3a"/>`).join('')+wpL('M134 66q20 0 24 14')],
+  // level 10: under, and still going on (-ing) or finished (-ed)
+  ['the rabbit is {in|on|under} the bed',wpAt('bed','🐇')],['the insect is {in|on|under} the cup',wpAt('cup','🐞')],
+  ['a plane {is landing|landed}',w=>wpR(0,164,200,36,'#7c8790',0)+wpL('M12 184h26M62 184h26M112 184h26M162 184h26','#ffffff',5)+(w==='landed'?`<g transform="translate(0 38)">${wpPlane}<circle cx="60" cy="122" r="9" fill="#2a2f36"/><circle cx="136" cy="122" r="9" fill="#2a2f36"/></g>`
+    :`<g transform="translate(2 -22) rotate(-16 100 100)">${wpPlane}</g>`+wpL('M150 118l24-7M140 138l24-7'))],
+  ['the man {is painting|painted} the shed',w=>wpR(20,72,104,104,'#dfe5e9')+(w==='painted'?wpR(20,72,104,104,'#e8432f'):wpP('M84 72H124V176H76Q92 150 80 124T84 72Z','#e8432f'))+wpP('M10 76L34 44H110L134 76Z','#5d7285')+wpE('👨',164,120,58)+(w==='painted'?'':wpL('M146 154L112 128','#8a5a35',7)+wpR(94,116,24,16,'#b52c1c'))+wpR(150,152,28,26,w==='painted'?'#b9c4cc':'#e8432f')],
+  ['it {is raining|rained} on the tent',w=>wpP('M100 72L170 176H30Z','#f08a3c')+wpP('M100 100L124 176H76Z','#7d3f12')+(w==='rained'?wpSun(164,36)+'<ellipse cx="40" cy="186" rx="34" ry="8" fill="#4fa8dc"/><ellipse cx="158" cy="188" rx="36" ry="8" fill="#4fa8dc"/>'
+    :[[64,34,22],[92,24,26],[124,32,24]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#7c8b99"/>`).join('')+wpR(44,34,104,24,'#7c8b99',12)+wpL('M50 70l-6 18M80 68l-4 12M126 68l-4 14M154 70l-6 18M30 104l-6 18M176 104l-6 18M22 140l-6 18M190 140l-6 18','#2f86bd',5))],
+  ['mum {is filling|filled} the cup',w=>{const f=w==='filled';return wpP(f?'M26 104H100L92 172H34Z':'M31 140H96L92 172H34Z','#4fa8dc')+wpP('M22 88H104L94 176H32Z','none',' stroke="#5d6670" stroke-width="6"')
+    +(f?wpP('M118 120H158V176H118Z','#f2c14e')+wpL('M160 132q18 12 0 28','#c9952a',6):wpP('M66 48H72V140H66Z','#4fa8dc')+`<g transform="rotate(-62 104 46)">${wpP('M84 18H124V74H84Z','#f2c14e')+wpL('M126 30q18 12 0 28','#c9952a',6)}</g>`)+wpE('👩',f?172:164,f?84:106,54)}],
+  ['she {is planting|planted} the seeds',w=>wpR(0,150,200,50,'#7a5230',0)+(w==='planted'?wpE('👧',164,112,58)+[28,70,112].map(x=>wpE('🌱',x,132,40)).join('')+wpSun(40,36)
+    :wpE('👧',150,96,62)+wpL('M126 122L92 112','#e0a370',9)+[28,70,112].map(x=>`<ellipse cx="${x}" cy="158" rx="15" ry="7" fill="#3f2816"/>`).join('')+[[86,122],[74,136],[70,154],[28,156]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="6" fill="#ffe08a"/>`).join(''))]
+].map(([t,draw])=>{const m=t.match(/^(.*)\{(.+)\}(.*)$/),alts=m[2].split('|'),ss=alts.map(a=>m[1]+a+m[3]),from=m[1].split(' ').length-1;
+  return{t,ss,draw:i=>wpDraw(draw(alts[i])),at:alts.map(a=>a.split(' ').map((_,j)=>from+j)),l:Math.max(...ss.flatMap(s=>s.split(' ').map(wordLevel)))}});
+const WHICH_S=WHICH.flatMap(g=>g.ss.map((s,i)=>({s,i,g,l:g.l}))); // one question per sentence
+function which(){
+  leave();
+  const list=heartReady(WHICH_S.filter(x=>x.l<=K.level),x=>x.g.ss);
+  if(!list.length){L?advance():menu();return}
+  const it=wpick(list,'w',x=>x.s,x=>x.l),ws=it.s.split(' '),deciders=it.g.at[it.i];
+  app.innerHTML=`${top('Which picture?')}
+  <div class="stage">
+    <div class="sent sm">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
+    <p class="hint" id="wph">Read it yourself. Tap a word if you need help. The pictures come next.</p>
+    <div class="wpics" id="wps" hidden></div>
+    <div class="ctl"><button class="go big" id="did">I read it!</button><button class="next" id="nx">Next</button></div>
+  </div>`;
+  wireBack(menu);wireNext(which);
+  let gen=0,miss=0,got=false;
+  const wb=[...app.querySelectorAll('[data-i]')],light=is=>wb.forEach((b,i)=>b.classList.toggle('on',is.includes(i)));
+  wb.forEach((b,i)=>b.onclick=async()=>{const x=ws[i],my=++gen;light([i]);hush();silence();
+    if(SIGHT[x]||x.length<2){say(SIGHT[x]||x,.8);return}
+    await soundOut(x,()=>gen===my)});
+  document.getElementById('did').onclick=e=>{
+    gen++;ctx();hush();silence();light([]);e.currentTarget.remove();
+    const n=ws.filter(x=>!SIGHT[x]).length;K.read+=n;if(L)L.words+=n;save();
+    document.getElementById('wph').textContent='Tap the picture that matches.';
+    const box=document.getElementById('wps');box.hidden=false;
+    box.innerHTML=shuffle(it.g.ss.map((_,i)=>i)).map((i,j)=>`<button class="pop" data-p="${i}" aria-label="Picture ${j+1}">${it.g.draw(i)}</button>`).join('');
+    box.scrollIntoView({block:'nearest'});
+    say('Which picture is it?');
+    box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>choose(b))};
+  async function choose(b){
+    if(got)return;const my=++gen,ok=()=>gen===my&&b.isConnected;ctx();hush();silence();light([]);b.classList.remove('pop');
+    if(+b.dataset.p===it.i){got=true;app.querySelectorAll('.hintme').forEach(x=>x.classList.remove('hintme'));b.classList.add('yes');
+      if(!miss)mark('w',it.s,true);grow();petals(b);light(deciders);ready();
+      await say(it.s,.85);if(ok())add(praise());return}
+    if(!miss++)mark('w',it.s,false);
+    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    if(miss>=2)app.querySelector(`[data-p="${it.i}"]`).classList.add('hintme');
+    await say(['Listen.',it.s],.85);if(!ok())return;
+    light(deciders);await say(['Look at this part.',...deciders.map(i=>SIGHT[ws[i]]||ws[i])],.8);if(ok())say('Now find the picture.')}
+}
+// for the grown-ups' progress page: how often the first picture tapped was right, from what mark() already keeps
+function pgWhich(k){const W=(k.st&&k.st.w)||{};let r=0,m=0;WHICH_S.forEach(({s})=>{const v=W[s];if(v){r+=v[0];m+=v[1]}});
+  return r+m?`<p class="stats">🖼️ Which picture? (understanding small words and endings): right first time <b>${r} of ${r+m}</b></p>`:''}
+/* == end which == */
 
 // ================= what does the ending say? (-s from level 5, -ed at level 10) =================
 /* == ed == */
@@ -3362,6 +3521,7 @@ function soundgardenVoiceLines(){
   WORDS.forEach(x=>word(x.w));Object.keys(TRICKY).forEach(word);
   Object.keys(SYL).forEach(w=>{word(w);const ss=sylUnits(w);sylSay(w).forEach((x,j)=>{if(!x)return;put(x);if(ss.length>1&&ss[j]&&/^[a-z]+$/.test(x)&&!words[x]&&wordLevel(w)<=MAXL.sprouts)words[x]=ss[j]})});
   SENT.forEach(x=>{put(x.s);toks(x.s)});
+  WHICH_S.forEach(x=>{put(x.s);toks(x.s)});
   STORIES.forEach(s=>{s.pages.forEach(([t])=>{put(t);toks(t)});if(s.q){put(s.q[0]);put(s.q[1][1]);put(s.q[2][1])}(s.talk||[]).forEach(put)});
   // games: chains, rhyme, beats, letter cards and names, team keys, endings
   CHAINS.forEach(c=>c.forEach((w,i)=>{word(w);put(`Change ${w}`);put(`to ${w}`);if(!i)put(`This is ${w}.`);if(i)put(`${c[i-1]}, ${w}.`)}));
@@ -3385,7 +3545,7 @@ window.soundgardenVoiceMisses=()=>[...VC.miss];
 // the clip file for a line (for tools and checks)
 window.soundgardenVoiceFile=t=>'voice/'+vHash(vKey(t))+'.mp3';
 
-const ACT={ends,keys,blend,build,spell,chain,read,heart,warm,review,cards,spy,shelf,story:()=>story()};
+const ACT={ends,keys,blend,build,spell,chain,read,which,heart,warm,review,cards,spy,shelf,story:()=>story()};
 recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
