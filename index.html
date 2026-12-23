@@ -312,6 +312,14 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .recgo .go{font-size:calc(22px*var(--ts));min-height:72px;padding:10px 26px}
 .how details{margin-top:10px}.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::before{content:'▸';margin-right:8px}.how details[open] summary::before{content:'▾'}
 /* == end mic recording == */
+/* == read it to me == */
+.mic .box.rd{width:min(860px,100%)}
+.rdsent{font-size:clamp(34px,5.4vw,54px);line-height:1.3;font-weight:700}
+.rd .say.now{color:var(--go)}
+.rdkept{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.rdkept li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:calc(17px*var(--ts))}.rdkept li>span{flex:1 1 180px}
+.rdkept button{min-height:48px;font-size:calc(16px*var(--ts));padding:0 16px}
+/* == end read it to me == */
 /* == progress == */
 .pgw h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pgw h3 small{font-size:calc(15px*var(--ts));font-weight:400;color:var(--soft)}
 .pgnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(130px*var(--ts)),1fr));gap:10px}
@@ -422,6 +430,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .line .zhead .lab{display:none}.line .zhead{justify-content:flex-end;min-height:36px}#clr{min-height:36px!important}.line .cells{flex-wrap:nowrap}.line .cells .cell{min-width:36px}.line .track{height:40px}.line .bug{width:36px;height:36px}
 }
 @media(max-height:500px) and (orientation:landscape){
+.mic .box{gap:7px;padding:10px 16px}.rdsent{font-size:30px}.rd .rec{width:76px;height:76px;font-size:34px}.rd .row button{min-height:46px}
 #app{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
 .top{min-height:44px;margin-bottom:6px;flex-wrap:nowrap}.top h2{font-size:calc(20px*var(--ts))}.top h1{font-size:30px}
 .top .back{min-height:44px;min-width:52px;padding:0 12px;font-size:24px}
@@ -594,9 +603,15 @@ function loadDefaults(){if(loadDefaults.p)return loadDefaults.p;return loadDefau
 const until=(p,ms)=>Promise.race([p,wait(ms)]);
 const DB=(()=>{let p=null;
   const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('soundgarden',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
-  const tx=(fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('rec','readwrite');fn(t.objectStore('rec'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
-  return{put:(k,v)=>tx(s=>s.put(v,k)),clear:()=>tx(s=>s.clear()),
-    all:()=>open().then(db=>new Promise((res,rej)=>{const o={},c=db.transaction('rec').objectStore('rec').openCursor();c.onsuccess=()=>{const r=c.result;if(r){o[r.key]=r.value;r.continue()}else res(o)};c.onerror=()=>rej(c.error)}))};
+  const tx=(fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('rec','readwrite');fn(t.objectStore('rec'));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}));
+  // Letter sounds are stored under their sound (a, sh). A child's kept story readings share the store under keys that start
+  // with 'read:' (see == read it to me ==), so tablets keep the same database version and older recordings load unchanged.
+  const ask=fn=>open().then(db=>new Promise((res,rej)=>{const q=fn(db.transaction('rec').objectStore('rec'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+  const reads=()=>IDBKeyRange.bound('read:','read:\uffff');
+  return{put:(k,v)=>tx(s=>s.put(v,k)),get:k=>ask(s=>s.get(k)),readKeys:()=>ask(s=>s.getAllKeys(reads())),del:ks=>tx(s=>ks.forEach(k=>s.delete(k))),
+    // the letter sounds only: a child's story readings are deleted from the progress page
+    clearSounds:()=>ask(s=>s.getAllKeys()).then(ks=>tx(s=>ks.filter(k=>!String(k).startsWith('read:')).forEach(k=>s.delete(k)))),
+    all:()=>open().then(db=>new Promise((res,rej)=>{const o={},c=db.transaction('rec').objectStore('rec').openCursor();c.onsuccess=()=>{const r=c.result;if(!r)res(o);else if(String(r.key).startsWith('read:'))r.continue('read:\uffff');else{o[r.key]=r.value;r.continue()}};c.onerror=()=>rej(c.error)}))};
 })();
 const recReady=DB.all().then(o=>{for(const k in o)REC[k]={sr:o[k].sr,data:o[k].data}}).catch(()=>{});
 const has=k=>!!(REC[sid(k)]||DEF[sid(k)]);
@@ -1053,6 +1068,9 @@ let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
 S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// a reader's own id: names can change and be shared, so kept story readings are filed under this
+const newRid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+if(S.kids.some(k=>!k.rid)){S.kids.forEach(k=>{k.rid=k.rid||newRid()});save()}
 // Easier to read settings (roadmap #23): text size, font, letter spacing and less motion. Saved per device under their own
 // key (not in soundgarden.v1), so a backup moved to another tablet doesn't change how that tablet looks.
 const EA_KEY='soundgarden.display';
@@ -1165,7 +1183,7 @@ function grow(){
 const praise=()=>pickR(PRAISE);
 const dotsBar=()=>{if(!L)return'';const tot=L.plan.reduce((a,b)=>a+b[1],0);let done=0;for(let i=0;i<L.si;i++)done+=L.plan[i][1];done+=L.k;return`<div class="dots" aria-label="lesson progress">${Array.from({length:tot},(_,i)=>`<i class="${i<done?'d':i===done?'c':''}"></i>`).join('')}</div>`};
 const top=title=>`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${title}</h2>${dotsBar()}${counter()}</div>`;
-const leave=()=>{hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
+const leave=()=>{micOff();hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
 const wireBack=fn=>document.getElementById('bk').onclick=()=>{leave();if(L){L=null;menu()}else fn()};
 // "Next": in a lesson it moves the lesson on, otherwise it repeats the activity
 const wireNext=again=>{const b=document.getElementById('nx');if(b)b.onclick=()=>{leave();L?advance():again()}};
@@ -1315,10 +1333,10 @@ function eaScreen(){
 // Back up and move progress (roadmap #24). Progress stays on the device (design rule 8), so a grown-up can save it
 // to a file and open that file on another tablet. No accounts and no server: the file is made and read in the page.
 // The file holds S (localStorage soundgarden.v1) exactly as saved, plus, if the grown-up ticks the box, the recorded
-// letter sounds (IndexedDB soundgarden) as 16-bit samples. Opening a backup shows what it holds and what it replaces,
+// letter sounds (IndexedDB soundgarden) as 16-bit samples, and in the same way the story pages children recorded. Opening a backup shows what it holds and what it replaces,
 // and asks first. The progress it replaces is kept (soundgarden.v1.undo) so one restore can be undone. The page then
 // reloads, so the backup goes through the same load-time checks as any older save (missing fields filled in).
-const BK_FMT=1,BK_UNDO=KEY+'.undo',BK_FLASH='soundgarden.flash';
+const BK_FMT=1,BK_MAX=400e6,BK_UNDO=KEY+'.undo',BK_FLASH='soundgarden.flash';
 let bkFlash='';try{bkFlash=sessionStorage.getItem(BK_FLASH)||'';sessionStorage.removeItem(BK_FLASH)}catch(e){}
 const bkDay=d=>{try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}catch(e){return''}};
 const bkB64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
@@ -1329,9 +1347,10 @@ const bkRecKeys=()=>Object.keys(REC).filter(k=>REC[k]&&REC[k].data&&REC[k].data.
 const bkMB=n=>n<1e6?`${Math.max(1,Math.round(n/1e3))} KB`:`${(n/1e6).toFixed(1)} MB`;
 const bkRecBytes=()=>bkRecKeys().reduce((t,k)=>t+REC[k].data.length*2*4/3,0);
 const bkWho=k=>`<li><b>${esc(k.name)}</b>: ${famTrack(k.track)}, level ${+k.level||1}, ${+k.flowers||0} flower${k.flowers===1?'':'s'}, ${+k.lessons||0} lesson${k.lessons===1?'':'s'}</li>`;
-function bkMake(withRec){
+function bkMake(withRec,reads){
   const f={app:'Sound Garden',kind:'backup',format:BK_FMT,saved:new Date().toISOString(),progress:S};
   if(withRec){f.recordings={};for(const k of bkRecKeys())f.recordings[k]={sr:REC[k].sr,pcm16:bkPcm(REC[k].data)}}
+  if(reads){f.readings={};for(const[k,v]of reads)f.readings[k]={sr:v.sr,pcm16:bkB64(new Uint8Array(v.pcm.buffer,v.pcm.byteOffset,v.pcm.byteLength))}}
   const name=`sound-garden-backup-${new Date().toISOString().slice(0,10)}.json`;
   return new File([JSON.stringify(f)],name,{type:'application/json'});
 }
@@ -1342,14 +1361,20 @@ function bkRead(text){
   if(!p||typeof p!=='object'||!Array.isArray(p.kids)||!p.kids.every(k=>k&&typeof k==='object'&&typeof k.name==='string'))throw new Error("That file isn't a Sound Garden backup.");
   const recs={};const r=o.recordings;
   if(r&&typeof r==='object')for(const k of Object.keys(r))if(LIST.some(x=>x[0]===k)&&r[k]&&+r[k].sr>0&&typeof r[k].pcm16==='string')recs[k]=r[k];
-  return{progress:p,recordings:recs,saved:o.saved||''};
+  // a child's kept story readings, only for readers who are in the file
+  const reads={},g=o.readings;
+  if(g&&typeof g==='object')for(const k of Object.keys(g))if(/^read:\w+:.+:\d+$/.test(k)&&p.kids.some(x=>x.rid===k.split(':')[1])&&g[k]&&+g[k].sr>=8000&&+g[k].sr<=96000&&typeof g[k].pcm16==='string')reads[k]=g[k];
+  return{progress:p,recordings:recs,readings:reads,saved:o.saved||''};
 }
 async function bkApply(b){
   try{const cur=localStorage.getItem(KEY);if(cur&&S.kids.length)localStorage.setItem(BK_UNDO,cur)}catch(e){}
   for(const k of Object.keys(b.recordings)){try{const v={sr:+b.recordings[k].sr,data:bkFloat(b.recordings[k].pcm16)};REC[k]=v;await DB.put(k,v)}catch(e){}}
+  // a backup from before readers had ids: a reader with the same name keeps the story readings already on this tablet
+  b.progress.kids.forEach(k=>{if(!k.rid){const m=S.kids.find(x=>x.name===k.name&&!b.progress.kids.some(y=>y.rid===x.rid));if(m)k.rid=m.rid}});
+  let rn=0;for(const k of Object.keys(b.readings)){try{await DB.put(k,{sr:+b.readings[k].sr,pcm:new Int16Array(bkUnB64(b.readings[k].pcm16).buffer)});rn++}catch(e){}}
   localStorage.setItem(KEY,JSON.stringify(b.progress));
   const n=b.progress.kids.length,r=Object.keys(b.recordings).length;
-  try{sessionStorage.setItem(BK_FLASH,`Backup restored: ${n} reader${n===1?'':'s'}${r?` and ${r} recorded sound${r===1?'':'s'}`:''}.`)}catch(e){}
+  try{sessionStorage.setItem(BK_FLASH,`Backup restored: ${n} reader${n===1?'':'s'}${r?`, ${r} recorded sound${r===1?'':'s'}`:''}${rn?`, ${rn} recorded story page${rn===1?'':'s'}`:''}.`)}catch(e){}
   location.reload();
 }
 function bkScreen(msg){
@@ -1362,8 +1387,9 @@ function bkScreen(msg){
     <h3>Save a backup</h3>
     ${S.kids.length?`<p class="stats">It holds: <b>${S.kids.map(k=>esc(k.name)).join(', ')}</b>, with every level, flower and lesson.</p>
     ${recs?`<label class="bkchk"><input type="checkbox" id="bkrec"> Include your ${recs} recorded letter sound${recs===1?'':'s'} (adds about ${bkMB(bkRecBytes())})</label>`:''}
+    ${RD.size?`<label class="bkchk"><input type="checkbox" id="bkread"> <span>Include ${RD.size} story page${RD.size===1?'':'s'} your children recorded <span id="bkrdn">(makes the file bigger)</span></span></label>`:''}
     <div class="row"><button class="go" id="bksave">Save backup file</button>${share?`<button id="bkshare">Send it (AirDrop, email…)</button>`:''}</div>
-    <p class="stats">The file has your children's names and progress. Keep it somewhere private, like your own Files, Drive or email.</p>`
+    <p class="stats">The file has your children's names and progress, and any recordings you include. Keep it somewhere private, like your own Files, Drive or email.</p>`
     :`<p class="stats">There are no readers on this tablet yet, so there's nothing to back up.</p>`}
     <h3>Restore from a backup</h3>
     <p class="stats">On the new tablet, open Sound Garden, tap here, and choose the backup file. You'll see what's in it before anything changes.</p>
@@ -1374,18 +1400,28 @@ function bkScreen(msg){
   document.getElementById('bk').onclick=()=>home();
   const out=document.getElementById('bkout'),withRec=()=>!!document.getElementById('bkrec')?.checked;
   const sv=document.getElementById('bksave');
-  if(sv)sv.onclick=()=>{const f=bkMake(withRec()),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  // story readings are loaded when the box is ticked, so saving and sending still happen straight from the tap
+  let reads=null;const rb=document.getElementById('bkread');
+  if(rb)rb.onchange=async()=>{const note=document.getElementById('bkrdn'),bs=[sv,document.getElementById('bkshare')].filter(Boolean);reads=null;if(!rb.checked){note.textContent='(makes the file bigger)';return}
+    bs.forEach(b=>b.disabled=true);note.textContent='(getting them ready…)';
+    let got=null;try{got=await rdAll([...RD])}catch(e){}
+    bs.forEach(b=>b.disabled=false);if(!rb.checked)return;
+    const n=(got||[]).reduce((a,[,v])=>a+v.pcm.byteLength*4/3,0);
+    if(!got||n>BK_MAX*.8){rb.checked=false;note.textContent=got?'(too much to fit in one file, sorry)':"(couldn't read them, sorry)";return}
+    reads=got;note.textContent=`(adds about ${bkMB(n)})`};
+  if(sv)sv.onclick=()=>{const f=bkMake(withRec(),reads),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
     out.innerHTML=`<p class="bkmsg">Saved <b>${esc(f.name)}</b> (${bkMB(f.size)}). On a tablet it goes to your Downloads folder.</p>`};
   const sh=document.getElementById('bkshare');
-  if(sh)sh.onclick=async()=>{const f=bkMake(withRec());try{await navigator.share({files:[f],title:'Sound Garden backup'});out.innerHTML=`<p class="bkmsg">Sent <b>${esc(f.name)}</b>.</p>`}catch(e){if(e&&e.name!=='AbortError')out.innerHTML=`<p class="bkmsg">Couldn't send it. Try “Save backup file” instead.</p>`}};
+  if(sh)sh.onclick=async()=>{const f=bkMake(withRec(),reads);try{await navigator.share({files:[f],title:'Sound Garden backup'});out.innerHTML=`<p class="bkmsg">Sent <b>${esc(f.name)}</b>.</p>`}catch(e){if(e&&e.name!=='AbortError')out.innerHTML=`<p class="bkmsg">Couldn't send it. Try “Save backup file” instead.</p>`}};
   document.getElementById('bkfile').onchange=async e=>{
     const file=e.target.files[0];e.target.value='';if(!file)return;
-    let b;try{if(file.size>200e6)throw new Error("That file is too big to be a Sound Garden backup.");b=bkRead(await file.text())}catch(err){out.innerHTML=`<p class="bkmsg">${esc(err.message||"Couldn't read that file.")}</p>`;return}
-    const r=Object.keys(b.recordings).length,day=b.saved?bkDay(b.saved):'';
+    let b;try{if(file.size>BK_MAX)throw new Error("That file is too big to be a Sound Garden backup.");b=bkRead(await file.text())}catch(err){out.innerHTML=`<p class="bkmsg">${esc(err.message||"Couldn't read that file.")}</p>`;return}
+    const r=Object.keys(b.recordings).length,rn=Object.keys(b.readings).length,day=b.saved?bkDay(b.saved):'';
     out.innerHTML=`<div class="bkask">
       <p><b>This backup${day?` from ${esc(day)}`:''} has:</b></p>
       ${b.progress.kids.length?`<ul>${b.progress.kids.map(bkWho).join('')}</ul>`:'<p class="stats">No readers.</p>'}
       ${r?`<p class="stats">and ${r} recorded letter sound${r===1?'':'s'}, which replace the same sounds on this tablet.</p>`:''}
+      ${rn?`<p class="stats">and ${rn} recorded story page${rn===1?'':'s'}.</p>`:''}
       ${S.kids.length?`<p><b>It replaces everything on this tablet now:</b></p><ul>${S.kids.map(bkWho).join('')}</ul>`:'<p class="stats">This tablet has no readers yet, so nothing is lost.</p>'}
       <div class="row"><button class="go" id="bkyes">${S.kids.length?'Replace with the backup':'Restore the backup'}</button><button id="bkno">Cancel</button></div></div>`;
     document.getElementById('bkno').onclick=()=>{out.innerHTML=''};
@@ -1427,7 +1463,7 @@ function recScreen(){
     </div>
     <div class="rl">${LIST.map(([k,w,st],i)=>`<div class="rr"><b class="${cls(k)}">${show(k)}</b><span>as in <i>${w}</i></span><small>${st?'stretchy':'bouncy'}</small>
       <button data-pl="${k}" aria-label="Play ${show(k)} as in ${w}">▶</button>${mic?`<button class="btn" data-mic="${i}" aria-label="Record ${show(k)} as in ${w} with the microphone">${REC[k]?'Replace':'Add'}</button>`:`<label class="btn" for="f${i}">${REC[k]?'Replace':'Add'}</label>`}<input type="file" accept="audio/*" id="f${i}" data-one="${k}" class="vh"><span class="ok">${REC[k]?'✓':NO_FILE.has(k)?'<small>needs you</small>':''}</span></div>`).join('')}</div>
-    <div class="row" style="justify-content:space-between;align-items:center"><span class="hint" style="text-align:left">✓ marks sounds in your voice. The rest use the built-in sounds. <i>Needs you</i> marks level 6, 7 and 8 sounds that have no built-in sound yet. Recordings stay on this tablet.</span><button id="wipe" style="min-height:48px;font-size:calc(16px*var(--ts))">Delete all recordings</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="hint" style="text-align:left">✓ marks sounds in your voice. The rest use the built-in sounds. <i>Needs you</i> marks level 6, 7 and 8 sounds that have no built-in sound yet. Recordings stay on this tablet.</span><button id="wipe" style="min-height:48px;font-size:calc(16px*var(--ts))">Delete all letter sounds</button></div>
   </div>`;
   document.getElementById('bk').onclick=()=>{micOff();leave();home()};
   const st=document.getElementById('st');
@@ -1451,7 +1487,7 @@ function recScreen(){
       await saveRec(k,cut(r,[segs[0][0],segs[segs.length-1][1]]));recScreen();ctx();tapSound(k)}
     catch(err){st.textContent='Could not read that file. Try .m4a, .mp3 or .wav.'}
   });
-  document.getElementById('wipe').onclick=async()=>{const b=document.getElementById('wipe');if(b.dataset.sure){for(const k in REC)delete REC[k];try{await DB.clear()}catch(e){}recScreen()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};
+  document.getElementById('wipe').onclick=async()=>{const b=document.getElementById('wipe');if(b.dataset.sure){for(const k in REC)delete REC[k];try{await DB.clearSounds()}catch(e){}recScreen()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};
 }
 
 /* == mic recording == */
@@ -1464,11 +1500,13 @@ const MIC={blocked:false,stop:null};
 const micOK=()=>!MIC.blocked&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&(window.AudioContext||window.webkitAudioContext));
 const micOff=()=>{if(MIC.stop)MIC.stop(true)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)micOff()});
-// One take. Stops by itself after about a second of quiet once a voice was heard, or after 8 seconds.
+// One take. Stops by itself after about a second of quiet once a voice was heard, or after 8 seconds (quiet and max, in
+// ms, change that). alive() is checked once the microphone opens, in case the screen was closed during the permission question.
 // Resolves to a Blob, or null if it was cancelled. Throws getUserMedia's error if the mic can't be used.
-async function micTake(level){
+async function micTake(level,{quiet:hold=1000,max=8000,alive=()=>true}={}){
   const c=ctx();if(!c)throw new Error('no audio');
   const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}});
+  if(!alive()){s.getTracks().forEach(t=>t.stop());return null}
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   let rec;try{rec=new MediaRecorder(s,type?{mimeType:type}:undefined)}catch(e){s.getTracks().forEach(t=>t.stop());throw e}
   const parts=[];let cancel=false,iv=0;
@@ -1485,7 +1523,7 @@ async function micTake(level){
     const th=Math.max(.012,floor*4);
     if(rms>th){heard+=50;quiet=0}else if(heard>=100)quiet+=50;
     level&&level(Math.min(1,rms/(th*4)));
-    if((heard>=100&&quiet>=1000)||ms>8000)stop(false)},50);
+    if((heard>=100&&quiet>=hold)||ms>max)stop(false)},50);
   return done;
 }
 // A take, cleaned up the same way as a one-sound upload
@@ -1499,6 +1537,11 @@ const TEAM_TIP={ai:'Say the long <b>ay</b> of <i>rain</i>, held for about 2 seco
   ow:'Say the <b>ow</b> of <i>cow</i> (not the oh of <i>snow</i>), held for about 2 seconds.',oi:'Say the <b>oy</b> of <i>coin</i>, held for about 2 seconds.',
   'u-e':'Say the <b>yoo</b> of <i>cube</i> (the word <i>you</i>), held for about 2 seconds. Not the oo of <i>flute</i>.','oo-short':'Say the short <b>oo</b> of <i>book</i> (not the long oo of <i>moon</i>). It is quick, so about 1 second is plenty.'};
 const isApple=()=>/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+// Why the microphone can't be used, in plain words
+function micWhy(e){const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')return`The tablet didn't let Sound Garden use the microphone. That's fine: nothing was recorded. ${isApple()?'On an iPad, tap <b>aA</b> in the address bar, then <b>Website Settings → Microphone → Allow</b>, or go to <b>Settings → Apps → Safari → Microphone</b>.':'In Chrome, tap the icon to the left of the web address, then <b>Permissions → Microphone → Allow</b>.'} Then tap “Try the microphone again”.`;
+  if(n==='NotFoundError'||n==='OverconstrainedError')return'No microphone was found on this device.';
+  return'The microphone could not start. Close other apps that might be using it and try again.'}
 // The recording panel. guided: walk through the list from sound i; otherwise record just sound i.
 function micPanel(i,guided){
   const redo=guided&&LIST.every(x=>REC[x[0]]);
@@ -1532,10 +1575,7 @@ function micPanel(i,guided){
     if(busy)return;busy=true;silence();hush();const k=LIST[i][0];draw('listen');
     let blob;
     try{blob=await micTake(x=>{const m=ov.querySelector('#mlv');if(m)m.style.width=Math.round(x*100)+'%'})}
-    catch(e){busy=false;const n=e&&e.name;
-      if(n==='NotAllowedError'||n==='SecurityError')return draw('blocked',`The tablet didn't let Sound Garden use the microphone. That's fine: nothing was recorded. ${isApple()?'On an iPad, tap <b>aA</b> in the address bar, then <b>Website Settings → Microphone → Allow</b>, or go to <b>Settings → Apps → Safari → Microphone</b>.':'In Chrome, tap the icon to the left of the web address, then <b>Permissions → Microphone → Allow</b>.'} Then tap “Try the microphone again”. You can also record in another app and upload the file.`);
-      if(n==='NotFoundError'||n==='OverconstrainedError')return draw('blocked','No microphone was found on this device. You can record on another device and upload the file instead.');
-      return draw('blocked','The microphone could not start. Close other apps that might be using it and try again, or record in another app and upload the file.')}
+    catch(e){busy=false;return draw('blocked',micWhy(e)+' You can also record in another app and upload the file.')}
     if(!ov.isConnected){busy=false;return}
     if(!blob){busy=false;return draw('ready')}
     draw('busy');
@@ -1556,7 +1596,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{}});
+const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{}});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -1570,10 +1610,10 @@ function famWireEdit(i){
   const rm=document.querySelector('[data-frm]');if(!rm)return;
   rm.onclick=()=>{keepName(k);save();const card=rm.closest('.kid');
     card.innerHTML=`<div class="nm">Remove ${esc(k.name)}?</div>
-      <p class="stats">This deletes ${esc(k.name)}'s garden from this tablet: <b>${k.flowers} flower${k.flowers===1?'':'s'}</b>, <b>${k.lessons} lesson${k.lessons===1?'':'s'}</b> and everything they've practised. It can't be undone. Recorded letter sounds are shared by everyone and stay.</p>
+      <p class="stats">This deletes ${esc(k.name)}'s garden from this tablet: <b>${k.flowers} flower${k.flowers===1?'':'s'}</b>, <b>${k.lessons} lesson${k.lessons===1?'':'s'}</b> and everything they've practised${rdKeys(k).length?', with their kept story readings':''}. It can't be undone. Recorded letter sounds are shared by everyone and stay.</p>
       <div class="row"><button class="go" id="fkeep">Keep ${esc(k.name)}</button><button class="famrm" id="fyes">Yes, remove</button></div>`;
     document.getElementById('fkeep').onclick=()=>home(i);
-    document.getElementById('fyes').onclick=()=>{const j=S.kids.indexOf(k);if(j>=0)S.kids.splice(j,1);save();home()};
+    document.getElementById('fyes').onclick=()=>{const j=S.kids.indexOf(k);if(j>=0)S.kids.splice(j,1);save();rdDrop(rdKeys(k));home()};
     document.getElementById('fkeep').focus()};
 }
 // Add a reader: name, what they practise, and where to start (a level, or the sound check)
@@ -1892,11 +1932,12 @@ function pgScreen(i){
     :`${pgEars(k)}${pgNames(k)}<p class="stats">When ${esc(k.name)} knows most letter sounds, try <b>Reading words</b> under Grown-ups: it starts with blending s a t p into words.</p>`}
     ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
     ${lsProgress(k)}
+    ${rdProgress(k)}
     <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
     <div class="row"><button class="go" id="pgdone">Done</button></div>
   </div></div>`;
   const back=()=>home(i);
-  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;
+  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;rdWireProgress(k);
 }
 /* == end progress == */
 
@@ -2661,7 +2702,7 @@ function shelf(){
   leave();
   const lv=K.level;
   const card=(s,i)=>{const open=s.l<=lv,times=(K.st.w[storyKey(s)]||[0])[0],again=againCount(s);
-      return`<button class="act story${s.fact?' fact':''}" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}${s.fact?`<span class="topic">${FACT_IC[s.fact]||''} ${esc(s.fact)}</span>`:''}<small>${open?(times||again?`${times?`read ${times}× ⭐`:''}${times&&again?'<br>':''}${again?`again ${again}× 🔁`:''}`:'new!'):'level '+s.l}</small></button>`};
+      return`<button class="act story${s.fact?' fact':''}" data-s="${i}" ${open?'':'aria-disabled="true"'} style="${open?'':'opacity:.5'}"><span class="ic">${open?s.c:'🔒'}</span>${esc(s.t)}${s.fact?`<span class="topic">${FACT_IC[s.fact]||''} ${esc(s.fact)}</span>`:''}<small>${open?(times||again?`${times?`read ${times}× ⭐`:''}${times&&again?'<br>':''}${again?`again ${again}× 🔁`:''}`:'new!')+(rdPages(K,s).length?'<br>🎙️ <span class="vh">your reading is kept</span>':''):'level '+s.l}</small></button>`};
   const row=f=>STORIES.map((s,i)=>!!s.fact===f?card(s,i):'').join('');
   app.innerHTML=`${top('Books')}
   <div class="stage">
@@ -2688,7 +2729,7 @@ function story(s,pg=0){
     <div class="pic" id="pic">${SPROUT}</div>
     <div class="sent sm">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
     <p class="hint">Page ${pg+1} of ${s.pages.length}. Tap a word if you need help.</p>
-    <div class="ctl"><button class="go big" id="did">I read it!</button><button class="next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
+    <div class="ctl"><button class="go big" id="did">I read it!</button>${rdBtn(s,pg)}<button class="next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
   </div>`;
   wireBack(L?menu:shelf);
   let gen=0,got=false;
@@ -2698,9 +2739,10 @@ function story(s,pg=0){
     if(SIGHT[x]||x.length<2){say(SIGHT[x]||x,.8);return}
     await soundOut(x,()=>gen===my);
   });
-  document.getElementById('did').onclick=async()=>{gen++;silence();const p=document.getElementById('pic');p.textContent=pic;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
-    if(!got){got=true;const n=ws.filter(x=>!SIGHT[x]).length;K.read+=n;if(L)L.words+=n;save();document.getElementById('np').classList.add('ready')}
-    await say(sent,.85)};
+  const seen=()=>{const p=document.getElementById('pic');p.textContent=pic;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+    if(!got){got=true;const n=ws.filter(x=>!SIGHT[x]).length;K.read+=n;if(L)L.words+=n;save();document.getElementById('np').classList.add('ready')}};
+  document.getElementById('did').onclick=async()=>{gen++;silence();seen();await say(sent,.85)};
+  rdWire(s,pg,()=>{gen++},seen);
   document.getElementById('np').onclick=()=>story(s,pg+1);
 }
 function storyEnd(s){
@@ -2727,6 +2769,113 @@ function storyEnd(s){
   document.getElementById('nx').onclick=()=>{leave();L?advance():shelf()};
 }
 
+/* == read it to me == */
+// Read it to me (roadmap #70, RESEARCH 5): on a story page the child reads the page aloud to the microphone, hears it
+// back, then hears the app read the same page smoothly. Nothing listens to or marks the reading. A take is kept only if
+// ⭐ Keep is tapped, one per page, so a story's "best reading" is its kept pages. Kept pages stay in IndexedDB
+// (soundgarden) on this tablet under read:<reader id>:<storyKey>:<page> as {sr, pcm: 16-bit samples}; they are never
+// uploaded. RD holds just the keys, so the shelf knows what is kept without loading any sound.
+const RD=new Set();
+const rdReady=recReady.then(()=>DB.readKeys()).then(ks=>{
+  // drop readings whose reader is gone from this tablet (and can't come back by undoing a restore)
+  let undo='';try{undo=localStorage.getItem(BK_UNDO)||''}catch(e){}
+  const gone=S.kids.length?ks.filter(k=>{const id=k.split(':')[1];return!S.kids.some(x=>x.rid===id)&&!undo.includes(id)}):[];
+  ks.forEach(k=>{if(!gone.includes(k)&&S.kids.some(x=>x.rid===k.split(':')[1]))RD.add(k)});
+  if(gone.length)return DB.del(gone)}).catch(()=>{});
+const rdKey=(k,s,pg)=>`read:${k.rid}:${storyKey(s)}:${pg}`;
+const rdKeys=k=>[...RD].filter(x=>x.startsWith(`read:${k.rid}:`));
+const rdPages=(k,s)=>s.pages.map((_,i)=>i).filter(i=>RD.has(rdKey(k,s,i)));
+const rdDrop=async ks=>{if(!ks.length)return;await DB.del(ks);ks.forEach(k=>RD.delete(k))};
+const rdAll=async ks=>{const o=[];for(const k of ks){const v=await DB.get(k);if(v&&v.pcm)o.push([k,v])}return o};
+// A take, trimmed to the reading and made small (about 16,000 samples a second, plenty for a voice). null: nothing heard
+async function rdClean(blob){
+  const r=await decode(blob),segs=split(r,600);
+  if(segs.reduce((a,[x,y])=>a+y-x,0)<r.sr*.4)return null;
+  const pad=Math.floor(r.sr*.12),v=finish(r.sr,r.data.slice(Math.max(0,segs[0][0]-pad),segs[segs.length-1][1]+pad));
+  const n=Math.max(1,Math.floor(v.sr/16000)),o=new Int16Array(Math.floor(v.data.length/n));
+  for(let i=0;i<o.length;i++){let x=0;for(let j=0;j<n;j++)x+=v.data[i*n+j];o[i]=Math.max(-1,Math.min(1,x/n))*32767}
+  return{sr:v.sr/n,pcm:o};
+}
+// Play a reading; resolves when it ends or is stopped (silence() stops it, like any other sound)
+function rdPlay(v){const c=ctx();if(!c)return Promise.resolve();hush();stopRec(.02);
+  const b=c.createBuffer(1,v.pcm.length,v.sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=v.pcm[i]/32768;
+  return new Promise(res=>{const g=c.createGain(),x=c.createBufferSource();x.buffer=b;x.connect(g);g.connect(AU.mix);x.onended=res;x.start();curSnd={g,srcs:[x]}})}
+const rdLabel=(s,pg)=>`🎙️ Read it to me${RD.has(rdKey(K,s,pg))?' ⭐':''}`;
+const rdBtn=(s,pg)=>micOK()?`<button id="rd">${rdLabel(s,pg)}</button>`:'';
+// before() stops the page's own sounds; read() runs once the child has read the page aloud
+function rdWire(s,pg,before,read){const b=document.getElementById('rd');if(b)b.onclick=()=>{before();hush();silence();rdPanel(s,pg,did=>{if(!b.isConnected)return;b.textContent=rdLabel(s,pg);b.focus({preventScroll:true});if(did)read()})}}
+function rdPanel(s,pg,onClose){
+  const sent=s.pages[pg][0],key=rdKey(K,s,pg);
+  const ov=document.createElement('div');ov.className='mic';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Read it to me');
+  document.body.appendChild(ov);
+  let take=null,did=false,busy=false,run=0;
+  const close=()=>{run++;micOff();hush();silence();ov.remove();onClose(did)};
+  const btn=(id,t,c='')=>`<button id="${id}" class="${c}">${t}</button>`;
+  const line=t=>{const e=ov.querySelector('.say');if(e){e.textContent=t;e.classList.add('now')}};
+  function draw(st,msg){
+    const words=`<p class="rdsent">${esc(sent)}</p>`,no=btn('rdx','Close','quiet');let body='';
+    if(st==='ready')body=words+`<button class="rec" id="rdgo" aria-label="Start recording">🎙️</button><p class="say">${msg||'Tap the red button, then read the page to me.'}</p><div class="row">${RD.has(key)?btn('rdold','⭐ Hear my kept reading','quiet'):''}${no}</div><p class="tip">Only this tablet hears it. Nothing is saved unless you tap Keep.</p>`;
+    else if(st==='wait')body=words+'<p class="say">Getting the microphone…</p><div class="row">'+no+'</div>';
+    else if(st==='listen')body=words+`<button class="rec on" id="rdgo" aria-label="I finished reading">■</button><div class="meter"><i id="rdlv"></i></div><p class="say">I'm listening! Tap ■ when you finish.</p>`;
+    else if(st==='busy')body=words+'<p class="say">Getting it ready…</p>';
+    else if(st==='check')body=words+`<p class="say" aria-live="polite">Here is your reading!</p><div class="row">${btn('rdme','▶ Hear me')}${btn('rdapp','🔊 Hear the app')}</div><div class="row">${btn('rdkeep','⭐ Keep','go')}${btn('rdgo','↻ Try again')}${no}</div>${RD.has(key)?'<p class="tip">Keep swaps it for the reading you kept before.</p>':''}`;
+    else body=`<div class="big">🎙️</div><p class="say">The microphone isn't available</p><p class="tip" style="color:inherit">${msg} You can still read the page out loud without recording.</p><div class="row">${btn('rdretry','Try the microphone again')}${btn('rdx','Carry on reading','go')}</div>`;
+    ov.innerHTML=`<div class="box rd">${body}</div>`;
+    const on=(id,f)=>{const e=ov.querySelector('#'+id);if(e)e.onclick=f};
+    on('rdgo',()=>st==='listen'?MIC.stop&&MIC.stop(false):go());on('rdx',close);on('rdretry',()=>draw('ready'));
+    on('rdold',async()=>{ctx();const my=++run;let v=null;try{v=await DB.get(key)}catch(e){}if(my!==run||!ov.isConnected)return;if(v)await rdPlay(v)});
+    on('rdme',()=>{run++;line('Here is your reading!');rdPlay(take)});
+    on('rdapp',()=>{run++;silence();line('Now listen to me.');say(sent,.85)});
+    on('rdkeep',keep);
+    ov.querySelector('.box button')?.focus({preventScroll:true});
+  }
+  async function keep(){if(busy)return;busy=true;run++;silence();
+    try{await DB.put(key,take);RD.add(key)}catch(e){busy=false;const x=ov.querySelector('.say');if(x)x.textContent="This tablet couldn't save it. It may be full.";return}
+    if(!ov.isConnected)return;close();toast('⭐ Your reading is kept!');say('I kept your reading!')}
+  async function go(){
+    if(busy)return;busy=true;run++;silence();hush();draw('wait');
+    let blob=null,open=false;
+    // a new reader stops to sound words out, so the microphone waits through long pauses
+    try{blob=await micTake(x=>{if(!open){open=true;draw('listen')}const m=ov.querySelector('#rdlv');if(m)m.style.width=Math.round(x*100)+'%'},{quiet:10000,max:90000,alive:()=>ov.isConnected&&!document.hidden})}
+    catch(e){busy=false;if(ov.isConnected)draw('blocked',micWhy(e));return}
+    if(!ov.isConnected)return;
+    if(!blob){busy=false;return draw('ready')}
+    draw('busy');let v=null;
+    try{v=await rdClean(blob)}catch(e){}
+    busy=false;if(!ov.isConnected)return;
+    if(!v){draw('ready',"I didn't hear you. Try again, a little louder.");say("I didn't hear you. Try again, a little louder.");return}
+    take=v;did=true;draw('check');
+    // the child's own reading first, then the same page read smoothly
+    const my=++run,on=()=>my===run&&ov.isConnected;
+    await wait(200);if(!on())return;await rdPlay(take);
+    await wait(300);if(!on())return;line('Now listen to me.');await say('Now listen to me.');
+    if(on())await say(sent,.85);
+  }
+  draw('ready');say('Tap the red button, then read the page to me.');
+}
+// Grown-ups' progress page: play a story's kept pages in order, or delete them
+function rdProgress(k){
+  const list=STORIES.map((s,i)=>[s,i,rdPages(k,s)]).filter(x=>x[2].length);if(!list.length)return'';
+  return`<h3>Read it to me <small>${esc(k.name)}'s kept story readings</small></h3>
+    <ul class="rdkept">${list.map(([s,i,p])=>`<li><span>${s.c||''} ${esc(s.t)} <span class="stats">(${p.length} of ${s.pages.length} pages)</span></span><button data-rdp="${i}">▶ Play</button><button class="famrm" data-rdd="${i}">Delete</button></li>`).join('')}</ul>
+    <p class="stats" id="rdnow" role="status">Praise one thing you hear, like a word they worked out. These recordings stay on this tablet.</p>`;
+}
+function rdWireProgress(k){
+  let run=0;const now=document.getElementById('rdnow'),plays=[...app.querySelectorAll('[data-rdp]')];
+  const idle=()=>plays.forEach(b=>{b.textContent='▶ Play';delete b.dataset.on});
+  plays.forEach(b=>b.onclick=async()=>{ctx();const my=++run,was=b.dataset.on;silence();idle();if(was)return;
+    b.dataset.on=1;b.textContent='■ Stop';const s=STORIES[+b.dataset.rdp];
+    for(const pg of rdPages(k,s)){let v=null;try{v=await DB.get(rdKey(k,s,pg))}catch(e){}
+      if(my!==run||!b.isConnected)return;if(!v)continue;
+      now.textContent=`Page ${pg+1}: ${s.pages[pg][0]}`;await rdPlay(v);await wait(350);if(my!==run||!b.isConnected)return}
+    idle()});
+  app.querySelectorAll('[data-rdd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+    run++;silence();idle();const s=STORIES[+b.dataset.rdd];
+    try{await rdDrop([...RD].filter(x=>x.startsWith(`read:${k.rid}:${storyKey(s)}:`)))}catch(e){now.textContent="Couldn't delete it. Please try again.";return}
+    b.closest('li').remove();now.textContent=`${s.t}: deleted from this tablet.`});
+}
+/* == end read it to me == */
+
 /* == read it again == */
 // Repeated reading builds fluency (RESEARCH 5): after a story the child can read it again. Each word
 // lights up as the child taps it while reading, and the app says it back. A word they are stuck on can
@@ -2746,7 +2895,7 @@ function reread(s,pg=0,run={lit:0,words:0}){
     <div class="pic" id="pic">${SPROUT}</div>
     <div class="sent sm again">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
     <p class="hint" id="hn">Read it again! Tap each word as you read it. Stuck? Tap it again to sound it out.</p>
-    <div class="ctl"><button class="go next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
+    <div class="ctl">${rdBtn(s,pg)}<button class="go next" id="np">${pg+1<s.pages.length?'Next page ➜':'The end ➜'}</button></div>
   </div>`;
   wireBack(L?menu:shelf);
   run.words+=ws.length;
@@ -2761,12 +2910,14 @@ function reread(s,pg=0,run={lit:0,words:0}){
     if(gen!==my)return;await say(SIGHT[x]||x,.8);
     if(gen!==my||done||lit.size<ws.length||!b.isConnected)return;
     // the whole page is lit: show the picture and hear the page read smoothly
-    done=true;const n=ws.filter(w=>!SIGHT[w]).length;K.read+=n;if(L)L.words+=n;save();
+    pageDone();await wait(250);if(gen===my&&b.isConnected)say(sent,.85);
+  });
+  const pageDone=()=>{if(done)return;done=true;const n=ws.filter(w=>!SIGHT[w]).length;K.read+=n;if(L)L.words+=n;save();
     btns.forEach(o=>o.classList.remove('now'));
     const p=document.getElementById('pic');p.textContent=pic;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
-    document.getElementById('np').classList.add('ready');document.getElementById('hn').textContent='You read the page!';
-    await wait(250);if(gen===my&&p.isConnected)say(sent,.85);
-  });
+    document.getElementById('np').classList.add('ready');document.getElementById('hn').textContent='You read the page!'};
+  // reading the whole page to the microphone lights every word
+  rdWire(s,pg,()=>{gen++},()=>{run.lit+=ws.length-lit.size;ws.forEach((_,i)=>lit.add(i));btns.forEach(o=>o.classList.add('on'));pageDone()});
   document.getElementById('np').onclick=()=>reread(s,pg+1,run);
 }
 function rereadEnd(s,run){
