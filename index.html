@@ -2081,7 +2081,7 @@ function prScreen(i){
     <p class="stats">The progress page on one sheet, for the fridge or a teacher.</p>
     <div class="row"><button id="prrep">📈 Print progress report</button></div>
     <h3>Fold-up books</h3>
-    ${books.length?`<p class="stats">Every page has an empty box for ${nm} to draw the picture after reading it. Print on one side of the paper. Fold each sheet on the dotted line with the print outside, stack them in page order and staple the open edges.</p>
+    ${books.length?`<p class="stats">Every page has an empty box for ${nm} to draw the picture after reading it. Print on one side of the paper (the pages lie sideways in the print preview, which is right). Fold each sheet on the dotted line with the print outside, stack them in page order and staple the open edges.</p>
     <div class="menu">${books.map(([s,j])=>`<button class="act" data-pb="${j}"><span class="ic" aria-hidden="true">${s.c}</span>${esc(s.t)}<small>${s.fact?'learn-about · ':''}level ${s.l} · ${prSheets(prBookSheets(s))}</small></button>`).join('')}</div>`
     :`<p class="stats">${sp?`Books open at level 2, when ${nm} knows enough sounds to read them.`:`Books come with Reading words, once ${nm} is blending sounds into words. For now, the letter cards below are the best thing to print.`}</p>`}
     <div class="row" style="margin-top:10px"><button class="go" id="prdone">Done</button></div>
