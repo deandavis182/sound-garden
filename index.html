@@ -482,10 +482,49 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 }
 /* == end phones == */
 </style>
+<style id="prcss">
+/* == print == */
+/* Print it out (roadmap #71): #prt holds the printout. It is never shown on screen; while a print screen is open
+   (html.prn) it is the only thing printed. Sizes are in mm and come from PR_PAPER. Always light, dark ink on white. */
+#prt{color-scheme:light;color:#111;background:#fff;font:400 11pt/1.35 var(--font);text-align:left;font-variant-ligatures:none}
+@media screen{#prt{display:none}}
+#prt.fit{display:block;position:absolute;left:-9999px;top:0;visibility:hidden}
+@media print{
+html.prn,html.prn body{height:auto;overflow:visible;background:#fff}
+html.prn body>*:not(#prt){display:none!important}
+html:not(.prn) #prt{display:none}
+}
+#prt *{box-sizing:border-box}#prt p,#prt h1,#prt h2,#prt ul,#prt ol{margin:0}
+.psh{position:relative;width:var(--pw);height:var(--ph);margin:0 auto;overflow:hidden;break-after:page;break-inside:avoid}.psh:last-child{break-after:auto}
+/* a booklet sheet is a landscape pair of pages turned to lie on portrait paper, so it needs no print setting changed */
+.pbk{position:absolute;left:0;top:0;width:var(--ph);height:var(--pw);transform-origin:0 0;transform:translateX(var(--pw)) rotate(90deg);display:grid;grid-template-columns:1fr 1fr}
+.pbk::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dotted #aaa}
+.pbp{display:flex;flex-direction:column;gap:5mm;padding:2mm 7mm;text-align:center;min-width:0;min-height:0}
+.pbox{flex:1;min-height:0;border:.6mm solid #555;border-radius:6mm;display:flex;align-items:flex-start;justify-content:center;padding:2mm;font-size:9pt;color:#777}
+.ptxt{font-size:calc(30pt*var(--ts));font-weight:700;line-height:1.6;text-wrap:balance}
+.ptxt span,.ptxt i{display:inline-block;font-style:normal;position:relative}.ptxt i::before{content:"♥\FE0E";position:absolute;left:0;right:0;top:-.95em;font-size:.38em;color:#d6336c;letter-spacing:0;line-height:1.45}
+.pbp h1{font-size:calc(34pt*var(--ts));line-height:1.15}
+.pno{font-size:10pt;color:#666}
+.pbp.plain{text-align:left;font-size:11pt;gap:3mm}.pbp.plain h2{font-size:15pt}
+.pln{border-bottom:.4mm solid #888;height:13mm}.pbp .sp{flex:1}
+.pcs{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);height:100%}
+.pcd{border:1px dashed #999;margin:0 -1px -1px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;min-width:0;text-align:center}
+.pcd b{font-size:58pt;line-height:1.1;letter-spacing:0}.pcd b.w{font-size:46pt;display:flex;padding-top:5mm}.pcd .vow{color:#c5321f}.pcd .tm{color:#5b3fd6}
+.pcd small{font-size:10pt;color:#555}.pcd em{font-style:normal;font-size:26pt;line-height:1.1}
+.pcd b.w span{position:relative}.pcd b.w .h::before{content:"♥\FE0E";position:absolute;left:0;right:0;top:-.75em;font-size:.42em;color:#d6336c;text-align:center}
+.prp{display:flex;flex-direction:column;gap:.6em}.prp h1{font-size:2em;line-height:1.1}.prp h2{font-size:1.2em;border-bottom:1px solid #bbb;padding-bottom:.1em}
+.prp ol,.prp ul{padding-left:1.5em}.prp .g{color:#555}
+.prn4{display:flex;gap:.6em}.prn4 div{flex:1;border:1px solid #bbb;border-radius:.6em;padding:.3em .6em;line-height:1.2}.prn4 b{display:block;font-size:1.6em}
+.pch{display:flex;flex-wrap:wrap;gap:.3em;align-items:center}.pch>i{font-style:normal;color:#555;min-width:4.2em}
+.pch span{border:1px solid #999;border-radius:.4em;padding:0 .45em;font-weight:700}.pch .ok{border:2px solid #2f8f3a}.pch .tk{border:2px solid #e07a1f}.pch .no{border-style:dashed;font-weight:400;color:#777}
+/* == end print == */
+</style>
+<style id="prpage"></style>
 </head>
 <body>
 <div class="sun"></div><div class="hill"></div>
 <main id="app"><h1>Sound Garden</h1><p>Loading the garden…</p></main>
+<div id="prt"></div>
 <script>
 {
 // ================= speech (whole words, sentences and instructions) =================
@@ -1183,7 +1222,7 @@ function grow(){
 const praise=()=>pickR(PRAISE);
 const dotsBar=()=>{if(!L)return'';const tot=L.plan.reduce((a,b)=>a+b[1],0);let done=0;for(let i=0;i<L.si;i++)done+=L.plan[i][1];done+=L.k;return`<div class="dots" aria-label="lesson progress">${Array.from({length:tot},(_,i)=>`<i class="${i<done?'d':i===done?'c':''}"></i>`).join('')}</div>`};
 const top=title=>`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${title}</h2>${dotsBar()}${counter()}</div>`;
-const leave=()=>{micOff();hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
+const leave=()=>{prClear();micOff();hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
 const wireBack=fn=>document.getElementById('bk').onclick=()=>{leave();if(L){L=null;menu()}else fn()};
 // "Next": in a lesson it moves the lesson on, otherwise it repeats the activity
 const wireNext=again=>{const b=document.getElementById('nx');if(b)b.onclick=()=>{leave();L?advance():again()}};
@@ -1269,7 +1308,7 @@ function editCard(k,i){
     <span class="lab2">What they practise</span><div class="seg" id="tk"><button data-t="sprouts" aria-pressed="${k.track==='sprouts'}">Reading words</button><button data-t="seedlings" aria-pressed="${k.track==='seedlings'}">Letter sounds</button></div>
     <span class="lab2">Level</span><div class="seg" id="lv">${Array.from({length:max},(_,j)=>`<button data-l="${j+1}" aria-pressed="${k.level===j+1}">${j+1}</button>`).join('')}</div>
     <div class="stats">${k.track==='sprouts'?`Level ${k.level} sounds: <b>${LEVEL_NAMES[k.level]}</b><br>`:''}Lessons: <b>${k.lessons}</b> · Words read: <b>${k.read}</b>${k.teams.length?` · Team sounds found: <b>${k.teams.join(' ')}</b>`:''}${k.hearts.length?`<br>Heart words met: <b>${k.hearts.join(' ')}</b>`:''}${tr.length?`<br>Needs more practice: <b>${tr.map(show).join(' ')}</b>`:''}${alienLine(k)}</div>
-    <div class="row"><button class="go" id="dn">Done</button><button id="pgb">📈 See progress</button></div>${famEditRow(k,i)}</div>`;
+    <div class="row"><button class="go" id="dn">Done</button><button id="pgb">📈 See progress</button><button id="prb">🖨️ Print</button></div>${famEditRow(k,i)}</div>`;
 }
 function wireEdit(i){
   const k=S.kids[i];
@@ -1278,6 +1317,7 @@ function wireEdit(i){
   const inp=document.getElementById('nm');const done=()=>{keepName(k);save();home()};
   document.getElementById('dn').onclick=done;inp.onkeydown=e=>{if(e.key==='Enter')done()};
   document.getElementById('pgb').onclick=()=>{keepName(k);save();pgScreen(i)};
+  document.getElementById('prb').onclick=()=>{keepName(k);save();prScreen(i)};
   famWireEdit(i);
 }
 const keepName=k=>{const v=document.getElementById('nm')?.value.trim();if(v)k.name=v};
@@ -1934,13 +1974,127 @@ function pgScreen(i){
     ${lsProgress(k)}
     ${rdProgress(k)}
     <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
-    <div class="row"><button class="go" id="pgdone">Done</button></div>
+    <div class="row"><button class="go" id="pgdone">Done</button><button id="pgpr">🖨️ Print on one page</button></div><p class="stats" id="prnote" role="status"></p>
   </div></div>`;
   const back=()=>home(i);
-  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;rdWireProgress(k);
+  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;document.getElementById('pgpr').onclick=()=>prGo(prReport(k));rdWireProgress(k);
 }
 /* == end progress == */
 
+// ================= grown-ups: print it out =================
+/* == print == */
+// Print it out (roadmap #71, RESEARCH 2.4 and 5): booklets to draw in, cards to cut out and a one-page progress report.
+// The printout is built in the page (#prt, styles in #prcss) and handed to the browser's own print screen, so it works
+// offline and nothing is sent anywhere. It only reads saved progress. The paper size is kept per device in its own key.
+// Safari on iPad may ignore @page, so nothing relies on it: every sheet is portrait and a little smaller than the paper
+// inside half-inch margins.
+const PR_KEY='soundgarden.paper';
+const PR_PAPER={a4:{n:'A4',css:'A4',w:184,h:270},letter:{n:'US Letter',css:'letter',w:190,h:252}};
+let prPaper='';try{prPaper=localStorage.getItem(PR_KEY)||''}catch(e){}
+if(!PR_PAPER[prPaper])prPaper=/-(US|CA|MX|PH|CO|CL)\b/i.test(navigator.language||'')?'letter':'a4';
+const prt=document.getElementById('prt');
+const prClear=()=>{prt.innerHTML='';document.documentElement.classList.remove('prn')};
+const prSheets=n=>`${n} sheet${n===1?'':'s'}`;
+// ---- booklets: one page per half sheet, in reading order. Each sheet is folded with the print outside and the sheets are
+// stapled together at the open edges, so any printer will do (no double-sided printing) and any number of pages works.
+const prText=t=>`<p class="ptxt">${t.split(' ').map(w=>SIGHT[w]?`<i>${esc(w)}</i>`:`<span>${esc(w)}</span>`).join(' ')}</p>`;
+const prBookSheets=s=>Math.ceil((s.pages.length+2)/2);
+function prBook(k,s){
+  const hearts=[...new Set(s.pages.flatMap(p=>p[0].split(' ')).filter(w=>TRICKY[w]))],box='<div class="pbox"></div>';
+  const pg=[`<div class="pbp"><h1>${esc(s.t)}</h1>${box}<p>Read and drawn by ${esc(k.name)}</p><p class="pno">Sound Garden · level ${s.l}</p></div>`,
+    ...s.pages.map(([t],i)=>`<div class="pbp">${box}${prText(t)}<p class="pno">${i+1}</p></div>`)];
+  // an even number of pages fills every sheet: an odd one gets a page of the child's own
+  if(pg.length%2===0)pg.push(`<div class="pbp"><div class="pbox">${s.fact?'Draw and write something you found out':'What happens next? Draw it and write it'}</div><div class="pln"></div><div class="pln"></div></div>`);
+  pg.push(`<div class="pbp plain"><h2>Talk about it</h2><p>For a grown-up to ask. There are no wrong answers to the last two.</p><ul>${[s.q[0],...(s.talk||[])].map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
+    ${hearts.length?`<p>Heart words (♥\uFE0E) have a part to learn by heart: <b>${hearts.map(esc).join(', ')}</b></p>`:''}
+    <h2>Write a word from the book</h2><div class="pln"></div><div class="pln"></div><div class="sp"></div>
+    <p class="pno">Fold each sheet on the dotted line with the print on the outside. Stack them in page order and staple the open edges. sound-garden.org</p></div>`);
+  let h='';for(let i=0;i<pg.length;i+=2)h+=`<section class="psh"><div class="pbk">${pg[i]}${pg[i+1]}</div></section>`;
+  return h}
+// ---- cards: 12 to a sheet. A spelling with two sounds (oo in moon and book) is one card that names both.
+function prSoundCards(k,all){
+  const lv=pgLevels(k),us=lv.flatMap(x=>x[1]),from=all?us:lv.filter(x=>x[0]===k.level).flatMap(x=>x[1]);
+  return[...new Set(from.map(show))].map(g=>{
+    if(k.track!=='sprouts'){const s=SEEDS.find(x=>x[1]===g);return`<b class="${cls(g)}">${esc(g)}</b><em>${s[2]}</em><small>${esc(s[3])}</small>`}
+    const same=us.filter(u=>show(u)===g);return`<b class="${cls(same[0])}">${esc(g)}</b><small>as in ${same.map(u=>esc(pgEg(k,u))).join(', ')}</small>`})}
+const prHeartWords=k=>k.hearts.filter(w=>TRICKY[w]);
+const prHeartCards=k=>prHeartWords(k).map(w=>{const hs=heartAt(w,k.level);return`<b class="w">${units(w).map((u,i)=>`<span class="${hs[i]?'h':''}">${esc(show(u))}</span>`).join('')}</b>`});
+function prCards(cs){let h='';for(let i=0;i<cs.length;i+=12)h+=`<section class="psh"><div class="pcs">${cs.slice(i,i+12).map(c=>`<div class="pcd">${c}</div>`).join('')}</div></section>`;return h}
+// ---- the progress page on one sheet (prGo shrinks the text if it would not fit)
+function prReport(k){
+  const d=pgData(k),sp=k.track==='sprouts',nm=esc(k.name),a=k.alien[k.alien.length-1],heard=LISTEN.filter(s=>lsCount(k,s));
+  const met=d.all.filter(u=>srMet(k,'u',u)),sec=met.filter(u=>srSecure(k,'u',u)).length;
+  const num=(n,t)=>`<div><b>${n}</b>${t}</div>`,titles=l=>l.map(s=>esc(s.t)).join(', ');
+  return`<section class="psh"><div class="prp"><h1>${nm}'s reading progress</h1>
+    <p class="g">${bkDay(new Date())} · ${famTrack(k.track)} · level ${k.level}${sp?` (${esc(LEVEL_NAMES[k.level])})`:''}</p>
+    <div class="prn4">${num(`${d.known.length} of ${d.all.length}`,'sounds known')}${num(d.trk.filter(u=>d.all.includes(u)).length,'still tricky')}${num(k.lessons,'lessons')}${sp?num(k.read,'words read')+num(d.tales.length+d.facts.length,'books finished'):''}</div>
+    <h2>What to practise next</h2><ol>${pgNext(k,d).map(x=>`<li>${x}</li>`).join('')}</ol><p>${pgMoveOn(k,d)}</p>
+    <h2>Sounds</h2>${d.lv.map(([l,us])=>`<div class="pch"><i>Level ${l}</i>${us.map(u=>{const s=d.state(u);return`<span class="${s}">${esc(show(u))}${isEnd(u)?` (${ED_SAYS[u]})`:u==='s-says-z'?' (says z)':''}${s==='ok'?' ✓\uFE0E':s==='tk'?' !':''}</span>`}).join('')}</div>`).join('')}
+    <p class="g">✓\uFE0E knows it · ! still tricky · plain box: practising · dashed: not tried yet. Right on ${SR_SECURE} or more different days: ${sec} sound${sec===1?'':'s'}.</p>
+    ${sp?`<h2>Reading</h2><p>Stories finished: ${d.tales.length?titles(d.tales):'none yet'}.</p><p>Learn-about books finished: ${d.facts.length?titles(d.facts):'none yet'}.</p>
+      ${prHeartWords(k).length?`<p>Heart words met: ${prHeartWords(k).map(esc).join(', ')}.</p>`:''}
+      ${a?`<p>Alien words (made-up words, read by sounding out): ${+a.right} of ${+a.n} on ${alienDay(a.date)}.</p>`:''}`:''}
+    ${heard.length?`<p>Stories listened to: ${titles(heard)}.</p>`:''}
+    <p class="g">“Knows it” means right at least 3 times and right far more often than missed, in the Sound Garden app (sound-garden.org). This is a record of practice, not a test.</p></div></section>`}
+// ---- hand a printout to the browser
+const prStandalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+const prFonts=()=>until(Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px ${EA.font==='hand'?'"Playpen Sans"':'Andika'}`))).catch(()=>{}),1200);
+async function prGo(html){
+  const P=PR_PAPER[prPaper],note=document.getElementById('prnote');
+  prt.innerHTML=html;prt.style.cssText=`--pw:${P.w}mm;--ph:${P.h}mm`;
+  document.getElementById('prpage').textContent=`@page{size:${P.css} portrait;margin:12.7mm}`;
+  await prFonts();if(!note?.isConnected||!prt.firstChild)return;
+  prt.classList.add('fit');
+  prt.querySelectorAll('.prp').forEach(e=>{for(let s=11.5;s>=6;s-=.25){e.style.fontSize=s+'pt';if(e.offsetHeight<=e.parentElement.clientHeight)break}});
+  prt.classList.remove('fit');
+  document.documentElement.classList.add('prn');
+  // Until iOS 27.3 a home-screen app ignored window.print() without an error, so check that printing really started
+  let on=false;const seen=()=>{on=true};addEventListener('beforeprint',seen,{once:true});
+  note.textContent='Opening the print screen. If nothing opens, use Print in your browser\'s Share or ⋮ menu.';
+  try{window.print()}catch(e){}
+  setTimeout(()=>{removeEventListener('beforeprint',seen);if(on||!prStandalone()||!note.isConnected)return;
+    note.innerHTML='This home-screen app can\'t print on this version of iPad or iPhone software. Updating the tablet may fix it, or: <button class="go" id="prsaf">Open it in the browser to print</button>';
+    document.getElementById('prsaf').onclick=prTab;note.scrollIntoView({block:'center'})},1500)}
+// the same printout as a page of its own, which a home-screen app opens in the browser
+function prTab(){
+  const w=window.open('','_blank');if(!w){document.getElementById('prnote').textContent='The browser didn\'t open. Please open sound-garden.org in it to print.';return}
+  const cs=getComputedStyle(document.documentElement),bs=getComputedStyle(document.body),links=[...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')].map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join('');
+  w.document.write(`<!DOCTYPE html><html lang="en" class="prn"><head><meta charset="utf-8"><title>Sound Garden</title>${links}<style>:root{--font:${cs.getPropertyValue('--font')};--ts:${cs.getPropertyValue('--ts')}}body{margin:0;${EA.space==='wide'?'letter-spacing:.12em;word-spacing:.2em;':''}}</style><style>${document.getElementById('prcss').textContent}#prt{display:block!important}</style><style>${document.getElementById('prpage').textContent}</style></head><body>${prt.outerHTML}</body></html>`);
+  w.document.close();w.setTimeout(()=>w.print(),1200)}
+// ---- the screen
+function prScreen(i){
+  leave();K=null;L=null;
+  const k=S.kids[i];if(!k)return home();
+  const sp=k.track==='sprouts',nm=esc(k.name),books=sp?STORIES.map((s,j)=>[s,j]).filter(([s])=>s.l<=k.level).sort((a,b)=>b[0].l-a[0].l):[],hw=prHeartWords(k).length;
+  const cards=(id,ic,t,n)=>`<button class="act" data-pc="${id}"><span class="ic" aria-hidden="true">${ic}</span>${t}<small>${n} card${n===1?'':'s'} · ${prSheets(Math.ceil(n/12))}</small></button>`;
+  const nNew=prSoundCards(k,false).length,nAll=prSoundCards(k,true).length;
+  app.innerHTML=`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">Print for ${nm}</h2></div>
+  <div class="stage" style="justify-content:flex-start;align-items:stretch"><div class="how bkw">
+    <p>Reading, drawing and writing on paper, away from the screen.</p>
+    <div class="pglv"><span class="lab2">Paper</span><div class="seg">${Object.entries(PR_PAPER).map(([id,p])=>`<button data-pp="${id}" aria-pressed="${prPaper===id}">${p.n}</button>`).join('')}</div></div>
+    <p class="bkmsg" id="prnote" role="status">Tap what you want to print.</p>
+    <h3>Cards to cut out</h3>
+    <p class="stats">${sp?'Point to a card and ask for its sound, or lay cards side by side to make words.':'Say the sound together and hunt for things that start with it.'} The small print is for you. The back is blank for writing the letters.</p>
+    <div class="menu">${nNew<nAll?cards('new','🔤',`Level ${k.level} sounds`,nNew):''}${cards('all','🗂️','All sounds so far',nAll)}${hw?cards('hearts','❤️','Heart words met',hw):''}</div>
+    ${sp&&!hw?`<p class="stats">Heart word cards appear here once ${nm} has met some in a lesson.</p>`:''}
+    <h3>Progress report</h3>
+    <p class="stats">The progress page on one sheet, for the fridge or a teacher.</p>
+    <div class="row"><button id="prrep">📈 Print progress report</button></div>
+    <h3>Fold-up books</h3>
+    ${books.length?`<p class="stats">Every page has an empty box for ${nm} to draw the picture after reading it. Print on one side of the paper. Fold each sheet on the dotted line with the print outside, stack them in page order and staple the open edges.</p>
+    <div class="menu">${books.map(([s,j])=>`<button class="act" data-pb="${j}"><span class="ic" aria-hidden="true">${s.c}</span>${esc(s.t)}<small>${s.fact?'learn-about · ':''}level ${s.l} · ${prSheets(prBookSheets(s))}</small></button>`).join('')}</div>`
+    :`<p class="stats">${sp?`Books open at level 2, when ${nm} knows enough sounds to read them.`:`Books come with Reading words, once ${nm} is blending sounds into words. For now, the letter cards below are the best thing to print.`}</p>`}
+    <div class="row" style="margin-top:10px"><button class="go" id="prdone">Done</button></div>
+  </div></div>`;
+  prFonts();
+  document.getElementById('bk').onclick=document.getElementById('prdone').onclick=()=>home(i);
+  app.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{prPaper=b.dataset.pp;try{localStorage.setItem(PR_KEY,prPaper)}catch(e){}
+    app.querySelectorAll('[data-pp]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+  app.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>prGo(prBook(k,STORIES[+b.dataset.pb])));
+  app.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>prGo(prCards(b.dataset.pc==='hearts'?prHeartCards(k):prSoundCards(k,b.dataset.pc==='all'))));
+  document.getElementById('prrep').onclick=()=>prGo(prReport(k));
+}
+/* == end print == */
 
 // ================= menu =================
 function menu(){
