@@ -370,6 +370,22 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .wpics svg{display:block;width:100%;height:100%;border-radius:22px;letter-spacing:0;word-spacing:0}
 .wpics button.yes{background:var(--hl);outline:5px solid var(--go)}
 /* == end which == */
+/* == balloons == */
+.stage.bln{padding:0;gap:0;overflow:hidden;background:linear-gradient(light-dark(#cfeaff,#14253d),light-dark(#f3fbff,#22395a))}
+.blf{position:relative;flex:1;width:100%;min-height:0;overflow:hidden;touch-action:none}
+.stage.bln>.blf{margin:0}
+.bl{position:absolute;left:0;top:0;width:var(--bw);height:calc(var(--bw)*1.5);padding:0;min-height:0;background:none;box-shadow:none;border-radius:50% 50% 40% 40%;touch-action:none;transition:none;will-change:transform}
+.bl:active{box-shadow:none}
+.bl svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bl b{position:absolute;left:13%;right:13%;top:12%;height:44%;display:grid;place-items:center;background:#fffdf5;color:#1f2b20;border-radius:50%;font-size:calc(var(--bw)*.42);line-height:1;letter-spacing:0;pointer-events:none}
+.bl b.l2{font-size:calc(var(--bw)*.34)}.bl b.l3{font-size:calc(var(--bw)*.27)}
+.bl b.vow,.blp b.vow{color:#b0261a}.bl b.tm,.blp b.tm{color:#4b2fd6}
+.blp{position:absolute;left:0;top:0;width:var(--bw);height:var(--bw);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+.blp b{flex:none;display:flex;align-items:center;gap:6px;background:#fffdf5;color:#1f2b20;border-radius:26px;padding:2px 16px;font-size:calc(var(--bw)*.6);line-height:1.2;letter-spacing:0;white-space:nowrap;animation:pop .3s ease-out}
+.blp i{position:absolute;left:50%;top:50%;width:16px;height:22px;margin:-11px -8px;border-radius:50% 50% 50% 0;animation:fly .7s ease-out forwards}
+.bldots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:3}
+.bldots i{width:14px;height:18px;border-radius:50% 50% 45% 45%;background:light-dark(#b9cfdd,#3d5674)}
+/* == end balloons == */
 /* == phones == */
 /* The app is laid out for a tablet. These two blocks fit the same screens on a phone, upright and sideways, so nothing
    runs off the side and the parts a child taps are on screen together. They come last and leave tablets alone. */
@@ -2103,7 +2119,7 @@ function menu(){
   const acts=sp
    ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],...(K.level>=2?[['which','🖼️','Which picture?','Read it, then find it']]:[]),['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…'],['listen','🎧','Listen and learn','I read, you listen']];
-  acts.push(['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
+  acts.push(['pop','🎈','Pop the balloons','Pop one, hear its sound'],['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
@@ -3553,6 +3569,83 @@ function beats(){
 }
 // ================= end ears =================
 
+// ================= balloons (free play, asked for by Dean) =================
+// Balloons float up with a letter or letter team on each. Popping one says its sound, not its name: blending needs
+// sounds, and the ABC activity is where names live (RESEARCH 3). Only sounds the reader has been taught appear (design rule 4).
+// There is no timer, score or wrong pop (design rule 7): a balloon that floats away just comes back later, and a round
+// ends after BL_ROUND pops. Popping doesn't show that a child knows a sound, so nothing is marked as right or missed.
+const BL_ROUND=12,BL_COL=['#e8432f','#f08a00','#2f8f3a','#1d86c8','#7b52e0','#d8438f'];
+const blSounds=k=>k.track==='sprouts'?knownUnits(k).filter(u=>!isEnd(u)&&(!NO_FILE.has(sid(u))||has(u)||SND[sid(u)])).filter((u,i,a)=>a.findIndex(x=>show(x)===show(u))===i)
+  :SEEDS.filter(s=>s[0]<=k.level).map(s=>s[1]);
+const blSvg=c=>`<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M50 116q-10 12 0 20t-2 14" fill="none" stroke="#8a97a3" stroke-width="2"/><path d="M50 108l-9 11h18z" fill="${c}"/><path d="M50 3C22 3 5 24 5 50c0 30 25 52 45 60 20-8 45-30 45-60C95 24 78 3 50 3z" fill="${c}"/><ellipse cx="25" cy="25" rx="6" ry="11" fill="#fff" opacity=".55" transform="rotate(35 25 25)"/></svg>`;
+// a short, low thud, over before the sound starts so it can't be heard as part of it
+function blThud(){const c=ctx();if(!c)return;try{const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(90,t+.07);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(AU.mix);o.start(t);o.stop(t+.1)}catch(e){}}
+function balloons(){
+  leave();ctx();
+  const pool=blSounds(K),popped=[];let over=false,sayNo=0;
+  app.innerHTML=`${top('Pop the balloons')}
+  <div class="stage bln"><div class="blf" id="blf"></div><div class="bldots" id="bld" aria-hidden="true">${'<i></i>'.repeat(BL_ROUND)}</div></div>`;
+  wireBack(menu);
+  const f=document.getElementById('blf'),still=calm(),live=new Set();
+  let W=0,H=0,bw=0,lanes=[];
+  // Each lane has its own speed, so balloons in one lane never catch each other up.
+  const size=()=>{const w=f.clientWidth,h=f.clientHeight;if(w===W&&h===H)return;W=w;H=h;
+    bw=Math.round(Math.max(88,Math.min(150,W/4.4,H/2.7)));f.style.setProperty('--bw',bw+'px');
+    const n=Math.max(2,Math.min(6,Math.floor(W/(bw*1.18))));
+    if(lanes.length!==n){lanes=Array.from({length:n},()=>({v:.085+Math.random()*.035}));[...live].forEach(drop)}};
+  const most=()=>still?Math.min(lanes.length,5):Math.min(lanes.length+1,6);
+  const drop=b=>{live.delete(b);b.el.remove()};
+  const place=b=>{const lw=W/lanes.length,sway=still?0:Math.sin(b.t*1.1+b.ph)*Math.max(0,(lw-bw)/2-3);
+    b.x=lw*(b.lane+.5)-bw/2+sway;b.el.style.transform=`translate(${b.x}px,${b.y}px)`};
+  function add1(y){
+    const free=lanes.map((_,i)=>i).filter(i=>![...live].some(b=>b.lane===i&&(still||y!==undefined||b.y+bw*1.6>H)));
+    const us=pool.filter(u=>![...live].some(b=>show(b.u)===show(u)));if(!free.length||!us.length)return;
+    const u=wpick(us,'u',x=>x,x=>K.track==='sprouts'?UNITLEVEL[x]:SEEDS.find(s=>s[1]===x)[0]),c=pickR(BL_COL.filter(c=>![...live].some(b=>b.c===c)))||BL_COL[0];
+    const el=document.createElement('button'),b={u,c,el,lane:pickR(free),t:0,ph:Math.random()*6};
+    b.y=still?(H-bw*1.5)*(b.lane%2?.62:.22):y??H;
+    el.className='bl';el.setAttribute('aria-label',`Balloon ${show(u)}`);el.innerHTML=`${blSvg(c)}<b class="${cls(u)} l${show(u).length}">${show(u)}</b>`;
+    // pop as the finger lands: a moving balloon can slip away before a click
+    el.onpointerdown=e=>{e.preventDefault();pop(b)};
+    el.onclick=e=>{if(e.detail===0){pop(b);f.querySelector('.bl')?.focus()}}; // keyboard and switch access
+    live.add(b);f.appendChild(el);place(b);
+  }
+  // the newest pop wins: its sound cuts off the one before
+  async function sound(u){const me=++sayNo;hush();stopRec(.02);await wait(130);if(me===sayNo&&f.isConnected)await tapSound(u)}
+  function pop(b){
+    if(over||!live.has(b))return;drop(b);blThud();sound(b.u);
+    const s=K.track==='sprouts'?null:SEEDS.find(x=>x[1]===b.u),p=document.createElement('div');p.className='blp';
+    p.innerHTML=(still?'':Array.from({length:9},(_,i)=>`<i style="background:${b.c};--dx:${Math.cos(i*.7)*bw*.8}px;--dy:${Math.sin(i*.7)*bw*.8}px;--r:${i*50}deg"></i>`).join(''))+`<b class="${cls(b.u)}">${show(b.u)}${s?`<span>${s[2]}</span>`:''}</b>`;
+    // only the letter being said stays on show, kept clear of the edges and the row of dots
+    f.querySelectorAll('.blp').forEach(e=>e.remove());f.appendChild(p);setTimeout(()=>p.remove(),1300);
+    const edge=Math.max(0,(p.lastChild.offsetWidth*1.25-bw)/2)+6,mid=(lo,hi,v)=>Math.max(lo,Math.min(hi,v));
+    p.style.transform=`translate(${mid(edge,W-bw-edge,b.x)}px,${mid(0,H-bw-34,b.y)}px)`;
+    if(still)next=1.4; // a still balloon would otherwise appear on top of the letter
+    popped.push(b);const d=document.getElementById('bld').children[popped.length-1];if(d)d.style.background=b.c;
+    if(popped.length>=BL_ROUND){over=true;setTimeout(end,1700)}
+  }
+  function end(){
+    if(!f.isConnected)return;live.clear();
+    const us=popped.map(b=>b.u).filter((u,i,a)=>a.indexOf(u)===i);
+    f.parentElement.outerHTML=`<div class="stage"><p class="say">Tap a sound to hear it again.</p>
+      <div class="tiles">${us.map(u=>`<button data-u="${u}" class="${cls(u)}">${show(u)}</button>`).join('')}</div>
+      <div class="ctl"><button class="go next" id="nx">🎈 Play again</button></div></div>`;
+    app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ctx();tapSound(b.dataset.u)});
+    wireNext(balloons);grow();petals(document.getElementById('nx'));say('Great popping! Tap a sound to hear it again.');
+  }
+  let last=0,next=0;
+  function tick(now){
+    if(!f.isConnected||over)return;
+    const dt=last?Math.min(.05,(now-last)/1000):0;last=now;size();
+    for(const b of [...live]){b.t+=dt;if(!still)b.y-=lanes[b.lane].v*H*dt;if(b.y<-bw*1.5)drop(b);else place(b)}
+    next-=dt;if(next<=0&&live.size<most()){add1();next=still?.5:1.1}
+    requestAnimationFrame(tick);
+  }
+  size();if(!still)[.45,.7].forEach(y=>add1(H*y)); // two are already up, so there is something to pop straight away
+  say('Pop the balloons!');requestAnimationFrame(tick);
+}
+// ================= end balloons =================
+
 // ================= seedlings: letter names and the alphabet (== abc ==, roadmap #19) =================
 // Letter names come alongside sounds for the youngest, never instead of them (RESEARCH 3, letter names): the big
 // card keeps the name (left) and the sound (right) apart, and a sound is only played for letters on the child's
@@ -3855,6 +3948,7 @@ recReady.then(()=>{if(!K)home()});
 ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
 ACT.abc=abc; // == abc ==
+ACT.pop=balloons; // == balloons ==
 ACT.listen=listenShelf; // == listen ==
 home();
 }
