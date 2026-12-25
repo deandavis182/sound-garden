@@ -126,6 +126,15 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .tiles button.used{visibility:hidden}
 .hintme{animation:glow 1s ease-in-out infinite;background:var(--hl)!important;color:#1f2b20}
 @keyframes glow{50%{transform:translateY(-6px)}}
+/* == read together == the grown-up's line sits under the activity (order), out of the child's way */
+.rtsw{width:100%;max-width:1000px;flex:none;min-height:60px;display:flex;align-items:center;gap:14px;text-align:left;font-size:calc(19px*var(--ts));padding:8px 18px;border-radius:20px;box-shadow:0 4px 0 var(--line)}
+.rtsw>span:nth-child(2){flex:1}.rtsw small{display:block;font-size:calc(15px*var(--ts));font-weight:400;color:var(--soft)}
+.rtk{flex:none;width:64px;height:36px;border-radius:18px;background:var(--line);border:2px solid var(--soft);position:relative}
+.rtk:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:left .15s}
+.rtsw[aria-checked=true] .rtk{background:var(--go);border-color:var(--go)}.rtsw[aria-checked=true] .rtk:after{left:31px}
+.rtl{order:9;flex:none;align-self:center;max-width:100%;margin-top:18px;background:var(--card);color:var(--ink);border-radius:16px;padding:6px 16px;font-size:calc(16px*var(--ts));line-height:1.3}
+.rtg{width:100%;max-width:640px;background:var(--tile);border-radius:20px;padding:12px 18px;font-size:calc(18px*var(--ts));text-align:left}.rtg b{color:var(--team)}.rtg h3{margin:0 0 4px;font-size:1em}
+@media(max-height:500px) and (orientation:landscape){.rtl{margin-top:10px;padding:2px 14px;font-size:calc(14px*var(--ts))}}
 /* == dictation == */
 .dict-help{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .dict-help button{font-size:calc(22px*var(--ts));min-height:72px}
@@ -1152,7 +1161,7 @@ const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // practice tracking: kind 'u' (sounds) or 'w' (words); [right, wrong]
-const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);save()};
+const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);if(L&&L.saw)L.saw.push([kind,key]);save()};
 // ---- spaced review across days (roadmap #68, RESEARCH 4) ----
 // Beside the right/wrong counts, each sound and word keeps k.sr['u:a'] or k.sr['w:cat'] =
 // [day it was last got right when due (0 after a miss), step, days it was got right on, last such day].
@@ -1237,7 +1246,8 @@ function grow(){
 }
 const praise=()=>pickR(PRAISE);
 const dotsBar=()=>{if(!L)return'';const tot=L.plan.reduce((a,b)=>a+b[1],0);let done=0;for(let i=0;i<L.si;i++)done+=L.plan[i][1];done+=L.k;return`<div class="dots" aria-label="lesson progress">${Array.from({length:tot},(_,i)=>`<i class="${i<done?'d':i===done?'c':''}"></i>`).join('')}</div>`};
-const top=title=>`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${title}</h2>${dotsBar()}${counter()}</div>`;
+// part: which Read together line to show, when it isn't the lesson step's own (null for none); i: which of its lines
+const top=(title,part,i)=>`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${title}</h2>${dotsBar()}${counter()}</div>${rtStrip(part,i)}`;
 const leave=()=>{prClear();micOff();hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
 const wireBack=fn=>document.getElementById('bk').onclick=()=>{leave();if(L){L=null;menu()}else fn()};
 // "Next": in a lesson it moves the lesson on, otherwise it repeats the activity
@@ -1257,19 +1267,82 @@ function startLesson(){
   if(K.track==='sprouts'&&K.level>=5){plan.find(x=>x[0]==='warm')[1]--;plan.splice(plan.findIndex(x=>x[0]==='blend')+1,0,['ends',1])}
   // Reading words: the warm-up starts with "Say it first", what is due for review, in place of one Sound hunt turn (roadmap #68)
   if(K.track==='sprouts'){const i=plan.findIndex(x=>x[0]==='warm');if(i>=0){if(plan[i][1]>1)plan[i][1]--;plan.splice(i,0,['review',1])}}
-  L={plan,si:0,k:0,words:0};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
+  L={plan,si:0,k:0,words:0,saw:[]};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
 function advance(){if(!L)return;L.k++;if(L.k>=L.plan[L.si][1]){L.si++;L.k=0}if(L.si>=L.plan.length){lessonDone();return}ACT[L.plan[L.si][0]]()}
 function lessonDone(){
-  const words=L.words;L=null;K.lessons++;save();leave();
+  const words=L.words,game=K.together?rtGame(L.saw):'';L=null;K.lessons++;save();leave();
   app.innerHTML=`${top('Lesson done!')}<div class="stage"><div class="done">
     <div class="bigf pop">${flower(K.flowers)}</div>
     <p class="say">${K.track==='sprouts'?`You read ${words} word${words===1?'':'s'} today!`:'Great listening today!'}</p>
     <div class="garden">${bed(K.flowers,40)}</div>
-    <p class="hint">That's today's lesson. Come back tomorrow to grow more flowers.</p>
+    <p class="hint">That's today's lesson. Come back tomorrow to grow more flowers.</p>${game}
     <div class="ctl"><button class="go big" id="gm">Back to the garden</button></div></div></div>`;
   wireBack(menu);document.getElementById('gm').onclick=menu;
   petals(document.querySelector('.bigf'));say(K.track==='sprouts'?['Amazing!','You read',words,'words today!']:'Great listening! Well done!');
 }
+
+// ================= read together (roadmap #72) =================
+/* == read together == */
+// An optional switch per reader (k.together; off when missing). While it is on, every lesson step shows the grown-up one
+// short line to say or do, and the lesson ends with one game away from the screen. Modelled lines get families talking
+// where general tips don't (RESEARCH 4, grown-ups in the loop), so each one is words to say. The lines are only shown,
+// never spoken by the app, and none gives an answer away. Nothing is saved but the switch: L.saw (the sounds and words met
+// in this lesson, for the game) is gone when the lesson ends.
+const RT={
+  review:['Say: “You go first. I’ll listen.”','If they get stuck, say: “Let’s say the sounds together.”'],
+  warm:['Ask: “What sound did you hear? Can you say it?”','Say the sound together. Ask: “Which letter says that?”'],
+  trace:['Say: “Start at the green dot. What sound does it make?”','Say: “Now write it in the air with me.”'],
+  blend:['Point under each letter as they slide. Say: “Keep the sounds joined up.”','Say: “Now say it fast. What’s the word?”'],
+  ends:['Ask: “What do you hear at the very end?”','Say: “Put your hand on your throat. Does the last sound buzz?”'],
+  build:['Say the word slowly together. Ask: “What sound comes first?”','Ask: “What sound comes next?” Let them find the tile.'],
+  spell:['Say: “Hold up a finger for each sound you hear.”','Say: “Say it slowly. What’s the last sound?”'],
+  chain:['Say both words slowly. Ask: “Which sound changed?”','Ask: “Is the new sound at the start, the middle or the end?”'],
+  heart:['Ask: “Which part of this word is tricky?”','Ask: “Can you say a sentence with that word in it?”'],
+  which:['Say: “Read it to me first. Then we’ll find the picture.”','Ask: “Which word told you that?”'],
+  read:['Say: “Read it to me. I’m listening.”','Ask: “What did you see in your head?”'],
+  storystart:['Ask: “What do you think this book is about?”'],
+  story:['Say: “Read it to me. I’m listening.”','Ask: “What did you see in your head?”'],
+  storyend:['Ask: “How do you know?”'],
+  beats:['Clap along. Say: “Let’s clap it together.”','Ask: “How many claps was that?”'],
+  rhyme:['Say both words slowly. Ask: “Do they sound the same at the end?”','Say: “Cat, hat, bat! Can you say them too?”'],
+  abc:['Ask: “Can you find the first letter of your name?”','Point to each letter as it lights up, and say it together.'],
+  cards:['Tap one. Say: “Can you make that sound too?”','Tap one. Ask: “What else starts with that sound?”'],
+  spy:['Say what each picture is. Ask: “What sound does it start with?”','Say: “Watch my mouth.” Say the sound, then let them try.']};
+function rtStrip(part,i){
+  if(!L||!K||!K.together||part===null)return'';
+  const a=RT[part||L.plan[L.si][0]];if(!a)return'';
+  // the two lines take turns, over the turns of a step and from lesson to lesson
+  return`<p class="rtl" role="note" aria-label="For the grown-up">👪 ${a[(i??(K.lessons+L.k))%a.length]}</p>`}
+const rtSwitch=()=>`<button class="rtsw" id="rts" role="switch" aria-checked="${!!K.together}"><span aria-hidden="true">👪</span><span>Read together<small>For a grown-up: one short line to say at each lesson step, and a game for after.</small></span><span class="rtk" aria-hidden="true"></span></button>`;
+function rtWire(){const b=document.getElementById('rts');b.onclick=()=>{if(K.together)delete K.together;else K.together=1;save();b.setAttribute('aria-checked',!!K.together)}}
+// sounds that are easy to find at the start of things at home (not x, or the vowels, which are harder to hear there)
+const RT_START=new Set('s t p n m d g c b r l f h j w sh ch'.split(' '));
+const rtEg=u=>(SEEDS.find(x=>x[1]===u)||[])[3]||(LIST.find(x=>x[0]===u)||[])[1];
+// One off-screen game with this lesson's sounds or words, topped up from the reader's level if the lesson met too few.
+function rtGame(saw){
+  const sp=K.track==='sprouts',b=x=>`<b>${esc(x)}</b>`,uniq=a=>[...new Set(a)];
+  const known=sp?knownUnits(K):SEEDS.filter(x=>x[0]<=K.level).map(x=>x[1]);
+  const snds=ok=>uniq([...shuffle(uniq(saw.filter(x=>x[0]==='u').map(x=>x[1]))),...shuffle(known)]).filter(u=>known.includes(u)&&ok(u));
+  const st=snds(u=>RT_START.has(u))[0];
+  const hunt=['Sound hunt at home',`Say: “Let’s find three things that start with ${b(st)}, like ${esc(rtEg(st))}.” Say the sound, not the letter’s name.`];
+  let games;
+  if(sp){
+    const met=uniq(saw.filter(x=>x[0]==='w').map(x=>x[1])),pool=wordsFor().map(x=>x.w);
+    const words=ok=>uniq([...shuffle(met),...shuffle(pool)]).filter(w=>pool.includes(w)&&ok(w));
+    // said sound by sound: one part, and every sound shown the way it is said (no split digraph, ending or x)
+    const plain=words(w=>!SYL[w]&&units(w).every(u=>!isSplit(u)&&u!=='x'&&u!=='qu'&&u!=='s-says-z')),[a,c,d]=words(()=>true),[p,q,r]=plain;
+    const slow=w=>units(w).map(u=>b(show(u))).join(' … '),n=units(p).length;
+    games=[['Word hunt',`Write ${b(a)}, ${b(c)} and ${b(d)} on bits of paper and hide them. Your child finds each one and reads it to you.`],
+      ['Robot talk',`Say a word like a robot: “${slow(p)}”. Ask: “What’s the word?” Try ${b(q)} and ${b(r)}, then let your child be the robot.`],
+      ['Jump the sounds',`Say: “Jump once for each sound in ${b(p)}.” That’s ${n} jumps: ${slow(p)}. Then try ${b(q)} and ${b(r)}.`],hunt];
+  }else{
+    const u=snds(()=>true)[0];
+    games=[hunt,['Back writing',`Draw a big ${b(u)} on your child’s back with your finger and say its sound. Then say: “Now draw it on mine!”`],
+      ['I spy',`Say: “I spy something that starts with ${b(st)}, like ${esc(rtEg(st))}.” Say the sound, not the letter’s name, and take turns.`]];
+  }
+  const[t,h]=games[K.lessons%games.length];
+  return`<div class="rtg"><h3>👪 Play away from the screen: ${t}</h3><p>${h}</p></div>`}
+/* == end read together == */
 
 // ================= slide-to-blend engine =================
 function slider(track,tiles,us,onDone){
@@ -2123,11 +2196,12 @@ function menu(){
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
+    ${rtSwitch()}
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
     <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
   wireBack(home);
-  document.getElementById('ls').onclick=startLesson;
+  document.getElementById('ls').onclick=startLesson;rtWire();
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
   if(started&&!breakShown&&Date.now()-started>13*60e3){breakShown=true;toast('Great work today!<br><span class="hint">Time for a little break?</span>',4000);say('Great work today! Time for a little break?')}
 }
@@ -2894,7 +2968,7 @@ function story(s,pg=0){
   if(!s){const list=heartReady(storiesFor(),x=>x.pages.map(p=>p[0]));if(!list.length){L?advance():menu();return}s=wpick(list,'w',storyKey)}
   if(pg>=s.pages.length){storyEnd(s);return}
   const [sent,pic]=s.pages[pg],ws=sent.split(' ');
-  app.innerHTML=`${top(esc(s.t))}
+  app.innerHTML=`${top(esc(s.t),pg?'story':'storystart',pg)}
   <div class="stage">
     <div class="pic" id="pic">${SPROUT}</div>
     <div class="sent sm">${ws.map((x,i)=>`<button data-i="${i}" class="${SIGHT[x]?'sight':''}">${x}</button>`).join('')}</div>
@@ -2918,7 +2992,7 @@ function story(s,pg=0){
 function storyEnd(s){
   leave();
   const [q,a,b]=s.q,opts=shuffle([a,b]);
-  app.innerHTML=`${top(esc(s.t))}
+  app.innerHTML=`${top(esc(s.t),'storyend')}
   <div class="stage">
     <p class="say">The end! 📖</p>
     <button id="hear" class="big">🔊 ${esc(q)}</button>
@@ -3099,7 +3173,7 @@ function rereadEnd(s,run){
     const v=K.again[key]||[0,'',0];if(v[1]!==today){v[1]=today;v[2]=0}
     v[0]++;v[2]++;K.again[key]=v;total=v[0];flowerNow=v[2]<=AGAIN_FLOWERS;save();
   }
-  app.innerHTML=`${top('🔁 '+esc(s.t))}
+  app.innerHTML=`${top('🔁 '+esc(s.t),null)}
   <div class="stage"><div class="done">
     ${counted?`<div class="bigf pop${flowerNow?'':' emo'}" id="bf">${flowerNow?flower(K.flowers):'🔁'}</div>
     <p class="say">You read it again!</p>
@@ -3123,7 +3197,7 @@ function storyTalk(s,o={}){
   leave();
   const again=o.again||reread,back=o.shelf||shelf;
   const qs=s.talk||[];
-  app.innerHTML=`${top('💬 '+esc(s.t))}
+  app.innerHTML=`${top('💬 '+esc(s.t),null)}
   <div class="stage">
     <div class="pic talkpic">${s.c}</div>
     <p class="say">Let's talk about it!</p>
