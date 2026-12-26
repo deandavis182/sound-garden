@@ -334,7 +334,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .pgnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(130px*var(--ts)),1fr));gap:10px}
 .pgnums div{background:var(--tile);border-radius:16px;padding:10px 12px;font-size:calc(15px*var(--ts));color:var(--soft);box-shadow:0 3px 0 var(--line)}.pgnums b{display:block;font-size:calc(30px*var(--ts));color:var(--ink);line-height:1.1}
 .pgnext{margin:4px 0;padding-left:26px;display:flex;flex-direction:column;gap:8px;font-size:calc(18px*var(--ts))}.pgnext b{font-size:calc(22px*var(--ts))}
-.pglv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pglv .lab2{min-width:62px}
+.pglv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pglv .lab2{min-width:62px}.pgqk .lab2{min-width:130px}
 .pgs{display:inline-flex;align-items:center;gap:4px;min-width:52px;min-height:44px;justify-content:center;padding:0 10px;border-radius:12px;font-size:calc(22px*var(--ts));font-weight:700;background:var(--tile);border:3px solid var(--line)}
 .pgs i{font-style:normal;font-size:calc(15px*var(--ts))}
 .pgs.ok{border-color:var(--go);background:color-mix(in srgb,var(--go) 16%,var(--tile))}
@@ -737,11 +737,13 @@ function playRec(id,hold){
   curSnd={g,srcs};return r.buf.duration;
 }
 // Play a sound once. Resolves when done.
-async function tapSound(k){
+// onStart runs as the sound starts to play
+async function tapSound(k,onStart){
   if(COMBO[k]){for(const x of COMBO[k])await tapSound(x);return}
   const id=sid(k);hush();
   // the first tap can come before the built-in sounds are ready: wait for them rather than use the speaking voice
   if(!has(id)&&ctx())await until(loadDefaults(),2500);
+  if(onStart)onStart();
   if(has(id)&&ctx()){const d=playRec(id,false);await wait(Math.min(d,1.3)*1000);if(d>1.3)stopRec(.06);await wait(60);return}
   await fallback(k);
 }
@@ -1130,7 +1132,7 @@ const KEY='soundgarden.v1';
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{}});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{};k.qk=k.qk&&typeof k.qk==='object'&&!Array.isArray(k.qk)?k.qk:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // a reader's own id: names can change and be shared, so kept story readings are filed under this
 const newRid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -1161,7 +1163,7 @@ const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // practice tracking: kind 'u' (sounds) or 'w' (words); [right, wrong]
-const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);if(L&&L.saw)L.saw.push([kind,key]);save()};
+const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);QK.skip=false;if(L&&L.saw)L.saw.push([kind,key]);save()};
 // ---- spaced review across days (roadmap #68, RESEARCH 4) ----
 // Beside the right/wrong counts, each sound and word keeps k.sr['u:a'] or k.sr['w:cat'] =
 // [day it was last got right when due (0 after a miss), step, days it was got right on, last such day].
@@ -1183,6 +1185,20 @@ const srMet=(k,kind,key)=>!!((k.sr||{})[kind+':'+key]||(k.st[kind]||{})[key]);
 // due: met, and never dated, just missed, or its gap has passed
 const srDue=(k,kind,key)=>{const v=(k.sr||{})[kind+':'+key];if(!v)return!!(k.st[kind]||{})[key];return!v[0]||srToday()>=v[0]+SR_GAP[v[1]]};
 const srSecure=(k,kind,key)=>{const v=(k.sr||{})[kind+':'+key];return!!v&&v[0]>0&&v[2]>=SR_SECURE};
+// ---- quick sounds: a private speed note (roadmap #73, RESEARCH 4) ----
+// Sound hunt, I spy and Say it first quietly note how long a right first answer about a sound takes, for the grown-ups'
+// progress page only. Nothing here may ever show on a child's screen: no clock, no score, no hint (design rule 7).
+// k.qk['a'] = the last QK_KEEP times in seconds. Left out: an answer after a miss, a replay or a walk away (over QK_MAX),
+// one too fast to be real, and the first answer after the app was out of sight (QK.skip, cleared by mark()).
+// The lines follow the Tennessee guide (about 1 second is automatic, 3 to 5 is slow), plus about 1 second to tap.
+const QK={skip:false},QK_KEEP=5,QK_MIN=3,QK_FAST=2.5,QK_SLOW=4,QK_MAX=20;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)QK.skip=true});
+// one question's clock. ask() starts it when the sound first plays; a second ask() is a replay, so nothing is noted
+const qkQ=()=>{const q={at:0,re:false,ask(){if(q.at)q.re=true;else q.at=performance.now()}};return q};
+const qkTime=q=>{const t=(performance.now()-q.at)/1000;return QK.skip||!q.at||q.re||t<.3||t>QK_MAX?0:Math.round(t*10)/10};
+const qkNote=(k,u,t)=>{if(!t)return;const m=k.qk||(k.qk={});m[u]=[...(Array.isArray(m[u])?m[u]:[]),t].slice(-QK_KEEP)}; // mark() saves it
+// average of the latest times without the slowest one, so a single daydream doesn't count; 0 = too few answers yet
+const qkAvg=(k,u)=>{const v=(k.qk||{})[u],a=Array.isArray(v)?v.filter(t=>t>0).sort((x,y)=>x-y):[];return a.length<QK_MIN?0:a.slice(0,-1).reduce((x,y)=>x+y,0)/(a.length-1)};
 const recent=[];
 // weighted pick: missed items come back more often, mastered ones less, newest level a little more, no quick repeats
 function wpick(arr,kind,keyf,lvf){
@@ -1725,7 +1741,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{}});
+const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{}});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -1987,6 +2003,14 @@ function pgReview(k,d){
   return`<h3>Review across days <small>spaced practice</small></h3>
     <p>Due for review today: ${both(du,dw)}. Secure: ${both(su,sw)}.</p>
     <p class="stats">After a child gets a sound or word right, the app brings it back after about 1, 3, 7, 14 and then 28 days${sp?', at the start of each lesson in “Say it first”, where the child says it before hearing it':''}. A miss brings it back sooner. <b>Secure</b> means got right on ${SR_SECURE} or more different days. Practice from before the app kept dates shows as due once.</p>`}
+// Quick sounds (roadmap #73): of the sounds they know, which come quickly and which are still slow. Grown-ups only.
+function pgQuick(k,d){
+  const nm=esc(k.name),sp=k.track==='sprouts',by=f=>d.known.filter(u=>{const a=qkAvg(k,u);return a&&f(a)}),q=by(a=>a<=QK_FAST),s=by(a=>a>=QK_SLOW),rest=d.known.length-q.length-s.length;
+  const row=(t,l)=>l.length?`<div class="pglv pgqk"><span class="lab2">${t}</span>${l.map(u=>`<span class="pgs">${esc(show(u))}</span>`).join('')}</div>`:'';
+  return`<h3>Quick sounds <small>only grown-ups see this</small></h3>
+    ${q.length||s.length?`${row('Comes quickly',q)}${row('Still slow',s)}${rest?`<p class="stats">${rest} other known sound${rest===1?' is':'s are'} in between, or need${rest===1?'s':''} a few more answers.</p>`:''}`:`<p>${d.known.length?`Nothing stands out yet. It takes at least ${QK_MIN} answers to a sound to tell.`:'This fills in once some sounds are known.'}</p>`}
+    ${s.length?`<p class="bkmsg"><b>For ${s.length===1?'the slow sound':'slow sounds'}:</b> put ${s.length===1?'it on a card and mix it in':s.length===2?'them on cards':'two or three of them on cards'} with a few quick ones. Turn the cards over one at a time and let ${nm} say each sound. If they get stuck on one, say it for them and move on. A minute a day is plenty, with no clock and no racing.${sp?'':' Taking time to think is normal at this age.'}</p>`:''}
+    <p class="stats">When sounds come easily, ${sp?'there is more attention left for blending and for what the words mean':'blending them into words is easier later'}. The app quietly notes how long a right answer takes in ${sp?'Sound hunt and Say it first':'I spy a sound'}, tapping included: about ${QK_FAST} seconds or less is quick, ${QK_SLOW} or more is slow. ${nm} never sees a timer or a score. It is a rough guide, not a test: a tired or chatty day slows anyone down.</p>`}
 // story books and learn-about books are counted apart on the progress page
 const NTALES=()=>STORIES.filter(s=>!s.fact).length,NFACTS=()=>STORIES.filter(s=>s.fact).length;
 const pgBooks=(k,list)=>`<ul class="pgst">${list.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`;
@@ -2047,6 +2071,7 @@ function pgScreen(i){
       ${tr?`<div><b>${tr}</b>letters traced</div>`:''}
     </div>
     ${pgReview(k,d)}
+    ${pgQuick(k,d)}
     <h3>Sounds <small>by level</small></h3>
     <div class="pgkey"><span><span class="pgs ok">a<i>✓</i></span> knows it</span><span><span class="pgs tk">a<i>!</i></span> still tricky</span><span><span class="pgs try">a</span> practising</span><span><span class="pgs no">a</span> not tried yet</span></div>
     ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
@@ -3297,12 +3322,12 @@ function warm(){
     <div class="ctl"><button class="go next" id="nx">Next</button></div>
   </div>`;
   wireBack(menu);wireNext(warm);
-  const hear=()=>tapSound(ans);
+  const q=qkQ(),hear=()=>tapSound(ans,q.ask);
   document.getElementById('hear').onclick=()=>{ctx();hear()};setTimeout(hear,250);
   let got=false,miss=0;
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{
     const c=b.dataset.c;if(got)return;
-    if(c===ans){got=true;b.classList.add('go');mark('u',ans,miss===0);grow();petals(b);await say(praise());await tapSound(c);ready();setTimeout(()=>{if(b.isConnected){leave();L?advance():warm()}},1400)}
+    if(c===ans){got=true;b.classList.add('go');if(!miss)qkNote(K,ans,qkTime(q));mark('u',ans,miss===0);grow();petals(b);await say(praise());await tapSound(c);ready();setTimeout(()=>{if(b.isConnected){leave();L?advance():warm()}},1400)}
     else{miss++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');await tapSound(c);await say(pickR(TRY));
       if(miss>=2)app.querySelector(`[data-c="${ans}"]`)?.classList.add('hintme');await hear()}
   });
@@ -3350,11 +3375,14 @@ function review(){
     item.innerHTML=kind==='u'?`<div class="word"><div class="lt ${cls(key)}">${esc(show(key))}</div></div>`:`<div class="rvw">${key.startsWith('heart:')?'<span class="rvh" aria-label="heart word">❤️</span>':''}${esc(w)}</div>`;
     item.classList.remove('pop');void item.offsetWidth;item.classList.add('pop');
     ctl.innerHTML='<button class="go big" id="rvh">🔊 Hear it</button>';
-    say(i?'Say it!':'Say it, then tap to hear it.');
+    // the speed note counts from the end of the spoken prompt, or from the sound appearing if they tap before that
+    const q=qkQ();let took=0,tapped=false;q.ask();
+    say(i?'Say it!':'Say it, then tap to hear it.').then(()=>{if(!tapped)q.at=performance.now()});
     document.getElementById('rvh').onclick=async()=>{
+      tapped=true;took=qkTime(q);
       ctl.innerHTML='';await hearIt(it);if(!live()||set[i]!==it)return;
       ctl.innerHTML='<button class="go big" id="rvy">👍 I said it</button><button class="big" id="rvx">🤔 Not yet</button>';
-      document.getElementById('rvy').onclick=async()=>{ctl.innerHTML='';mark(kind,key,true);if(kind==='w'&&!key.startsWith('heart:')){K.read++;if(L)L.words++}
+      document.getElementById('rvy').onclick=async()=>{ctl.innerHTML='';if(kind==='u')qkNote(K,key,took);mark(kind,key,true);if(kind==='w'&&!key.startsWith('heart:')){K.read++;if(L)L.words++}
         grow();petals(item);await say(praise());if(live())next1()};
       document.getElementById('rvx').onclick=async()=>{ctl.innerHTML='';mark(kind,key,false);note.textContent='Listen, then say it with me.';
         await say('Say it with me.');if(!live())return;
@@ -3406,13 +3434,13 @@ function spy(){
     <div class="ctl"><button class="go next" id="nx">Next</button></div>
   </div>`;
   wireBack(menu);wireNext(spy);
-  const hear=async()=>{await say('Which one starts with',.85);await tapSound(a[1])};
-  document.getElementById('hear').onclick=()=>{ctx();hear()};setTimeout(hear,250);
+  const q=qkQ(),hear=async()=>{await say('Which one starts with',.85);await tapSound(a[1],q.ask)};
+  document.getElementById('hear').onclick=()=>{ctx();q.re=true;hear()};setTimeout(hear,250);
   let got=false,miss=0;
   app.querySelectorAll('[data-c]').forEach(btn=>btn.onclick=async()=>{
     if(got)return;
     const o=list.find(x=>x[1]===btn.dataset.c);
-    if(o===a){got=true;btn.classList.add('yes','pop');mark('u',a[1],miss===0);grow();petals(btn);await say(`${praise()} ${a[3]}!`,.85);await tapSound(a[1]);await say(a[3],.85);ready();setTimeout(()=>{if(btn.isConnected){leave();L?advance():spy()}},900)}
+    if(o===a){got=true;btn.classList.add('yes','pop');if(!miss)qkNote(K,a[1],qkTime(q));mark('u',a[1],miss===0);grow();petals(btn);await say(`${praise()} ${a[3]}!`,.85);await tapSound(a[1]);await say(a[3],.85);ready();setTimeout(()=>{if(btn.isConnected){leave();L?advance():spy()}},900)}
     else{miss++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');await say(`That's a ${o[3]}. It starts with`,.85);await tapSound(o[1]);await say('Try again!',.9)}
   });
 }
