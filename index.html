@@ -395,6 +395,26 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .bldots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:3}
 .bldots i{width:14px;height:18px;border-radius:50% 50% 45% 45%;background:light-dark(#b9cfdd,#3d5674)}
 /* == end balloons == */
+/* == my garden == */
+.plot{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:760px;background:light-dark(#a87a52,#5f4127);border:8px solid #8a5a35;border-radius:22px;padding:8px;flex:none}
+.plot button{min-height:0;height:clamp(62px,10vh,104px);padding:2px;border-radius:14px;box-shadow:none;background:light-dark(#8fcf7f,#2f6b38);display:grid;place-items:center}
+.plot button:active{box-shadow:none}
+.plot button:disabled{cursor:default}
+.plot button.free{background:light-dark(#c9a27c,#7d5a3a);border:3px dashed light-dark(#7a4f2c,#c79a6c)}
+.plot svg{height:100%;width:100%;max-height:96px}
+.plot button svg{height:calc(clamp(62px,10vh,104px) - 6px)}
+.plot.mini{max-width:420px;gap:2px;padding:4px;border-width:6px;border-radius:16px;background:light-dark(#8fcf7f,#2f6b38)}
+.plot.mini span{height:44px;display:grid;place-items:center}.plot.mini svg{height:42px}
+.gdpv{width:100%;max-width:1000px;padding:0;background:none;box-shadow:none;display:grid;place-items:center;flex:none}
+.gdpv:active{box-shadow:none}
+.gd-stage{gap:clamp(10px,1.8vh,22px)}
+.fks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.fks[hidden]{display:none}
+.fks button{width:112px;min-height:104px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:light-dark(#e6f4dd,#27432c)}
+.fks svg{width:46px;height:70px}.fks small{font-size:calc(16px*var(--ts));line-height:1.1}
+.fks button[aria-pressed=true]{outline:5px solid var(--hl);box-shadow:0 5px 0 #c9a227}
+.gd-stage .ctl{align-items:center}.gd-stage .ctl button:disabled{opacity:.35}#gb0,#gb1{min-width:72px}
+.spick .act{min-height:200px}.spick .ic{font-size:72px}
+/* == end my garden == */
 /* == phones == */
 /* The app is laid out for a tablet. These two blocks fit the same screens on a phone, upright and sideways, so nothing
    runs off the side and the parts a child taps are on screen together. They come last and leave tablets alone. */
@@ -409,6 +429,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .lesson{padding:10px 14px;gap:12px}.lesson .ic{font-size:44px}
 .shelfh .jump{float:none;display:block;margin-top:8px;min-height:44px}
 .pic{font-size:clamp(52px,11vh,88px)!important}
+.plot{gap:3px;padding:4px;border-width:5px}.fks{gap:6px;flex-wrap:nowrap;width:100%}.fks button{flex:1 1 0;min-width:0;width:auto;min-height:84px;padding:4px 0}.fks svg{width:36px;height:54px}.fks small{font-size:13px}
 .picrow{flex-wrap:nowrap;gap:16px!important}.picrow .dict-help{flex-direction:column}
 .big{font-size:calc(22px*var(--ts));min-height:60px;padding:4px 20px}
 .dict-help button{min-height:56px;font-size:calc(19px*var(--ts));padding:4px 16px}
@@ -500,6 +521,11 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .line .zhead{position:absolute;right:8px;top:6px;bottom:6px;width:90px;flex-direction:column}.line .zhead .lab{display:none}.line .lineinfo{flex-direction:column;gap:0;font-size:16px;text-align:center;line-height:1.1}.line .lineinfo .p{font-size:28px}
 .keys{grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}.tks{display:contents}.tks .key{min-width:0;padding:0;touch-action:none}.key{min-height:42px;font-size:26px;border-radius:12px}
 .abcbig button{min-height:84px}
+.gd-stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;justify-items:center}.gd-stage>*{margin:0!important}
+.gd-stage .plot{grid-column:2;grid-row:1/4;gap:4px;padding:4px;border-width:5px}.gd-stage>:not(.plot){grid-column:1}.gd-stage:not(:has(.fks:not([hidden]))) .say{align-self:end}
+.plot button{height:52px}.plot button svg{height:48px}.gd-stage .say{font-size:18px;max-width:260px}.gd-stage .ctl{max-width:260px;gap:6px}.gd-stage .ctl button{min-height:44px;min-width:0;font-size:16px;padding:0 12px}
+.fks{max-width:260px;gap:6px}.fks button{width:78px;min-height:0;padding:3px}.fks svg{width:28px;height:42px}.fks small{font-size:13px}
+.spick .act{min-height:150px}.spick .ic{font-size:52px}
 .done .bigf svg{width:60px;height:95px}.done{gap:8px}.done .bigf.emo{font-size:56px}
 .lspic{font-size:44px}.lspop .em{font-size:44px}.lspop>div{padding:10px 20px;gap:2px;max-height:100%;overflow:auto}
 .stage:has(>.alword){padding-left:120px}.stage:has(>.alword)>.alien{position:absolute;left:16px;width:92px;top:0;bottom:0;margin:auto}.alword{font-size:60px;padding:0 24px}.almark button{min-height:50px;min-width:150px}
@@ -1131,8 +1157,12 @@ const KEY='soundgarden.v1';
 // A new tablet starts with no readers: the home screen asks a grown-up to add them (family block below).
 // Saved readers and their progress load unchanged.
 let S={kids:[]};
+// k.plot: the child's own garden (roadmap #74), one number per spot, 0 for empty or a kind of flower (see FLOWERS). Flowers
+// grown but not planted yet are k.flowers minus the spots in use, so nothing else is saved. A garden from before this
+// has no plot: its flowers keep the look and the order they had (kind 1).
+const gdRead=k=>Array.isArray(k.plot)?k.plot.map(x=>Number.isInteger(x)&&x>0?x:0):Array(k.flowers).fill(1);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{};k.qk=k.qk&&typeof k.qk==='object'&&!Array.isArray(k.qk)?k.qk:{}});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{};k.qk=k.qk&&typeof k.qk==='object'&&!Array.isArray(k.qk)?k.qk:{};k.plot=gdRead(k)});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // a reader's own id: names can change and be shared, so kept story readings are filed under this
 const newRid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -1212,7 +1242,36 @@ const tricky=k=>Object.entries(k.st.u).filter(([,v])=>v[1]>=2&&v[1]>v[0]/2).sort
 // ================= drawing =================
 const flower=i=>`<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M20 62V30" stroke="#2e7d32" stroke-width="3"/><path d="M20 50c-7-7-14-4-14-4s5 9 14 6" fill="#43a047"/>${[0,72,144,216,288].map(a=>`<ellipse cx="20" cy="12" rx="6.5" ry="9" fill="${COLS[i%COLS.length]}" transform="rotate(${a} 20 21)"/>`).join('')}<circle cx="20" cy="21" r="6" fill="#ffe066" stroke="#c9a227"/></svg>`;
 const bugSvg=`<svg class="bug" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="44" rx="30" ry="28" fill="#c9302c"/><path d="M40 16v56" stroke="#2a1a1a" stroke-width="3"/><circle cx="40" cy="18" r="14" fill="#2a1a1a"/><circle cx="35" cy="14" r="4" fill="#fff"/><circle cx="45" cy="14" r="4" fill="#fff"/><circle cx="35" cy="14" r="2" fill="#111"/><circle cx="45" cy="14" r="2" fill="#111"/>${[[26,36],[54,36],[24,54],[56,54],[33,64],[47,64]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#2a1a1a"/>`).join('')}<ellipse cx="28" cy="32" rx="7" ry="4" fill="#fff" opacity=".35"/></svg>`;
-const bed=(n,max)=>{if(!n)return'<span class="empty">Your first flower grows here</span>';let h='';for(let i=0;i<Math.min(n,max);i++)h+=flower(i);if(n>max)h+=`<b style="align-self:center;margin-left:6px">+${n-max}</b>`;return h};
+/* == my garden == */
+// kinds of flower a child can plant, by the number saved in k.plot; 1 is the flower every garden had before (its colour
+// goes by its spot), so it isn't offered. Add new kinds at the end, never renumber.
+const STEM='<path d="M20 62V28" stroke="#2e7d32" stroke-width="3"/><path d="M20 52c-7-7-14-4-14-4s5 9 14 6" fill="#43a047"/>';
+const ringOf=(n,rx,ry,cy,fill,extra='')=>Array.from({length:n},(_,i)=>`<ellipse cx="20" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra} transform="rotate(${i*360/n} 20 21)"/>`).join('');
+const FLOWERS=[null,null,
+  ['Daisy',ringOf(10,3.6,8,11,'#fff','stroke="#c3cbd6" stroke-width=".8"')+'<circle cx="20" cy="21" r="5.5" fill="#ffc933" stroke="#c9a227"/>'],
+  ['Tulip','<path d="M20 34c-9 0-12-7-11-22l6 6 5-9 5 9 6-6c1 15-2 22-11 22z" fill="#e5484d"/><path d="M20 9c-5 8-5 17 0 25 5-8 5-17 0-25z" fill="#ff8a80"/>'],
+  ['Sunflower',ringOf(14,3.2,8,9,'#ffb703','stroke="#d98a00" stroke-width=".6"')+'<circle cx="20" cy="21" r="8" fill="#6b3f1d"/><circle cx="20" cy="21" r="4.5" fill="#8a5a35"/>'],
+  ['Bluebell','<path d="M20 30C20 12 26 8 31 9" stroke="#2e7d32" stroke-width="2.5" fill="none"/>'+[[31,9],[13,15],[27,23]].map(([x,y])=>`<path d="M${x} ${y}c-6 1-6 8-8 12l4-1.5 4 2.5 4-2.5 4 1.5c-2-4-2-11-8-12z" fill="#5b7cfa" stroke="#3b56c4" stroke-width=".7"/>`).join('')],
+  ['Rose','<circle cx="20" cy="20" r="13" fill="#e85fa8"/><path d="M9 17c3 9 18 11 23 2M12 11c0 9 13 12 18 5M16 9c0 6 8 8 11 3" stroke="#a82c70" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="14" r="3" fill="#ffc1de"/>']];
+const plant=(kind,i)=>FLOWERS[kind]?`<svg viewBox="0 0 40 64" aria-hidden="true">${STEM}${FLOWERS[kind][1]}</svg>`:flower(i);
+const GD_BED=24; // spots in a flower bed: 6 across, 4 down
+const gdPlanted=k=>k.plot.reduce((n,x)=>n+(x?1:0),0);
+const gdLeft=k=>Math.max(0,k.flowers-gdPlanted(k));
+// always at least 8 more spots than flowers, so there is a real choice of where to plant
+const gdBeds=k=>Math.ceil((Math.max(k.flowers,k.plot.length)+8)/GD_BED);
+const gdSpots=(k,b)=>Array.from({length:GD_BED},(_,j)=>k.plot[b*GD_BED+j]||0);
+// the bed to open: the first with room while there are flowers to plant, otherwise the last one with a flower in it
+const gdOpen=k=>{const bs=Array.from({length:gdBeds(k)},(_,b)=>b);return(gdLeft(k)?bs.find(b=>gdSpots(k,b).includes(0)):bs.filter(b=>gdSpots(k,b).some(x=>x)).pop())||0};
+const toPlant=n=>`${n} flower${n===1?'':'s'} to plant`;
+// the newest bed with a flower in it, small, laid out as the child planted it
+function gdView(k){
+  const bs=Array.from({length:gdBeds(k)},(_,b)=>b).filter(b=>gdSpots(k,b).some(x=>x)),b=bs[bs.length-1];
+  if(b===undefined)return`<div class="garden"><span class="empty">${k.flowers?toPlant(gdLeft(k)):'Your first flower grows here'}</span></div>`;
+  return`<div class="plot mini" aria-hidden="true">${gdSpots(k,b).map((x,j)=>`<span>${x?plant(x,b*GD_BED+j):''}</span>`).join('')}</div>`;
+}
+/* == end my garden == */
+// a reader's flowers in one row, for the home screen
+const bed=(k,max)=>{if(!k.flowers)return'<span class="empty">Your first flower grows here</span>';let h='',n=0;k.plot.forEach((x,i)=>{if(x&&n<max){h+=plant(x,i);n++}});if(!n)return`<span class="empty">🌷 ${toPlant(k.flowers)}</span>`;if(k.flowers>n)h+=`<b style="align-self:center;margin-left:6px">+${k.flowers-n}</b>`;return h};
 const cls=u=>u==='s-says-z'?'':u.length>1?'tm':VOW.includes(u)?'vow':'';
 const SPROUT='🌱';
 
@@ -1290,10 +1349,10 @@ function lessonDone(){
   app.innerHTML=`${top('Lesson done!')}<div class="stage"><div class="done">
     <div class="bigf pop">${flower(K.flowers)}</div>
     <p class="say">${K.track==='sprouts'?`You read ${words} word${words===1?'':'s'} today!`:'Great listening today!'}</p>
-    <div class="garden">${bed(K.flowers,40)}</div>
+    ${gdView(K)}
     <p class="hint">That's today's lesson. Come back tomorrow to grow more flowers.</p>${game}
-    <div class="ctl"><button class="go big" id="gm">Back to the garden</button></div></div></div>`;
-  wireBack(menu);document.getElementById('gm').onclick=menu;
+    <div class="ctl">${gdLeft(K)?`<button class="go big" id="gp">🌷 Plant your flowers</button>`:''}<button class="big${gdLeft(K)?'':' go'}" id="gm">Done for today</button></div></div></div>`;
+  wireBack(menu);const gp=document.getElementById('gp');if(gp)gp.onclick=()=>myGarden();document.getElementById('gm').onclick=menu;
   petals(document.querySelector('.bigf'));say(K.track==='sprouts'?['Amazing!','You read',words,'words today!']:'Great listening! Well done!');
 }
 
@@ -1316,6 +1375,7 @@ const RT={
   heart:['Ask: “Which part of this word is tricky?”','Ask: “Can you say a sentence with that word in it?”'],
   which:['Say: “Read it to me first. Then we’ll find the picture.”','Ask: “Which word told you that?”'],
   read:['Say: “Read it to me. I’m listening.”','Ask: “What did you see in your head?”'],
+  storypick:['Ask: “Which one would you like? What makes you pick it?”'],
   storystart:['Ask: “What do you think this book is about?”'],
   story:['Say: “Read it to me. I’m listening.”','Ask: “What did you see in your head?”'],
   storyend:['Ask: “How do you know?”'],
@@ -1390,7 +1450,7 @@ function home(edit=-1){
   app.innerHTML=`<div class="top"><h1 class="grow">Sound Garden</h1></div>
   <div class="kids">${S.kids.map((k,i)=>edit===i?editCard(k,i):`<div class="kid">
     <div class="nm">${esc(k.name)}</div><div class="tr">${k.track==='sprouts'?'Reading words':'Letter sounds'} · level ${k.level} · ${k.flowers} flower${k.flowers===1?'':'s'}</div>
-    <div class="bed">${bed(k.flowers,14)}</div>
+    <div class="bed">${bed(k,14)}</div>
     <div class="row"><button class="go" data-play="${i}">Play</button><button class="ren" data-ren="${i}">Grown-ups</button></div>
   </div>`).join('')}${famAddCard()}</div>
   ${bkFlash?`<p class="bkmsg" role="status">${esc(bkFlash)}</p>`:''}<div class="adult"><b>For grown-ups</b><span>Volume up. One lesson a day, about 10 minutes. Progress stays on this tablet.</span>
@@ -1741,7 +1801,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{}});
+const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{},plot:[]});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -2217,19 +2277,60 @@ function menu(){
   const acts=sp
    ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],...(K.level>=2?[['which','🖼️','Which picture?','Read it, then find it']]:[]),['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…'],['listen','🎧','Listen and learn','I read, you listen']];
-  acts.push(['pop','🎈','Pop the balloons','Pop one, hear its sound'],['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
+  acts.push(['garden','🌷','My garden',gdLeft(K)?toPlant(gdLeft(K)):'See your flowers'],['pop','🎈','Pop the balloons','Pop one, hear its sound'],['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
     <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     ${rtSwitch()}
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
-    <div class="garden">${bed(K.flowers,40)}</div>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
+    <button class="gdpv" id="gdpv" aria-label="My garden">${gdView(K)}</button>${againTotal(K)?`<p class="hint">🔁 Stories read again: ${againTotal(K)}</p>`:''}</div>`;
   wireBack(home);
-  document.getElementById('ls').onclick=startLesson;rtWire();
+  document.getElementById('ls').onclick=startLesson;rtWire();document.getElementById('gdpv').onclick=()=>myGarden();
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
   if(started&&!breakShown&&Date.now()-started>13*60e3){breakShown=true;toast('Great work today!<br><span class="hint">Time for a little break?</span>',4000);say('Great work today! Time for a little break?')}
 }
+
+/* == my garden == */
+// My garden (roadmap #74, RESEARCH 4, rewards and choice). Flowers come only from reading and lessons, as before; here the
+// child picks a kind and taps the spot to plant it. A lesson is never interrupted for it: flowers wait to be planted, for as
+// long as it takes, and "Plant them for me" does it in one tap. No prices, no streaks, and a flower never goes away.
+let gdKind=3;
+function myGarden(b=gdOpen(K)){
+  leave();
+  const n=gdLeft(K),beds=gdBeds(K);b=Math.max(0,Math.min(b,beds-1));
+  app.innerHTML=`${top('My garden')}
+  <div class="stage gd-stage">
+    <p class="say" id="gdt" role="status"></p>
+    <div class="fks" id="fks" role="group" aria-label="Pick a flower"${n?'':' hidden'}>${FLOWERS.map((f,i)=>f?`<button data-f="${i}" aria-pressed="${i===gdKind}">${plant(i,0)}<small>${f[0]}</small></button>`:'').join('')}</div>
+    <div class="plot" id="plot">${gdSpots(K,b).map((x,j)=>`<button data-p="${j}"></button>`).join('')}</div>
+    <div class="ctl">${beds>1?`<button id="gb0" aria-label="Bed before"${b?'':' disabled'}>⬅</button><span class="hint">Bed ${b+1} of ${beds}</span><button id="gb1" aria-label="Next bed"${b<beds-1?'':' disabled'}>➜</button>`:''}<button id="gall"${n>1?'':' hidden'}>Plant them for me</button><button class="go" id="gdn">Done</button></div>
+  </div>`;
+  const cells=[...app.querySelectorAll('[data-p]')],name=x=>(FLOWERS[x]||['Flower'])[0];
+  const draw=()=>{
+    const n=gdLeft(K),sp=gdSpots(K,b),full=!sp.includes(0);
+    cells.forEach((c,j)=>{const x=sp[j];if(+c.dataset.x!==x){c.dataset.x=x;c.innerHTML=x?plant(x,b*GD_BED+j):''}
+      c.classList.toggle('free',!x&&n>0);c.disabled=!x&&!n;c.setAttribute('aria-label',`${x?name(x):'Empty spot'}, row ${Math.floor(j/6)+1}, number ${j%6+1}`)});
+    document.getElementById('gdt').textContent=n?(full?`This bed is full. ${toPlant(n)} in another bed.`:toPlant(n)):K.flowers?'All your flowers are planted!':'Read and play to grow your first flower.';
+    document.getElementById('fks').hidden=!n;document.getElementById('gall').hidden=n<2;
+    // show the way to a bed with room
+    const room=n&&full?Array.from({length:beds},(_,i)=>i).filter(i=>gdSpots(K,i).includes(0)).sort((x,y)=>Math.abs(x-b)-Math.abs(y-b))[0]:b;
+    [['gb0',room<b],['gb1',room>b]].forEach(([id,on])=>{const e=document.getElementById(id);if(e)e.classList.toggle('hintme',on)});
+  };
+  const put=(i,x)=>{while(K.plot.length<=i)K.plot.push(0);K.plot[i]=x};
+  const planted=()=>{save();draw();if(!gdLeft(K)){petals(document.getElementById('plot'));say('All planted! What a lovely garden!')}};
+  draw();
+  if(n)say('Pick a flower. Then tap where you want to plant it.');
+  app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{gdKind=+e.dataset.f;app.querySelectorAll('[data-f]').forEach(o=>o.setAttribute('aria-pressed',o===e));say(FLOWERS[gdKind][0])});
+  const bounce=c=>{const v=c.firstElementChild;if(v){v.classList.remove('pop');void v.getBoundingClientRect();v.classList.add('pop')}};
+  cells.forEach((c,j)=>c.onclick=()=>{const i=b*GD_BED+j;
+    if(!K.plot[i]){if(!gdLeft(K))return;put(i,gdKind);planted()}
+    bounce(c)});
+  document.getElementById('gall').onclick=()=>{let i=0;for(let left=gdLeft(K);left>0;left--){while(K.plot[i])i++;put(i,2+Math.floor(Math.random()*(FLOWERS.length-2)))}planted();cells.forEach(bounce)};
+  [['gb0',-1],['gb1',1]].forEach(([id,d])=>{const e=document.getElementById(id);if(e)e.onclick=()=>myGarden(b+d)});
+  wireBack(menu);document.getElementById('gdn').onclick=menu;
+}
+/* == end my garden == */
 
 // ================= sound keyboard =================
 const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
@@ -2988,9 +3089,21 @@ function shelf(){
   document.getElementById('jf').onclick=()=>document.getElementById('facts').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=STORIES[+b.dataset.s];if(s.l<=K.level)story(s);else say(`This ${s.fact?'book':'story'} opens at level ${s.l}. Keep reading!`)});
 }
+// The lesson's story step: the child picks from two or three books, all of them ones they can read now (roadmap #74). Which
+// books come up is weighted the same way as before: new, missed and due ones more often.
+function storyPick(list){
+  const three=[];while(three.length<3&&list.length){const s=wpick(list,'w',storyKey);three.push(s);list=list.filter(x=>x!==s)}
+  app.innerHTML=`${top('Pick your story','storypick')}
+  <div class="stage">
+    <p class="say">Which one shall we read?</p>
+    <div class="menu spick">${three.map((s,i)=>{const t=(K.st.w[storyKey(s)]||[0])[0];return`<button class="act story${s.fact?' fact':''}" data-s="${i}"><span class="ic">${s.c}</span>${esc(s.t)}<small>${t?`read ${t}× ⭐`:'new!'}</small></button>`}).join('')}</div>
+  </div>`;
+  wireBack(menu);say('Which one shall we read?');
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>story(three[+b.dataset.s]));
+}
 function story(s,pg=0){
   leave();
-  if(!s){const list=heartReady(storiesFor(),x=>x.pages.map(p=>p[0]));if(!list.length){L?advance():menu();return}s=wpick(list,'w',storyKey)}
+  if(!s){const list=heartReady(storiesFor(),x=>x.pages.map(p=>p[0]));if(!list.length){L?advance():menu();return}if(L&&list.length>1){storyPick(list);return}s=wpick(list,'w',storyKey)}
   if(pg>=s.pages.length){storyEnd(s);return}
   const [sent,pic]=s.pages[pg],ws=sent.split(' ');
   app.innerHTML=`${top(esc(s.t),pg?'story':'storystart',pg)}
@@ -4016,6 +4129,7 @@ function soundgardenVoiceLines(){
     for(;i<src.length;i++){const ch=src[i];if(ch==='(')d++;else if(ch===')'&&!--d)break;a+=ch}
     for(const q of a.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`/g)){const t=(q[1]??q[2]??q[3]).replace(/\\'/g,"'");
       if(q[3]!==undefined)vParts(t).filter(x=>!x.includes('${')).forEach(put);else if(!/^[a-z]+$/.test(t)||t==='and')put(t)}}
+  FLOWERS.forEach(f=>f&&put(f[0]));
   [PRAISE,TRY,EAR_YES].forEach(a=>a.forEach(put));
   // words, sentences, stories and books
   WORDS.forEach(x=>word(x.w));Object.keys(TRICKY).forEach(word);
@@ -4051,6 +4165,7 @@ ACT.trace=trace; // == trace ==
 ACT.rhyme=rhyme;ACT.beats=beats; // == ears ==
 ACT.abc=abc; // == abc ==
 ACT.pop=balloons; // == balloons ==
+ACT.garden=()=>myGarden(); // == my garden ==
 ACT.listen=listenShelf; // == listen ==
 home();
 }
