@@ -341,6 +341,7 @@ input[type=text]{font:inherit;font-size:calc(22px*var(--ts));padding:10px 14px;b
 .pgs.tk{border-color:#e07a1f;background:color-mix(in srgb,#e07a1f 18%,var(--tile))}
 .pgs.no{border-style:dashed;color:var(--soft);font-weight:400}
 .pgkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:calc(15px*var(--ts));color:var(--soft);align-items:center}.pgkey .pgs{min-height:32px;min-width:40px;font-size:calc(15px*var(--ts))}
+.pgchat{background:var(--tile);border:3px solid var(--line);border-radius:18px;padding:14px 18px;margin:6px 0;display:flex;flex-direction:column;gap:10px;font-size:calc(17px*var(--ts));line-height:1.45}.pgchat h3{margin:0}.pgchat button{background:var(--card)}.pgchat p,.pgchat ul{margin:0}.pgchat ul{padding-left:22px}
 .pgst{margin:0;padding-left:22px;font-size:calc(17px*var(--ts))}
 /* == end progress == */
 @media(max-width:760px){.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.work{grid-template-columns:minmax(0,1fr)}}
@@ -1162,7 +1163,7 @@ let S={kids:[]};
 // has no plot: its flowers keep the look and the order they had (kind 1).
 const gdRead=k=>Array.isArray(k.plot)?k.plot.map(x=>Number.isInteger(x)&&x>0?x:0):Array(k.flowers).fill(1);
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids))S=s}catch(e){}
-S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{};k.qk=k.qk&&typeof k.qk==='object'&&!Array.isArray(k.qk)?k.qk:{};k.plot=gdRead(k)});
+S.kids.forEach(k=>{k.flowers=k.flowers||0;k.teams=k.teams||[];k.made=k.made||[];k.st=k.st||{u:{},w:{}};k.level=k.level||1;k.levelAt=k.levelAt??Math.min(k.flowers,0);k.lessons=k.lessons||0;k.read=k.read||0;k.hearts=Array.isArray(k.hearts)?k.hearts:[];k.again=k.again&&typeof k.again==='object'&&!Array.isArray(k.again)?k.again:{};k.alien=Array.isArray(k.alien)?k.alien:[];k.sr=k.sr&&typeof k.sr==='object'&&!Array.isArray(k.sr)?k.sr:{};k.qk=k.qk&&typeof k.qk==='object'&&!Array.isArray(k.qk)?k.qk:{};k.plot=gdRead(k);chLoad(k)});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // a reader's own id: names can change and be shared, so kept story readings are filed under this
 const newRid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -1193,7 +1194,7 @@ const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // practice tracking: kind 'u' (sounds) or 'w' (words); [right, wrong]
-const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);QK.skip=false;if(L&&L.saw)L.saw.push([kind,key]);save()};
+const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);pdMark(K,kind,key,ok);QK.skip=false;if(L&&L.saw)L.saw.push([kind,key]);save()};
 // ---- spaced review across days (roadmap #68, RESEARCH 4) ----
 // Beside the right/wrong counts, each sound and word keeps k.sr['u:a'] or k.sr['w:cat'] =
 // [day it was last got right when due (0 after a miss), step, days it was got right on, last such day].
@@ -1226,9 +1227,40 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)QK.skip=tru
 // one question's clock. ask() starts it when the sound first plays; a second ask() is a replay, so nothing is noted
 const qkQ=()=>{const q={at:0,re:false,ask(){if(q.at)q.re=true;else q.at=performance.now()}};return q};
 const qkTime=q=>{const t=(performance.now()-q.at)/1000;return QK.skip||!q.at||q.re||t<.3||t>QK_MAX?0:Math.round(t*10)/10};
-const qkNote=(k,u,t)=>{if(!t)return;const m=k.qk||(k.qk={});m[u]=[...(Array.isArray(m[u])?m[u]:[]),t].slice(-QK_KEEP)}; // mark() saves it
+const qkNote=(k,u,t)=>{if(!t)return;const m=k.qk||(k.qk={});m[u]=[...(Array.isArray(m[u])?m[u]:[]),t].slice(-QK_KEEP);slowNote(k,u)}; // mark() saves it
 // average of the latest times without the slowest one, so a single daydream doesn't count; 0 = too few answers yet
 const qkAvg=(k,u)=>{const v=(k.qk||{})[u],a=Array.isArray(v)?v.filter(t=>t>0).sort((x,y)=>x-y):[];return a.length<QK_MIN?0:a.slice(0,-1).reduce((x,y)=>x+y,0)/(a.length-1)};
+// ---- worth a chat with your teacher: what the note on the grown-ups' progress page needs (roadmap #75, RESEARCH 4) ----
+// Reading words readers only: little ones on Letter sounds often take months over a sound, so no note is fair there.
+// k.pd['b'] = the last PD_KEEP days the sound was practised, as day numbers, minus when it was missed at least once that day.
+// k.slow['b'] = [day it became much slower than the reader's other sounds, last day it still was, days counted]; removed
+// as soon as it no longer is. k.chat = {d: day a grown-up hid the note, u: sounds hidden}. All of it stays in the save.
+const PD_KEEP=40,CH={window:70,span:28,days:8,weeks:4,miss:.5,slowSpan:21,slowDays:4,slowBy:1.5,others:4,quiet:28};
+function pdMark(k,kind,u,ok){
+  if(kind!=='u'||k.track!=='sprouts')return;
+  const m=k.pd,a=m[u]||(m[u]=[]),t=srToday(),z=a.length-1;
+  if(z>=0&&Math.abs(a[z])===t){if(!ok)a[z]=-t}else{a.push(ok?t:-t);if(a.length>PD_KEEP)a.shift()}
+}
+// slow, and much slower than the middle one of the reader's other known sounds. Comparing a child with themselves means
+// a slow tablet or a child who takes their time over everything is not picked out.
+function slowVsRest(k,u){
+  const a=qkAvg(k,u);if(a<QK_SLOW)return false;
+  const o=Object.keys(k.qk).filter(x=>x!==u&&pgSecure(k.st.u[x])).map(x=>qkAvg(k,x)).filter(x=>x>0).sort((x,y)=>x-y);
+  return o.length>=CH.others&&a>=CH.slowBy*o[Math.floor(o.length/2)];
+}
+function slowNote(k,u){
+  if(k.track!=='sprouts')return;
+  if(!slowVsRest(k,u)){delete k.slow[u];return}
+  const t=srToday(),v=k.slow[u];
+  if(!v)k.slow[u]=[t,t,1];else if(v[1]<t){v[1]=t;v[2]++}
+}
+// fill in or repair these three on load (older saves have none of them). A function, so the load above can use it
+function chLoad(k){
+  const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},nums=a=>Array.isArray(a)&&a.every(Number.isFinite);
+  k.pd=o(k.pd);for(const u in k.pd)if(!nums(k.pd[u]))delete k.pd[u];
+  k.slow=o(k.slow);for(const u in k.slow)if(!nums(k.slow[u])||k.slow[u].length!==3)delete k.slow[u];
+  k.chat=k.chat&&Number.isFinite(k.chat.d)&&Array.isArray(k.chat.u)?k.chat:null;
+}
 const recent=[];
 // weighted pick: missed items come back more often, mastered ones less, newest level a little more, no quick repeats
 function wpick(arr,kind,keyf,lvf){
@@ -1801,7 +1833,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{},plot:[]});
+const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{},plot:[],pd:{},slow:{},chat:null});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -2071,6 +2103,45 @@ function pgQuick(k,d){
     ${q.length||s.length?`${row('Comes quickly',q)}${row('Still slow',s)}${rest?`<p class="stats">${rest} other known sound${rest===1?' is':'s are'} in between, or need${rest===1?'s':''} a few more answers.</p>`:''}`:`<p>${d.known.length?`Nothing stands out yet. It takes at least ${QK_MIN} answers to a sound to tell.`:'This fills in once some sounds are known.'}</p>`}
     ${s.length?`<p class="bkmsg"><b>For ${s.length===1?'the slow sound':'slow sounds'}:</b> put ${s.length===1?'it on a card and mix it in':s.length===2?'them on cards':'two or three of them on cards'} with a few quick ones. Turn the cards over one at a time and let ${nm} say each sound. If they get stuck on one, say it for them and move on. A minute a day is plenty, with no clock and no racing.${sp?'':' Taking time to think is normal at this age.'}</p>`:''}
     <p class="stats">When sounds come easily, ${sp?'there is more attention left for blending and for what the words mean':'blending them into words is easier later'}. The app quietly notes how long a right answer takes in ${sp?'Sound hunt and Say it first':'I spy a sound'}, tapping included: about ${QK_FAST} seconds or less is quick, ${QK_SLOW} or more is slow. ${nm} never sees a timer or a score. It is a rough guide, not a test: a tired or chatty day slows anyone down.</p>`}
+// Worth a chat with your teacher (roadmap #75): the sounds, if any, that have stayed hard or slow for weeks.
+// Hard: practised on CH.days or more days, in CH.weeks or more different weeks, over at least CH.span days, missed on half
+// of those days or more and on 2 of the last 4, and not a sound the page says they know. Slow: known, but much slower than
+// their other sounds for CH.slowSpan days or more. Only practice from the last CH.window days counts, and only while the
+// child is still playing (something in the last CH.quiet days).
+function chFind(k,d){
+  const t=srToday(),out=[];if(k.track!=='sprouts')return out;
+  for(const u of d.all){
+    const a=(k.pd[u]||[]).filter(x=>Math.abs(x)<=t&&t-Math.abs(x)<=CH.window),days=a.map(Math.abs),n=a.length,miss=a.filter(x=>x<0).length,last=days[n-1];
+    if(n>=CH.days&&d.state(u)!=='ok'&&t-last<=CH.quiet&&last-days[0]>=CH.span&&new Set(days.map(x=>Math.floor((x-days[0])/7))).size>=CH.weeks
+      &&miss>=n*CH.miss&&a.slice(-4).filter(x=>x<0).length>=2){out.push({u,kind:'hard',n,miss,weeks:Math.round((last-days[0])/7)});continue}
+    const s=k.slow[u];
+    if(s&&d.state(u)==='ok'&&s[1]<=t&&t-s[1]<=CH.quiet&&s[1]-s[0]>=CH.slowSpan&&s[2]>=CH.slowDays&&slowVsRest(k,u))out.push({u,kind:'slow',weeks:Math.round((s[1]-s[0])/7)});
+  }
+  return out;
+}
+// a hidden note stays hidden for those sounds; another sound can bring it back, but not within CH.quiet days
+const chShow=(k,d)=>{const c=k.chat;return c&&Math.abs(srToday()-c.d)<CH.quiet?[]:chFind(k,d).filter(x=>!c||!c.u.includes(x.u))};
+function pgChat(k,d){
+  const f=chShow(k,d),nm=esc(k.name);if(!f.length)return'';
+  const top=f.slice(0,3),more=f.length-top.length,one=f.length===1,snd=top.map(x=>`<b>${esc(show(x.u))}</b>`),names=snd.length>1&&!more?snd.slice(0,-1).join(', ')+' and '+snd[snd.length-1]:snd.join(', ');
+  const hard=f.some(x=>x.kind==='hard'),how=!hard?'slow to come':f.every(x=>x.kind==='hard')?'hard':'hard or slow';
+  const li=x=>x.kind==='hard'?`${pgSound(k,x.u)}: practised on ${x.n} days over the last ${x.weeks} weeks, and missed on ${x.miss} of them.`
+    :`${pgSound(k,x.u)}: ${nm} knows it, but for about ${x.weeks} weeks it has taken much longer to come than ${nm}'s other sounds.`;
+  return`<section class="pgchat" id="pgchat" aria-labelledby="pgcht"><h3 id="pgcht">Worth a chat with your teacher <small>only grown-ups see this</small></h3>
+    <p>${one?'One sound has':'A few sounds have'} stayed ${how} for ${nm}, even with plenty of practice:</p>
+    <ul>${top.map(x=>`<li>${li(x)}</li>`).join('')}${more?`<li>and ${more} more.</li>`:''}</ul>
+    <p>Many children get stuck on a sound for a while and then get past it. This note is not a test result, and an app can't tell you the reason. A teacher can listen to ${nm} read and see more.</p>
+    <p><b>You could ask:</b> “At home ${names} ${top.length+more===1?'is':'are'} still ${how} for ${nm}. Do you see that too? What can we do at home to help?” The <b>Print on one page</b> button below makes a page to take along.</p>
+    <p><b>Does anyone in the close family find reading or spelling hard, or did they as a child?</b> It can run in families, so tell the teacher if so. You don't need to write it down here.</p>
+    <p class="stats">No teacher yet? Your local school or your child's doctor can tell you who to ask. This note stays on this tablet and is not sent to anyone.</p>
+    <div class="row"><button id="pgchx">Hide this note</button></div></section>`}
+function pgChatWire(k){
+  const b=document.getElementById('pgchx');if(!b)return;
+  b.onclick=()=>{const box=document.getElementById('pgchat'),old=k.chat,d=pgData(k);
+    k.chat={d:srToday(),u:[...new Set([...(old?old.u:[]),...chShow(k,d).map(x=>x.u)])]};save();
+    box.innerHTML='<div class="row"><p class="stats" role="status">Note hidden.</p><button id="pgchu">Undo</button></div>';
+    const un=document.getElementById('pgchu');un.focus();
+    un.onclick=()=>{k.chat=old;save();box.outerHTML=pgChat(k,d);pgChatWire(k);const x=document.getElementById('pgchx');if(x)x.focus()}}}
 // story books and learn-about books are counted apart on the progress page
 const NTALES=()=>STORIES.filter(s=>!s.fact).length,NFACTS=()=>STORIES.filter(s=>s.fact).length;
 const pgBooks=(k,list)=>`<ul class="pgst">${list.map(s=>{const n=(k.again||{})[storyKey(s)];return`<li>${s.c||''} ${esc(s.t)}${n&&n[0]?` <span class="stats">(again ${n[0]}×)</span>`:''}</li>`}).join('')}</ul>`;
@@ -2124,6 +2195,7 @@ function pgScreen(i){
     <ol class="pgnext">${next.map(x=>`<li>${x}</li>`).join('')}</ol>
     <p class="stats">A few minutes away from the screen helps: in the car, at bath time, or with a book at bedtime.</p>
     <p class="bkmsg">${pgMoveOn(k,d)}</p>
+    ${pgChat(k,d)}
     <div class="pgnums">
       <div><b>${d.known.length}<small style="font-size:calc(18px*var(--ts))"> of ${d.all.length}</small></b>sounds known</div>
       <div><b>${d.trk.filter(u=>d.all.includes(u)).length}</b>still tricky</div>
@@ -2151,7 +2223,7 @@ function pgScreen(i){
     <div class="row"><button class="go" id="pgdone">Done</button><button id="pgpr">🖨️ Print on one page</button></div><p class="stats" id="prnote" role="status"></p>
   </div></div>`;
   const back=()=>home(i);
-  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;document.getElementById('pgpr').onclick=()=>prGo(prReport(k));rdWireProgress(k);
+  document.getElementById('bk').onclick=back;document.getElementById('pgdone').onclick=back;document.getElementById('pgpr').onclick=()=>prGo(prReport(k));rdWireProgress(k);pgChatWire(k);
 }
 /* == end progress == */
 
