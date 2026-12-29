@@ -41,6 +41,8 @@ BITRATE = '40k'      # mono mp3, 24 kHz
 FIX = {
     # beats said one at a time in "Clap the beats" (written for the tablet voice: ap|pull, peet|sa)
     'ap': 'ˈæp', 'mun': 'mˈʌn', 'peet': 'pˈit', 'sa': 'sˈʌ', 'tul': 'tˈʌl', 'kang': 'kˈæŋ', 'guh': 'ɡˈʌ', 'ock': 'ˈɑk',
+    # names in The jet in the box and The red wig
+    'kim': 'kˈɪm', 'viv': 'vˈɪv',
     # names and sounds in the listen-and-learn stories
     'omar': 'ˈOmɑɹ', "omar's": 'ˈOmɑɹz', 'bea': 'bˈi', 'hoo': 'hˈu',
 }
@@ -226,10 +228,10 @@ def main():
         k = Kokoro(str(MODEL / 'kokoro-v1.0.onnx'), str(MODEL / 'voices-v1.0.bin'))
         for i, (h, t) in enumerate(todo):
             ph = line_phonemes(t, words)
+            if UNKNOWN:  # before the clip is written, or the next run would keep it with the word missing
+                sys.exit(f'No phonemes for {sorted(UNKNOWN)} in {t!r}: add them to FIX')
             a, sr = k.create(ph, voice=VOICE, speed=SPEED, is_phonemes=True)
             encode(trim(a, sr), sr, OUT / f'{h}.mp3')
-            if UNKNOWN:
-                sys.exit(f'No phonemes for {sorted(UNKNOWN)} in {t!r}: add them to FIX')
             if i % 100 == 0:
                 print(f'  {i}/{len(todo)} {t!r} -> {ph}')
     for h in have - set(want):

@@ -1365,7 +1365,7 @@ const ready=()=>{const b=document.getElementById('nx');if(b){b.classList.add('re
 // 'which' (Which picture?, roadmap #69) took one of the three blend turns, so the lesson keeps its length: its sentence is
 // blending practice too.
 // 'heart' comes just before reading, so a new heart word is met right before the text that needs it
-const PLAN={sprouts:[['warm',3],['blend',3],['build',1],['spell',2],['chain',1],['heart',1],['read',2]],stories:[['warm',3],['blend',2],['build',1],['spell',1],['chain',1],['heart',1],['which',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
+const PLAN={sprouts:[['warm',3],['blend',3],['build',1],['spell',2],['chain',1],['heart',1],['read',1],['story',1]],stories:[['warm',3],['blend',2],['build',1],['spell',1],['chain',1],['heart',1],['which',1],['story',1]],seedlings:[['beats',1],['rhyme',1],['abc',1],['cards',1],['spy',3]]}; // listening games first: easiest to hardest (RESEARCH 3); then letter names and sounds (RESEARCH 3, letter names)
 function startLesson(){
   // two new heart words at most per lesson, one per step (RESEARCH 2.6)
   const plan=PLAN[K.track==='sprouts'&&K.level>=2?'stories':K.track].map(x=>x[0]==='heart'?['heart',Math.min(2,Math.max(1,newHearts().length))]:x.slice());
@@ -2208,7 +2208,7 @@ function pgScreen(i){
     <div class="pgkey"><span><span class="pgs ok">a<i>✓</i></span> knows it</span><span><span class="pgs tk">a<i>!</i></span> still tricky</span><span><span class="pgs try">a</span> practising</span><span><span class="pgs no">a</span> not tried yet</span></div>
     ${d.lv.map(([l,us])=>`<div class="pglv"><span class="lab2">Level ${l}</span>${us.map(chip).join('')}</div>`).join('')}
     ${sp?`<h3>Stories finished <small>${d.tales.length} of ${NTALES()}${ag?`, books read again ${ag}×`:''}</small></h3>
-    ${d.tales.length?pgBooks(k,d.tales):`<p class="stats">No stories finished yet.${k.level<2?' Stories start at level 2.':''}</p>`}
+    ${d.tales.length?pgBooks(k,d.tales):`<p class="stats">No stories finished yet.</p>`}
     <h3>Learn-about books finished <small>${d.facts.length} of ${NFACTS()}</small></h3>
     ${d.facts.length?pgBooks(k,d.facts):`<p class="stats">No learn-about books finished yet. They are true-fact books about animals, weather and the body, from level ${Math.min(...STORIES.filter(s=>s.fact).map(s=>s.l))}.</p>`}
     ${+k.chains?`<p class="stats">🔗 Word chains finished (change a sound): <b>${+k.chains}</b></p>`:''}
@@ -2329,7 +2329,7 @@ function prScreen(i){
     <h3>Fold-up books</h3>
     ${books.length?`<p class="stats">Every page has an empty box for ${nm} to draw the picture after reading it. Print on one side of the paper (the pages lie sideways in the print preview, which is right). Fold each sheet on the dotted line with the print outside, stack them in page order and staple the open edges.</p>
     <div class="menu">${books.map(([s,j])=>`<button class="act" data-pb="${j}"><span class="ic" aria-hidden="true">${s.c}</span>${esc(s.t)}<small>${s.fact?'learn-about · ':''}level ${s.l} · ${prSheets(prBookSheets(s))}</small></button>`).join('')}</div>`
-    :`<p class="stats">${sp?`Books open at level 2, when ${nm} knows enough sounds to read them.`:`Books come with Reading words, once ${nm} is blending sounds into words. For now, the letter cards below are the best thing to print.`}</p>`}
+    :`<p class="stats">Books come with Reading words, once ${nm} is blending sounds into words. For now, the letter cards above are the best thing to print.</p>`}
     <div class="row" style="margin-top:10px"><button class="go" id="prdone">Done</button></div>
   </div></div>`;
   prFonts();
@@ -2347,12 +2347,12 @@ function menu(){
   leave();L=null;
   const sp=K.track==='sprouts';
   const acts=sp
-   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],...(K.level>=2?[['which','🖼️','Which picture?','Read it, then find it']]:[]),['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',K.level>=2?`${STORIES.filter(s=>s.l<=K.level).length} to read`:'Listen now, read at level 2']]
+   ?[['keys','⌨️','Sound keyboard','Hold, team up, make words'],['blend','🐞','Slide to blend','Slide the ladybug'],['build','🧩','Build a word','Find the sounds'],['spell','✏️','Say it, spell it','Hear it, then spell it'],['chain','🔗','Change a sound','cat ➜ hat ➜ hot'],['read','📖','Read a sentence','Read it yourself'],...(K.level>=2?[['which','🖼️','Which picture?','Read it, then find it']]:[]),['heart','❤️','Heart words','Tricky words'],['warm','👂','Sound hunt','Find the sound'],['review','🗓️','Say it first',(n=>n?`${n} to review today`:'Say it, then hear it')(srDueList(K).u.length+srDueList(K).w.length)],...(K.level>=10?[['ends','🦘','What does the ending say?','dogs, jumped, landed']]:K.level>=5?[['ends','🐕','What does s say?','cats, dogs']]:[]),['shelf','📚','Books',`${STORIES.filter(s=>s.l<=K.level).length} to read`]]
    :[['rhyme','👍','Does it rhyme?','Listen to two words'],['beats','👏','Clap the beats','Tap for each beat'],['keys','⌨️','Sound keyboard','Press and hold'],['abc','🎵','ABC','Letter names'],['cards','🔤','Letter sounds','Tap to hear'],['spy','👀','I spy a sound','Which one starts with…'],['listen','🎧','Listen and learn','I read, you listen']];
   acts.push(['garden','🌷','My garden',gdLeft(K)?toPlant(gdLeft(K)):'See your flowers'],['pop','🎈','Pop the balloons','Pop one, hear its sound'],['trace','✍️','Trace a letter','Follow the arrows']); // == trace ==
   app.innerHTML=`${top(esc(K.name)+"'s garden")}
   <div class="stage">
-    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?(K.level>=2?'Sounds, blending, building and a story':'Sounds, blending, building and reading'):'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
+    <button class="lesson" id="ls"><span class="ic">🌻</span><span>Today's lesson<small>${sp?'Sounds, blending, building and a story':'Rhymes, beats, the ABC, sounds and I spy'} · about ${sp?10:5} minutes</small></span></button>
     ${rtSwitch()}
     <p class="free">Free play</p>
     <div class="menu">${acts.map(a=>`<button class="act" data-a="${a[0]}"><span class="ic">${a[1]}</span>${a[2]}<small>${a[3]}</small></button>`).join('')}</div>
@@ -3035,6 +3035,14 @@ function endsTeach(){
 // talk about after it (story talk, RESEARCH 5). Both are spoken to the child, not read by them, so they are not
 // held to the level rule.
 const STORIES=[
+ // level 1: s a t p i n m d g o c and the heart word a. The first books, opened by ROADMAP #76.
+ {t:'Sam on a mat',c:'👦',pages:[['sam sat on a mat','👦🟫'],['a cat got on it','🐈'],['a dog got on it','🐕'],['a pig got on it','🐖'],['sam can not sit on it','👦❓'],['sam can nap on a pig','😴🐖']],
+  q:['What did Sam nap on?',['🐖','a pig'],['🛏️','a bed']],
+  talk:["Why do you think Sam could not sit on the mat?", "Where do you like to have a nap?"]},
+ {t:'Dot can dig',c:'🐶',pages:[['dot can dig','🐶🕳️'],['dot got a pin','🐶📌'],['dot got a tin can','🐶🥫'],['dot got a cap','🐶🧢'],['tim got a mop','👦🧹'],['dot got a nap','🐶😴']],
+  q:['What did Dot dig up?',['🧢','a cap'],['🍌','a banana']],
+  talk:["Why do you think Tim got a mop?", "If you dug a big hole, what would you like to find?"]},
+ // level 2
  {t:'The red hen',c:'🐔',pages:[['meg has a red hen','👧🐔'],['the hen sat in the sun','🐔☀️'],['a big dog ran up','🐕💨'],['the hen hid in a log','🐔🪵'],['the dog did not get the hen','🐕❓']],
   q:['Where did the hen hide?',['🪵','in a log'],['🛏️','in a bed']],
   talk:["Why do you think the hen hid in the log?", "What do you think the hen did when the dog went away?"]},
@@ -3056,6 +3064,25 @@ const STORIES=[
  {t:'A chick on the dish',id:'The king and the chick',c:'🤴',pages:[['the king has a dish of fish','🤴🐟'],['a chick sat on the dish','🐤🍽️'],['the chick got a bit of fish','🐤🐟'],['the king is not mad','🤴🙂'],['the king has fish with the chick','🤴🐤🐟']],
   q:['What did the chick eat?',['🐟','fish'],['🍕','pizza']],
   talk:["Why do you think the king was not cross with the chick?", "Would you share your food with a little chick? Why?"]},
+ // more books for levels 2 to 4 (ROADMAP #76)
+ {t:'The cub in the fog',c:'🐻',pages:[['the cub is in the fog','🐻🌫️'],['the cub can not get to mum','🐻❓'],['the cub sat on a log','🐻🪵'],['the sun got up','🌅'],['the sun got hot','☀️'],['the cub ran to mum','🐻💨'],['the cub got a big hug','🐻🤗']],
+  q:['What did the cub sit on?',['🪵','a log'],['🛏️','a bed']],
+  talk:["How do you think the cub felt in the fog?", "What do you do if you can't see your grown-up?"]},
+ {t:'The big bun',c:'🐀',pages:[['a rat has a big bun','🐀🍞'],['the bun can not fit in the hut','🍞🛖'],['a hen bit the bun','🐔🍞'],['a bug bit the bun','🐛🍞'],['the rat bit the bun','🐀🍞'],['the bun can fit in the hut','🛖🍞']],
+  q:['What did the rat have?',['🍞','a bun'],['🥕','a carrot']],
+  talk:["Why could the bun fit in the hut at the end?", "If you had a very big bun, who would you share it with?"]},
+ {t:'The jet in the box',c:'📦',pages:[['kim has a big box','👧📦'],['the box is a jet','📦✈️'],['a cat got in the jet','🐈✈️'],['the jet can zip up to the sun','✈️☀️'],['mum has a jam bun','👩🍞'],['kim ran to get the bun','👧💨'],['the cat has a nap in the box','🐈😴📦']],
+  q:['Who got in the jet with Kim?',['🐈','a cat'],['🐕','a dog']],
+  talk:["Did the box really go up to the sun? What makes you think so?", "If you had a big box, what would you make it into?"]},
+ {t:'The red wig',c:'👩‍🦰',pages:[['viv has a red wig','👩‍🦰'],['viv ran to get the bus','👩‍🦰🚌'],['the wig is in the wet mud','🟤💧'],['a hen sat in the wig','🐔'],['the hen has a nap in it','🐔😴'],['viv let the hen get the wig','👩🐔'],['viv has a big hat','👩👒']],
+  q:['Who had a nap in the wig?',['🐔','a hen'],['🐖','a pig']],
+  talk:["Why do you think Viv let the hen have the wig?", "If you had a wig, what would it look like?"]},
+ {t:'The moth in the shed',c:'🛖',pages:[['a moth has a nap in the shed','🦋😴'],['dad is in the shed','👨🛖'],['bang bang bang','🔨💥'],['the moth can not nap','🦋😣'],['the moth sat on top of dad','🦋👨'],['hush hush dad','🤫'],['then the moth had a long nap','🦋😴']],
+  q:['Where did the moth sit?',['👨','on top of Dad'],['🪨','on a rock']],
+  talk:["Why did the moth want Dad to hush?", "What helps you to go to sleep?"]},
+ {t:'Josh in the bath',c:'🛁',pages:[['josh is in the bath','👦🛁'],['josh can sing a song','👦🎵'],['a duck got in with josh','🦆🛁'],['a yak got in with a fish','🐃🐟'],['the rug got wet','💦'],['mum is back with a mop','👩🧹'],['then the yak had to mop the rug','🐃🧹']],
+  q:['Who had to mop the rug?',['🐃','the yak'],['🦆','the duck']],
+  talk:["How do you think the rug got wet?", "What song would you sing in the bath?"]},
  // level 5: adjacent consonants, ff ll ss, and, plural -s. The ship story brings back the lines that
  // were simplified on 2026-12-17 because level 4 could not use them.
  {t:'Fluff and the crab',c:'🦀',pages:[['fluff is a cat','🐈'],['fluff can sniff a big crab','🐈🦀'],['the crab nips fluff','🦀🐈'],['fluff can jump up on the bed','🐈🛏️'],['fluff is cross with the crab','🐈😾'],['she will not sniff a crab','🐈🙅']],
@@ -3134,7 +3161,8 @@ const STORIES=[
  {t:'The wind',fact:'weather',c:'🌬️',pages:[['the wind can bend the grass','🌬️🌾'],['the wind can lift a hat off','🌬️🎩'],['the wind can help a ship go','🌬️⛵'],['a big wind can snap a twig','🌬️🌿'],['i can not spot the wind','👀❓'],['but i can spot the grass bend','👀🌾']],
   q:['What can a big wind snap?',['🌿','a twig'],['🪨','a rock']],
   talk:["If we can't see the wind, how do we know it is there?", "What do you like to do on a windy day?"]}
-].map(s=>({...s,l:Math.max(2,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}));
+].map(s=>({...s,l:Math.max(1,...s.pages.map(p=>Math.max(...p[0].split(' ').map(wordLevel))))}))
+ .sort((a,b)=>!!a.fact-!!b.fact||a.l-b.l); // easiest first on the shelf, learn-about books after the stories
 // id keeps the old title for stories that were renamed, so saved re-read counts carry over
 const storyKey=s=>'story:'+(s.id||s.t);
 const storiesFor=()=>STORIES.filter(s=>s.l<=K.level);
@@ -3149,7 +3177,6 @@ function shelf(){
   app.innerHTML=`${top('Books')}
   <div class="stage">
     <button class="lsgo" id="lsgo"><span class="ic" aria-hidden="true">🎧</span><span>Listen and learn<small>Stories I read to you. Bigger words, just for listening.</small></span></button>
-    ${lv<2?`<p class="say">🔒 Books unlock at level 2</p><p class="hint">Keep blending words to grow your garden. Books open soon!</p>`:''}
     <h2 class="shelfh">📖 Story books<button class="jump" id="jf">🔎 Learn-about books ↓</button></h2>
     <div class="menu">${row(false)}</div>
     <h2 class="shelfh" id="facts">🔎 Learn-about books</h2>
