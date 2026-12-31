@@ -2,7 +2,7 @@
 
 This file is the authority for teaching decisions in Sound Garden. Every lesson, level and feature should trace back to a principle here. When a principle changes or a new one is added, cite the source and note the date.
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-31
 
 ## 1. The big picture
 
@@ -55,6 +55,8 @@ What this means for the app:
 6. **Tricky (irregular) words** such as *the, to, was, said* are taught explicitly: sound out the regular parts and mark the "heart" part that must be learned by heart (Kilpatrick's heart word approach, based on orthographic mapping). Introduce only a few at a time and only when the stories need them.
 
    *How Sound Garden does it.* Most common irregular words have only one or two letters that don't follow the expected sounds, so the child decodes the rest and learns just those letters "by heart" (UFLI Foundations). A word can be **permanently** irregular (the spelling is unique to it or a very few words, like the *e* in *the* or *o* in *of*) or **temporarily** irregular (the child has not yet been taught that sound, like *th* before level 4). The app marks both with a heart, and a temporary heart disappears once the sound is taught. The routine follows UFLI: say the word, sound out the regular parts, point out the heart part, then practise recognising it. Farrell, Hunter and Osenga (Reading Rockets) fold "2 or 3" irregular words into a phonics lesson and check them by having the child find the word in a list and in text; Sound Garden introduces at most two per lesson, just before the first sentence or story that needs them, and reviews missed ones more often. UFLI notes many children remember an irregular word after 1–4 exposures, while a struggling reader may need 20 or more, which is why heart words keep coming back in review.
+
+   *Correcting a wrong pronunciation (added 2026-12-31).* In one school, 5- to 7-year-olds who spent four weeks correcting a puppet's mispronounced irregular words read the taught words much better than classmates who had usual teaching (d about 0.9). Gains on untaught words were small, and there were none on a wider test of irregular words (Dyson et al., 2017). It is a way to practise heart words, not a general boost.
 7. **Daily, short, fast-paced sessions** with lots of practice and review. About 10–20 minutes for young children.
 
 ## 3. Phonemic awareness
@@ -62,6 +64,8 @@ What this means for the app:
 Phonemic awareness means hearing and playing with the separate sounds in spoken words. The National Reading Panel found it has the most effect when it is taught **with letters** and focuses on one or two skills (blending and segmenting) rather than many. Short sessions work best; the panel's effective programmes used under 20 hours in total.
 
 Order of difficulty, roughly: rhyme and syllables (pre-K) → first sound → blending sounds → segmenting sounds → changing sounds (cat → hat → hot).
+
+*Blending by ear (added 2026-12-31).* Letters and Sounds Phase One (Aspect 7) has adults model oral blending ("c-oa-t, coat!") before children meet letters, through games such as a toy that speaks only in separate sounds. It uses one-syllable words and avoids clusters like *sp*. Children don't have to master it before starting letters.
 
 For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy" and letter-sound cards with pictures are appropriate. Formal decoding can wait until the child knows a few letter-sounds and can hear first sounds.
 
@@ -82,7 +86,8 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 
 - **Spaced and retrieval practice** (Dunlosky et al., 2013; Cepeda et al., 2006): spreading practice over days and making the child *recall* (not just look at) a sound or word is more effective than cramming. The app's weighted review (missed items return more often) applies this.
 - **Cumulative review.** Each lesson mixes new items with older ones, so earlier sounds are not forgotten.
-- **Mastery before moving on.** Move to the next set of sounds when the current set is mostly accurate, not just after a fixed amount of time.
+- **Mastery before moving on.** Move to the next set of sounds when the current set is mostly accurate, not just after a fixed amount of time. England's school inspectors describe the same thing: each step builds on the last, and schools find and fill precise gaps (Ofsted, 2023). *Not yet in the app:* levels still open after a number of flowers, about one lesson's worth (see ROADMAP, "New levels open when the sounds are known").
+- **Varied practice words (added 2026-12-31).** In a three-month study, 224 first graders learned the same phonics rules from either similar words (*maid, mad, paid*) or more varied ones (*bait, sad, hair*). The varied group learned more and did better on new words, the lowest performers included (Apfelbaum, Hazeltine & McMurray, 2013). So a level needs a good spread of words, not a few repeated ones.
 - **Placement.** Start each child at the first set of sounds they don't yet know securely. Structured programmes place children by testing set by set and stopping once the child starts missing (UFLI Foundations Assessment, 2025). A short, well-chosen sample of letters gives a reliable estimate of what a child knows (Tortorelli, Bowles & Skibbe, 2017), so a placement check can stay a few minutes long. A grown-up makes the final call.
 - **Checking real decoding.** Made-up words (pseudowords) give a purer look at decoding, because a child can't have memorised them (Shanahan, *Which should we use, nonsense word tests or word ID tests?*). England's Year 1 phonics screening check mixes real words with pseudowords, shows each pseudoword with a picture of an imaginary creature so the child doesn't try to turn it into a real word, puts simpler patterns first, and has had an expected standard of 32 of 40 (DfE, *Structure and content of the check*; Oxford Owl). Shanahan's cautions: use only patterns already taught, tell the child the words aren't real, don't time it, and don't drill the test words.
   - *How the app does it ("Alien words"):* a grown-up starts it from the Grown-ups card, never from a lesson. 10 or 20 made-up alien names, about half from the reader's newest level and the rest from earlier levels, easier levels first. Every word uses only sounds and patterns taught at its level, isn't a real word and doesn't sound like one; `soundgardenCheck()` checks the level and that the app never uses the word as a real word. The grown-up taps "Read it" or "Not yet"; a missed word is sounded out straight away (immediate feedback, below). No timer and no score for the child. 80% or more is read as "sounding out well at this level", echoing the screening check's 32 of 40. Results are saved per reader and shown on the grown-ups' progress page.
@@ -127,7 +132,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 |---|---|---|---|
 | Pre-reader | 2–4 | Listening, rhyme, syllables, first sounds, letter-sound cards | Seedlings track |
 | Early alphabetic | 4–6 | Single letter-sounds, blending CVC words, first decodable sentences | Sprouts levels 1–3 |
-| Digraphs | 5–6 | sh ch th ng ck, qu, first tricky words | Sprouts level 4 |
+| Digraphs | 5–6 | sh ch th ng ck, qu, first tricky words | Sprouts level 4 (qu not yet, only on the sound keyboard) |
 | Adjacent consonants | 5–6 | CVCC and CCVC (frog, milk, stamp) | Sprouts level 5 |
 | Vowel teams | 5–7 | ai ee igh oa oo ar or ur ow oi er | Sprouts level 6 (ai ee igh oa oo) and level 7 (ar or ur ow oi er) |
 | Alternative spellings | 6–7 | a-e, i-e, ay, ea, ie, ue, ew, ph... | Sprouts level 8 (split digraphs a_e i_e o_e u_e) and level 9 (ay ea ie ue ew) |
@@ -175,6 +180,12 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 **Ranked by teaching value**, other AI uses are: drafting decodable stories (high, with the check above), narration of words and stories in the same voice as the letter sounds (medium-high), illustrations to replace emoji (lower; design rule 6 still applies). AI listening to children read is not recommended.
 
 ## Sources
+
+- Apfelbaum, K. S., Hazeltine, E. & McMurray, B. (2013). Statistical learning in reading: variability in irrelevant letters helps children learn phonics skills. *Developmental Psychology*, 49(7). Read as the University of Iowa's summary (checked 2026-12-30). https://www.eurekalert.org/pub_releases/2012-11/uoi-rr110112.php
+- Dyson, H. et al. (2017). Training mispronunciation correction and word meanings improves children's ability to learn to read words. *Scientific Studies of Reading* (checked 2026-12-30). https://discovery-pp.ucl.ac.uk/id/eprint/1547580/1/Mispronunciation%20correction%2C%20Scientific%20Studies%20of%20Reading%2C%20Hannah%20Dyson%202017.pdf
+- DfES (2007). *Letters and Sounds: Phase One* (Aspect 7, oral blending and segmenting; checked 2026-12-30). https://assets.publishing.service.gov.uk/media/5a7a10cfed915d6eaf15381b/Letters_and_Sounds_-_Phase_One.pdf
+- Ofsted (2023). *Getting all pupils reading* (checked 2026-12-30). https://educationinspection.blog.gov.uk/2023/08/30/getting-all-pupils-reading/
+- University of Florida Literacy Institute. *UFLI Scope and Sequence* (checked 2026-12-30). https://ufli.education.ufl.edu/wp-content/uploads/2022/01/UFLI-Scope-and-Sequence-5-21.pdf
 
 - Leonard, L. B. et al. (2023). *Journal of Speech, Language, and Hearing Research* (spaced retrieval and word learning in children about 5 years old, with and without developmental language disorder). https://learninglab.psych.purdue.edu/downloads/2023/2023_Leonard_et_al_JSLHR.pdf
 - Nation, K., Angell, P. & Castles, A. (2007). Orthographic learning via self-teaching in children learning to read English: effects of exposure, durability and context. *Journal of Experimental Child Psychology*, 96, 71–84. https://www.neuroscience.ox.ac.uk/publications/28246
@@ -318,3 +329,4 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 - 2026-12-27: §4 now says how "My garden" and "Pick your story" give children real choices without a shop or streaks. No new sources.
 - 2026-12-28: §4 now covers noticing early signs without a label and how "Worth a chat with your teacher" works, citing Snowling & Melby-Lervåg (2016) and Reading Rockets, and the Tennessee guide (re-checked).
 - 2026-12-29: §2.5 now says that books open at level 1, with two stories made from the first eleven sounds and the heart word *a*. No new sources.
+- 2026-12-31: §2.6 now covers correcting a wrong pronunciation (Dyson et al., 2017), §3 blending by ear (Letters and Sounds Phase One) and §4 varied practice words (Apfelbaum et al., 2013) and that levels don't yet follow mastery (Ofsted, 2023). From a review of gaps in the app; these back the eight roadmap items added the same day.
