@@ -1150,8 +1150,17 @@ const SEEDS=[[1,'s','🐍','snake'],[1,'a','🍎','apple'],[1,'t','🐢','turtle
 const COLS=['#ff6b4a','#ffb703','#e85fa8','#7b6cff','#ff8c1a','#3ab7e8','#d94848'];
 const PRAISE=['Yes!','Great reading!','You did it!','Super!','Brilliant!','Well done!','Wow!','Fantastic!'];
 const TRY=['Try again.','Have another go.','Listen again.'];
-const LEVEL_UP={sprouts:14,seedlings:16}; // flowers needed per level
 const MAXL={sprouts:10,seedlings:3};
+// When the next level opens (roadmap #101, RESEARCH 4, mastery before moving on): once the reader knows most of this level's
+// sounds, LEVEL_KNOWN of them by the progress page's rule (pgKnows). Flowers alone never open a level. LEVEL_UP is only the
+// least time on a level, about one lesson's worth of flowers since it opened or a grown-up chose it, so a level set back by
+// hand stays put for a while and a reader who already knows the sounds doesn't jump several levels in one sitting.
+const LEVEL_KNOWN=.8,LEVEL_UP={sprouts:14,seedlings:16};
+const lvSounds=k=>k.track==='sprouts'?LEVELS[k.level]:SEEDS.filter(s=>s[0]===k.level).map(s=>s[1]);
+const lvLeft=k=>lvSounds(k).filter(u=>!pgKnows(k,u));
+const lvNeed=k=>Math.ceil(lvSounds(k).length*LEVEL_KNOWN);
+const lvKnown=k=>lvSounds(k).length-lvLeft(k).length>=lvNeed(k);
+const lvOpens=k=>k.level<MAXL[k.track]&&k.flowers-k.levelAt>=LEVEL_UP[k.track]&&lvKnown(k);
 
 // ================= state =================
 const KEY='soundgarden.v1';
@@ -1194,7 +1203,11 @@ const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // practice tracking: kind 'u' (sounds) or 'w' (words); [right, wrong]
-const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;srMark(K,kind,key,ok);pdMark(K,kind,key,ok);QK.skip=false;if(L&&L.saw)L.saw.push([kind,key]);save()};
+const mark=(kind,key,ok)=>{const m=K.st[kind];const v=m[key]||(m[key]=[0,0]);v[ok?0:1]++;if(kind==='u')rcMark(K,key,ok);srMark(K,kind,key,ok);pdMark(K,kind,key,ok);QK.skip=false;if(L&&L.saw)L.saw.push([kind,key]);save()};
+// k.rc['a'] = the last RC_KEEP answers to a sound, 1 right and 0 missed ('1101'), so a sound that was hard for weeks counts
+// as known once it is, instead of early misses weighing on it for good (roadmap #101; see pgKnows)
+const RC_KEEP=10,RC_OK=8;
+function rcMark(k,u,ok){const m=k.rc||(k.rc={});m[u]=((typeof m[u]==='string'?m[u]:'')+(ok?1:0)).slice(-RC_KEEP)}
 // ---- spaced review across days (roadmap #68, RESEARCH 4) ----
 // Beside the right/wrong counts, each sound and word keeps k.sr['u:a'] or k.sr['w:cat'] =
 // [day it was last got right when due (0 after a miss), step, days it was got right on, last such day].
@@ -1245,7 +1258,7 @@ function pdMark(k,kind,u,ok){
 // a slow tablet or a child who takes their time over everything is not picked out.
 function slowVsRest(k,u){
   const a=qkAvg(k,u);if(a<QK_SLOW)return false;
-  const o=Object.keys(k.qk).filter(x=>x!==u&&pgSecure(k.st.u[x])).map(x=>qkAvg(k,x)).filter(x=>x>0).sort((x,y)=>x-y);
+  const o=Object.keys(k.qk).filter(x=>x!==u&&pgKnows(k,x)).map(x=>qkAvg(k,x)).filter(x=>x>0).sort((x,y)=>x-y);
   return o.length>=CH.others&&a>=CH.slowBy*o[Math.floor(o.length/2)];
 }
 function slowNote(k,u){
@@ -1254,22 +1267,27 @@ function slowNote(k,u){
   const t=srToday(),v=k.slow[u];
   if(!v)k.slow[u]=[t,t,1];else if(v[1]<t){v[1]=t;v[2]++}
 }
-// fill in or repair these three on load (older saves have none of them). A function, so the load above can use it
+// fill in or repair these, and k.rc, on load (older saves have none of them). A function, so the load above can use it
 function chLoad(k){
   const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},nums=a=>Array.isArray(a)&&a.every(Number.isFinite);
   k.pd=o(k.pd);for(const u in k.pd)if(!nums(k.pd[u]))delete k.pd[u];
+  k.rc=o(k.rc);for(const u in k.rc)if(!/^[01]{1,10}$/.test(k.rc[u]))delete k.rc[u];
   k.slow=o(k.slow);for(const u in k.slow)if(!nums(k.slow[u])||k.slow[u].length!==3)delete k.slow[u];
   k.chat=k.chat&&Number.isFinite(k.chat.d)&&Array.isArray(k.chat.u)?k.chat:null;
 }
 const recent=[];
-// weighted pick: missed items come back more often, mastered ones less, newest level a little more, no quick repeats
+// weighted pick: missed items come back more often, mastered ones less, newest level a little more, no quick repeats.
+// This level's sounds that aren't known yet, and words with one in them, come up LV_PULL times as often, so every sound the
+// next level waits for gets its practice (roadmap #101)
+const LV_PULL=5;
 function wpick(arr,kind,keyf,lvf){
-  const m=K.st[kind]||{};let tot=0;
-  const ws=arr.map(x=>{const k=keyf(x),[r,w]=m[k]||[0,0];let v=Math.max(.25,1+w*1.5-r*.3);if(srDue(K,kind,k))v*=1.5;if(lvf&&lvf(x)===K.level&&K.level>1)v*=1.6;if(recent.includes(k))v*=.05;tot+=v;return v});
+  const m=K.st[kind]||{},left=new Set(lvLeft(K));let tot=0;
+  const pull=k=>left.size&&(kind==='u'?left.has(k):kind==='w'&&/^[a-z]+$/.test(k)&&units(k).some(u=>left.has(u)));
+  const ws=arr.map(x=>{const k=keyf(x),[r,w]=m[k]||[0,0];let v=Math.max(.25,1+w*1.5-r*.3);if(srDue(K,kind,k))v*=1.5;if(lvf&&lvf(x)===K.level&&K.level>1)v*=1.6;if(pull(k))v*=LV_PULL;if(recent.includes(k))v*=.05;tot+=v;return v});
   let t=Math.random()*tot;for(let i=0;i<arr.length;i++){t-=ws[i];if(t<=0){const k=keyf(arr[i]);recent.unshift(k);recent.length=Math.min(recent.length,3);return arr[i]}}
   return arr[arr.length-1];
 }
-const tricky=k=>Object.entries(k.st.u).filter(([,v])=>v[1]>=2&&v[1]>v[0]/2).sort((a,b)=>b[1][1]-a[1][1]).slice(0,4).map(x=>x[0]);
+const tricky=k=>Object.entries(k.st.u).filter(([u,v])=>v[1]>=2&&v[1]>v[0]/2&&!pgKnows(k,u)).sort((a,b)=>b[1][1]-a[1][1]).slice(0,4).map(x=>x[0]);
 
 // ================= drawing =================
 const flower=i=>`<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M20 62V30" stroke="#2e7d32" stroke-width="3"/><path d="M20 50c-7-7-14-4-14-4s5 9 14 6" fill="#43a047"/>${[0,72,144,216,288].map(a=>`<ellipse cx="20" cy="12" rx="6.5" ry="9" fill="${COLS[i%COLS.length]}" transform="rotate(${a} 20 21)"/>`).join('')}<circle cx="20" cy="21" r="6" fill="#ffe066" stroke="#c9a227"/></svg>`;
@@ -1308,7 +1326,7 @@ const cls=u=>u==='s-says-z'?'':u.length>1?'tm':VOW.includes(u)?'vow':'';
 const SPROUT='🌱';
 
 const app=document.getElementById('app');
-const toast=(html,ms=2200)=>{document.querySelectorAll('.toast').forEach(e=>e.remove());const t=document.createElement('div');t.className='toast pop';t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)};
+const toast=(html,ms=2200)=>{document.querySelectorAll('.toast').forEach(e=>e.remove());const t=document.createElement('div');t.className='toast pop';t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);return t};
 // Split digraphs (level 8): an arc under the word links a vowel (class sdv) to its e (class sde), as in c a k e.
 // Drawn here, not in each screen, so every screen that writes a word with spellHTML gets it. The arc goes in the
 // letters' parent and is redrawn whenever the page changes or the window is resized. It shows only once both
@@ -1346,16 +1364,16 @@ const counter=()=>`<div class="count" id="cnt" aria-label="flowers">${flower(K.f
 function grow(){
   K.flowers++;save();
   const fc=document.getElementById('fc');if(fc){fc.textContent=K.flowers;const c=document.getElementById('cnt');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
-  const need=LEVEL_UP[K.track];
-  if(K.level<MAXL[K.track]&&K.flowers-K.levelAt>=need){K.level++;K.levelAt=K.flowers;save();
+  if(lvOpens(K)){K.level++;K.levelAt=K.flowers;save();
     const newU=K.track==='sprouts'?LEVELS[K.level].filter(u=>u!=='s-says-z'):SEEDS.filter(s=>s[0]===K.level).map(s=>s[1]);
-    setTimeout(()=>{toast(`New sounds!<br>${newU.filter((u,j)=>newU.findIndex(x=>show(x)===show(u))===j).map(u=>`<span class="${cls(u)}">${show(u)}</span>`).join(' ')}${K.track==='sprouts'&&LEVEL_NOTE[K.level]?`<br><span class="hint">${typeof LEVEL_NOTE[K.level]==='function'?LEVEL_NOTE[K.level]():LEVEL_NOTE[K.level]}</span>`:''}`,4500);add('New sounds in your garden!')},1200)}
+    // newlv: stays its full time even when the next activity starts under it
+    setTimeout(()=>{toast(`New sounds!<br>${newU.filter((u,j)=>newU.findIndex(x=>show(x)===show(u))===j).map(u=>`<span class="${cls(u)}">${show(u)}</span>`).join(' ')}${K.track==='sprouts'&&LEVEL_NOTE[K.level]?`<br><span class="hint">${typeof LEVEL_NOTE[K.level]==='function'?LEVEL_NOTE[K.level]():LEVEL_NOTE[K.level]}</span>`:''}`,4500).classList.add('newlv');add('New sounds in your garden!')},1200)}
 }
 const praise=()=>pickR(PRAISE);
 const dotsBar=()=>{if(!L)return'';const tot=L.plan.reduce((a,b)=>a+b[1],0);let done=0;for(let i=0;i<L.si;i++)done+=L.plan[i][1];done+=L.k;return`<div class="dots" aria-label="lesson progress">${Array.from({length:tot},(_,i)=>`<i class="${i<done?'d':i===done?'c':''}"></i>`).join('')}</div>`};
 // part: which Read together line to show, when it isn't the lesson step's own (null for none); i: which of its lines
 const top=(title,part,i)=>`<div class="top"><button class="back" id="bk" aria-label="Back">←</button><h2 class="grow">${title}</h2>${dotsBar()}${counter()}</div>${rtStrip(part,i)}`;
-const leave=()=>{prClear();micOff();hush();silence();document.querySelectorAll('.ghost,.toast,.petal').forEach(e=>e.remove())};
+const leave=()=>{prClear();micOff();hush();silence();document.querySelectorAll('.ghost,.toast:not(.newlv),.petal').forEach(e=>e.remove())};
 const wireBack=fn=>document.getElementById('bk').onclick=()=>{leave();if(L){L=null;menu()}else fn()};
 // "Next": in a lesson it moves the lesson on, otherwise it repeats the activity
 const wireNext=again=>{const b=document.getElementById('nx');if(b)b.onclick=()=>{leave();L?advance():again()}};
@@ -1833,7 +1851,7 @@ function micPanel(i,guided){
 // and each reader's progress lives inside its own entry, so adding or removing one never touches another.
 // Names stay on this tablet: the app says a name out loud only with a voice that runs on the device.
 const FAM_MAX=8;
-const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{},plot:[],pd:{},slow:{},chat:null});
+const famNew=(name,track,level)=>({rid:newRid(),name,track,level,levelAt:0,flowers:0,teams:[],made:[],st:{u:{},w:{}},lessons:0,read:0,hearts:[],again:{},alien:[],sr:{},qk:{},plot:[],pd:{},slow:{},chat:null,rc:{}});
 const famHi=k=>!T&&(!voice||voice.localService!==false)?`Hi ${k.name}!`:'Hi!';
 const famTrack=t=>t==='sprouts'?'Reading words':'Letter sounds';
 const famLevelSounds=(t,l)=>t==='sprouts'?LEVEL_NAMES[l]:(l>1?'+ ':'')+SEEDS.filter(s=>s[0]===l).map(s=>s[1]).join(' ');
@@ -1940,7 +1958,7 @@ function famCheck(i){
     let best=0;for(let l=1;l<=FAM_TOP;l++){if(R.res.some(r=>r[2]===l)&&score(l)>=FAM_PASS)best=l;else break}
     const sug=Math.max(1,best),known=R.res.filter(r=>r[1]).map(r=>r[0]),missed=R.res.filter(r=>!r[1]).map(r=>r[0]);
     // the check counts as practice, so sounds they missed come back a little more often in lessons
-    R.res.forEach(([u,ok])=>{const v=k.st.u[u]||(k.st.u[u]=[0,0]);v[ok?0:1]++;srMark(k,'u',u,ok)});
+    R.res.forEach(([u,ok])=>{const v=k.st.u[u]||(k.st.u[u]=[0,0]);v[ok?0:1]++;rcMark(k,u,ok);srMark(k,'u',u,ok)});
     k.check={date:new Date().toISOString().slice(0,10),known,missed,suggested:sug};save();
     const few=score(1)<=1&&R.res.filter(r=>r[2]===1).length>=FAM_PER;
     app.innerHTML=`${head('Sound check: '+esc(k.name))}
@@ -1948,7 +1966,7 @@ function famCheck(i){
       <p class="say">${esc(k.name)} knew ${known.length} of ${R.res.length} sounds.</p>
       <div class="famres">${R.res.map(([u,ok])=>`<span class="${ok?'':'no'} ${cls(u)}" aria-label="${u} ${ok?'known':'not yet'}">${u}</span>`).join('')}</div>
       <div class="famkey"><span>Solid box: knew it</span><span>Dashed box: not yet</span></div>
-      <p class="stats" style="font-size:calc(18px*var(--ts))">Suggested start: <b>level ${sug}</b> (${LEVEL_NAMES[sug]}).<br>${best?`Lessons start with words made from sounds ${esc(k.name)} already knows. New sounds arrive as the garden grows.`:`Level 1 teaches the first sounds and how to blend them into words, so it's the right place to start.`}${best===FAM_TOP?` Level 5 adds words like <i>frog</i> and <i>milk</i>; you can choose it from Grown-ups once these feel easy.`:''}</p>
+      <p class="stats" style="font-size:calc(18px*var(--ts))">Suggested start: <b>level ${sug}</b> (${LEVEL_NAMES[sug]}).<br>${best?`Lessons start with words made from sounds ${esc(k.name)} already knows. New sounds open once ${esc(k.name)} knows most of the sounds at this level.`:`Level 1 teaches the first sounds and how to blend them into words, so it's the right place to start.`}${best===FAM_TOP?` Level 5 adds words like <i>frog</i> and <i>milk</i>; you can choose it from Grown-ups once these feel easy.`:''}</p>
       ${few?`<p class="stats" style="font-size:calc(18px*var(--ts))">Only a few letter sounds so far, which is normal for younger children. <b>Letter sounds</b> starts with hearing sounds and matching them to pictures.</p>`:''}
       <div class="row" style="justify-content:center"><button class="go" id="fok">Start at level ${sug}</button>${k.level!==sug?`<button id="fkeep">Keep level ${k.level}</button>`:''}${few?`<button id="fseed">Switch to Letter sounds</button>`:''}</div>
     </div></div>`;
@@ -2068,9 +2086,11 @@ function alien(i){
 // Grown-ups' progress page (roadmap #12). Opened from a reader's Grown-ups card, never from the child's screens.
 // It only reads what the app already keeps (k.st, tricky(), level, read, again, hearts, traced): no new tracking.
 // Mastery before moving on (RESEARCH 4): a sound counts as "knows it" once it has been got right at least
-// 3 times and right at least 4 times as often as missed (about 80% or better). tricky() picks "still tricky".
+// 3 times and right at least 4 times as often as missed (about 80% or better), or on 8 of the last 10 tries. tricky() picks "still tricky".
 const PG_EG={'s-says-z':'dogs','ed-t':'jumped','ed-d':'rained','ed-id':'landed',k:'kid',ck:'duck',ff:'off',ll:'hill',ss:'miss',zz:'buzz',ur:'fur','a-e':'cake','i-e':'kite','o-e':'bone','u-e-oo':'flute',ay:'day',ea:'sea',ie:'pie',ue:'blue',ew:'chew','ew-yoo':'few'};
 const pgSecure=v=>!!v&&v[0]>=3&&v[0]>=4*v[1];
+// or, for a sound with a lot of early misses, right on RC_OK of the last RC_KEEP tries (the same 80%, on recent answers)
+const pgKnows=(k,u)=>{const r=(k.rc||{})[u]||'';return pgSecure(k.st.u[u])||(r.length===RC_KEEP&&r.split('1').length-1>=RC_OK)};
 const pgMissed=v=>!!v&&v[1]>=2&&v[1]>v[0]/2; // same rule as tricky()
 // sounds taught up to the reader's level, by level, in teaching order
 const pgLevels=k=>{const o=[];for(let l=1;l<=k.level;l++)o.push([l,k.track==='sprouts'?LEVELS[l]:SEEDS.filter(s=>s[0]===l).map(s=>s[1])]);return o};
@@ -2079,7 +2099,7 @@ const pgSound=(k,u)=>`<b>${esc(show(u))}</b>${pgEg(k,u)?` (as in <i>${esc(pgEg(k
 function pgData(k){
   const st=k.st||{u:{},w:{}},U=st.u||{},W=st.w||{},trk=tricky(k),tset=new Set(trk);
   const lv=pgLevels(k),all=lv.flatMap(x=>x[1]);
-  const state=u=>tset.has(u)?'tk':pgSecure(U[u])?'ok':U[u]?'try':'no';
+  const state=u=>tset.has(u)?'tk':pgKnows(k,u)?'ok':U[u]?'try':'no';
   const known=all.filter(u=>state(u)==='ok');
   // words and heart words missed more than once (sentences and stories are left out)
   const wordsMissed=Object.entries(W).filter(([w,v])=>!w.startsWith('story:')&&!w.includes(' ')&&pgMissed(v)).sort((a,b)=>b[1][1]-a[1][1]).map(x=>x[0]);
@@ -2163,11 +2183,14 @@ function pgNext(k,d){
   for(const u of d.cur.slice().reverse()){if(out.length>=2)break;addS(u,u=>`Keep ${pgSound(k,u)} fresh: ${sp?'read a word with it in a book or on a sign':'spot it on a sign or a cereal box'}.`)}
   return out.slice(0,4);
 }
+// The next level opens on known sounds (lvOpens), so say which are left. Two that look the same, and endings, get a word
 function pgMoveOn(k,d){
-  const max=MAXL[k.track],left=Math.max(0,LEVEL_UP[k.track]-(k.flowers-k.levelAt)),fl=`${left} more flower${left===1?'':'s'}`;
-  if(k.level>=max)return`${esc(k.name)} is on the last level of ${k.track==='sprouts'?'Reading words':'Letter sounds'}. Keep practising the tricky sounds and re-reading stories.`;
-  if(d.cur.length&&d.curOk===d.cur.length&&!d.trk.length)return`Ready to move on: ${esc(k.name)} knows every level ${k.level} sound. New sounds open in ${fl}, or you can choose level ${k.level+1} now under Grown-ups.`;
-  return`${esc(k.name)} knows <b>${d.curOk} of ${d.cur.length}</b> level ${k.level} sounds. New sounds open in ${fl}. If some sounds still feel hard by then, you can set the level back under Grown-ups.`;
+  const nm=esc(k.name),next=k.level+1,left=lvLeft(k),need=lvNeed(k),more=need-d.curOk,n=d.cur.length;
+  if(k.level>=MAXL[k.track])return`${nm} is on the last level of ${k.track==='sprouts'?'Reading words':'Letter sounds'}. Keep practising the tricky sounds and re-reading stories.`;
+  const choose=`you can choose level ${next} now under Grown-ups`;
+  if(lvKnown(k))return`Nearly there: ${nm} knows <b>${d.curOk} of ${n}</b> level ${k.level} sounds, enough for level ${next}. It opens within the next lesson or two, or ${choose}.`;
+  const name=u=>`<b>${esc(show(u))}</b>${u==='s-says-z'||d.cur.some(o=>o!==u&&show(o)===show(u))?` (as in <i>${esc(pgEg(k,u))}</i>)`:''}`;
+  return`${nm} knows <b>${d.curOk} of ${n}</b> level ${k.level} sounds. Level ${next} opens when they know ${need}. ${left.length>more?`Still to go, any ${more} of these`:'Still to go'}: ${left.map(name).join(', ')}. Lessons bring these up more often. If ${nm} already knows them, ${choose}.`;
 }
 // Alien words results (roadmap #21): the last few checks, newest first, and what the newest one says
 function pgAlien(k){const a=Array.isArray(k.alien)?k.alien.slice(-5).reverse():[],nm=esc(k.name);
@@ -2219,7 +2242,7 @@ function pgScreen(i){
     ${tr||wr?`<p class="stats">Letters traced: <b>${tr}</b> · written on their own: <b>${wr}</b></p>`:''}
     ${lsProgress(k)}
     ${rdProgress(k)}
-    <p class="stats">“Knows it” means right at least 3 times and right far more often than missed. Progress stays on this tablet.</p>
+    <p class="stats">“Knows it” means right at least 3 times and right far more often than missed, or right on 8 of the last 10 tries. Progress stays on this tablet.</p>
     <div class="row"><button class="go" id="pgdone">Done</button><button id="pgpr">🖨️ Print on one page</button></div><p class="stats" id="prnote" role="status"></p>
   </div></div>`;
   const back=()=>home(i);
@@ -2281,7 +2304,7 @@ function prReport(k){
       ${prHeartWords(k).length?`<p>Heart words met: ${prHeartWords(k).map(esc).join(', ')}.</p>`:''}
       ${a?`<p>Alien words (made-up words, read by sounding out): ${+a.right} of ${+a.n} on ${alienDay(a.date)}.</p>`:''}`:''}
     ${heard.length?`<p>Stories listened to: ${titles(heard)}.</p>`:''}
-    <p class="g">“Knows it” means right at least 3 times and right far more often than missed, in the Sound Garden app (sound-garden.org). This is a record of practice, not a test.</p></div></section>`}
+    <p class="g">“Knows it” means right at least 3 times and right far more often than missed, or right on 8 of the last 10 tries, in the Sound Garden app (sound-garden.org). This is a record of practice, not a test.</p></div></section>`}
 // ---- hand a printout to the browser
 const prStandalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 const prFonts=()=>until(Promise.all(['400','700'].map(w=>document.fonts.load(`${w} 20px ${EA.font==='hand'?'"Playpen Sans"':'Andika'}`))).catch(()=>{}),1200);
@@ -3519,9 +3542,10 @@ function heart(){
 // ================= sound hunt =================
 function warm(){
   leave();
-  // single letters, plus the level 6 and 7 vowel teams and level 8 split digraphs, so each new sound gets hear-then-find practice (design rule 3)
+  // every sound taught so far, so each new one gets hear-then-find practice (design rule 3). Not x, which is two sounds, or
+  // the ending -ed, which says a sound that has its own letter
   // (the short oo of book only once a grown-up has recorded it: the voice can't say it on its own)
-  const ks=knownUnits(K).filter(u=>(u.length===1&&u!=='k'&&u!=='x')||(UNITLEVEL[u]>=6&&!isEnd(u)&&(has(u)||SND[sid(u)])));
+  const ks=knownUnits(K).filter(u=>u!=='x'&&!isEnd(u)&&(UNITLEVEL[u]<6||has(u)||SND[sid(u)]));
   const ans=wpick(ks,'u',x=>x,x=>UNITLEVEL[x]);
   // never two choices that look the same (oo in moon and oo in book) or sound the same
   const others=[];shuffle(ks).forEach(u=>{if(others.length<2&&![ans,...others].some(o=>sid(o)===sid(u)||show(o)===show(u)))others.push(u)});
@@ -3549,7 +3573,7 @@ function warm(){
 // Roadmap #68, RESEARCH 4: sounds and words come back after growing gaps of days, and the child says each one
 // before hearing it (recall, not recognition: the see-and-say direction of design rule 3). Due items come first,
 // missed ones and the most overdue at the front; if fewer than three are due, the current level's sounds (then words)
-// fill in. A grown-up or the child taps "I said it" or "Not yet"; "Not yet" is answered straight away by sounding it out.
+// fill in. One place is always for a sound of this level that isn't known yet. A grown-up or the child taps "I said it" or "Not yet"; "Not yet" is answered straight away by sounding it out.
 // Sounds whose tile looks like another's (oo in moon and book) are left to words, where the word tells them apart.
 function srSounds(k){const ks=knownUnits(k).filter(u=>!isEnd(u)&&(u.length===1||has(u)||SND[sid(u)]));return ks.filter(u=>!ks.some(o=>o!==u&&show(o)===show(u)))}
 const srWords=k=>[...new Set([...WORDS.filter(x=>x.l<=k.level).map(x=>x.w),...(k.hearts||[]).map(w=>'heart:'+w)])];
@@ -3559,9 +3583,12 @@ function srDueList(k){const by=(kind,list)=>shuffle(list.filter(x=>srDue(k,kind,
 function reviewSet(k,n=4){
   const d=srDueList(k),out=[];
   for(let i=0;out.length<n&&(i<d.u.length||i<d.w.length);i++){if(d.u[i])out.push(['u',d.u[i]]);if(out.length<n&&d.w[i])out.push(['w',d.w[i]])}
+  // one place is kept for a sound of this level that isn't known yet, however much older work is due (roadmap #101)
+  const left=lvLeft(k).filter(u=>srSounds(k).includes(u));
+  if(left.length&&!out.some(o=>o[0]==='u'&&left.includes(o[1]))){if(out.length>=n)out.pop();out.push(['u',pickR(left)])}
   const has2=(kind,x)=>out.some(o=>o[0]===kind&&o[1]===x);
   const cur=srSounds(k).filter(u=>UNITLEVEL[u]===k.level&&!has2('u',u)),curW=WORDS.filter(x=>x.l===k.level&&!has2('w',x.w)).map(x=>x.w);
-  for(const u of shuffle(cur).sort((a,b)=>srSecure(k,'u',a)-srSecure(k,'u',b))){if(out.length>=3)break;out.push(['u',u])}
+  for(const u of shuffle(cur).sort((a,b)=>pgKnows(k,a)-pgKnows(k,b)||srSecure(k,'u',a)-srSecure(k,'u',b))){if(out.length>=3)break;out.push(['u',u])}
   for(const w of shuffle(curW)){if(out.length>=3)break;out.push(['w',w])}
   return out;
 }
