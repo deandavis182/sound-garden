@@ -1067,10 +1067,21 @@ async function soundgardenSounds(){
       file_ms:r?Math.round(r.data.length/r.sr*1000):0,plays_ms:p?Math.round(p.d.length/r.sr*1000):0,trimmed:p?p.cut:'',
       no_recording:SND[k]?`says "${SND[k]}"`:'silent'}})}
 window.soundgardenSounds=soundgardenSounds;
+// Practice words: [word, picture]. An empty picture means the word is hard to draw clearly (got, big, yet): it is used
+// in Slide to blend, Say it, spell it and Say it first, and left out of Build a word, where the picture is the clue.
+// Varied words, not a few repeated ones (RESEARCH 4, "Varied practice words"): about 30 a level.
 const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pin','📌'],['dog','🐕'],['tap','🚰'],['can','🥫'],['cap','🧢'],['pot','🍲'],
+['man','👨'],['sad','😢'],['mad','😡'],['nap','😴'],['dig','⛏️'],['dot','⚫'],['tag','🏷️'],['cog','⚙️'],
+['sit',''],['sat',''],['mat',''],['top',''],['tin',''],['mop',''],['got',''],['not',''],['did',''],['pop',''],['dip',''],['nod',''],
 ['hat','🎩'],['bat','🦇'],['rat','🐀'],['sun','☀️'],['bus','🚌'],['bug','🐛'],['cup','☕'],['nut','🥜'],['hen','🐔'],['bed','🛏️'],['net','🥅'],['ten','🔟'],['leg','🦵'],['log','🪵'],['red','🔴'],['bun','🍞'],
+['hut','🛖'],['run','🏃'],['hug','🤗'],['hot','🥵'],['bag','👜'],['bin','🗑️'],
+['fan',''],['big',''],['fun',''],['hop',''],['mud',''],['get',''],['let',''],['but',''],
 ['fox','🦊'],['box','📦'],['six','6️⃣'],['van','🚐'],['web','🕸️'],['kid','🧒'],['yak','🐃'],['jam','🍓'],['zip','🤐'],
+['jet','✈️'],['win','🏆'],['zap','⚡'],['yes','✅'],['yum','😋'],['yam','🍠'],['sax','🎷'],
+['jog',''],['jug',''],['job',''],['jig',''],['wig',''],['wet',''],['wag',''],['wax',''],['mix',''],['fix',''],['kit',''],['vet',''],['yet',''],['yap',''],
 ['ship','🚢'],['fish','🐟'],['shop','🏪'],['chip','🍟'],['duck','🦆'],['sock','🧦'],['ring','💍'],['king','🤴'],['moth','🦋'],['bath','🛁'],['chick','🐤'],['rock','🪨'],['lock','🔒'],
+['sing','🎤'],['sick','🤒'],['hush','🤫'],['cash','💵'],
+['shed',''],['shut',''],['dish',''],['wish',''],['chop',''],['chin',''],['much',''],['thin',''],['path',''],['back',''],['kick',''],['neck',''],['long',''],
 // level 5: two consonant sounds side by side (CCVC, CVCC), double letters, and the ending -s, saying s (cats) or z (dogs)
 ['frog','🐸'],['crab','🦀'],['flag','🚩'],['drum','🥁'],['sled','🛷'],['swim','🏊'],['stop','🛑'],['plug','🔌'],['truck','🚚'],['brick','🧱'],['clock','🕐'],['grin','😁'],
 ['milk','🥛'],['hand','✋'],['tent','⛺'],['gift','🎁'],['ant','🐜'],['elf','🧝'],['chimp','🐒'],['camp','🏕️'],['fist','✊'],
@@ -1110,12 +1121,16 @@ const WORDS=[['cat','🐈'],['map','🗺️'],['pan','🍳'],['pig','🐖'],['pi
 ['rained','☔'],['filled','🫗'],['yelled','📣'],['boiled','🥚'],
 ['landed','🛬'],['melted','🫠'],['planted','🌱'],['painted','🖼️']].map(([w,p])=>({w,p,l:wordLevel(w)}));
 const PICS={star:'⭐',car:'🚗',fork:'🍴',corn:'🌽',bee:'🐝',tree:'🌳',moon:'🌙',boot:'👢',queen:'👸',ram:'🐏',ant:'🐜',egg:'🥚',ox:'🐂',pup:'🐶',cub:'🐻',hut:'🛖',gum:'🍬',sad:'😢',hot:'🔥',wet:'💧',big:'🐘',mum:'👩',mom:'👩',dad:'👨',bag:'👜',jet:'✈️',tub:'🛁',run:'🏃',hop:'🐇',dig:'⛏️',hug:'🤗',nap:'😴',pen:'🖊️',lid:'🫙',her:'👧',farm:'🚜',arm:'💪',horn:'📯',storm:'⛈️',feet:'🦶',sheep:'🐑',zoo:'🦁',food:'🍽️',cool:'😎',thin:'🥢',sit:'🪑',mud:'🟤',dish:'🍽️',chin:'🙂'};
-WORDS.forEach(x=>PICS[x.w]=x.p);
+WORDS.forEach(x=>{if(x.p)PICS[x.w]=x.p});
 const REAL=new Set(Object.keys(PICS).concat('at an am as in it is on up us if and but not yes get got let met set had has him his hid hit job jog jug kit lap lit lot man men mix nod nip pet pit pop rag rib rid rip rob rod rot rub rug sat sip sob top tip ton vat wax win yet zap bit fit fat fun gap gas hem hum lad lag mad mat mob mop pad pal pat peg pod sap sum tab tan tug wag wig yam tin vet tag shed shin shot shut chat chop much such rich this that then them with path back neck pick kick luck sick sing song long rung hang fern term herb bar jar far tar art cart dark hard park card sharp for torn sort port born short see free seen keep deep need week too boo mood room soon pool tooth feet teeth sleep sweet meet sail tail rail mail wait main pain high sigh right sight tight fight might toad load oak foam took good wood hood now how wow down gown brown howl growl coin join foil fur burn turn curl church burp hurt surf jerk herd perch barn harm shark start sport fort cord made came gave take make bake lane cane tape late name same like bite ride hide mine line wipe hope rode code note vote hole pole mole way say may ray lay stay gray pray eat seat heat neat beat weak speak peas lie tied clues blew brew'.split(' ')));
 const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a pin in a cap','📌🧢'],['a cat on a pig','🐈🐖'],['a cat sat on a pan','🐈🍳'],
+['a man can dig','👨⛏️'],['a dog can nap','🐕😴'],['a pig in a cap','🐖🧢'],['a man got a map','👨🗺️'],['a sad dog sat on a mat','🐕😢'],['a pig did not nap','🐖👀'],['a dog got a tin can','🐕🥫'],
 ['a hen in a bed','🐔🛏️'],['a bug on a log','🐛🪵'],['a rat in a hat','🐀🎩'],['the sun is hot','☀️🔥'],['a big red bus','🚌'],['a nut in a cup','🥜☕'],
+['the cat ran to the bed','🐈🛏️'],['the rat has a nut','🐀🥜'],['a pig had fun in the mud','🐖🟤'],['let the dog run','🐕💨'],['the man fed a hen','👨🐔'],['the bug has a red hat','🐛🎩'],
 ['a fox in a box','🦊📦'],['a big bug on a web','🐛🕸️'],['a cat in a van','🐈🚐'],['a kid has a dog','🧒🐕'],
+['the yak is in the mud','🐃🟤'],['the vet has a cat','🧑‍⚕️🐈'],['the fox ran to the box','🦊📦'],['a kid can fix the van','🧒🔧🚐'],['jam on a bun','🍓🍞'],['the red jet is big','✈️🔴'],['mix the jam in the pan','🍓🍳'],['the kid did not get wet','🧒☔'],
 ['a fish in a ship','🐟🚢'],['a duck on a rock','🦆🪨'],['the king has a ring','🤴💍'],['a chick in a sock','🐤🧦'],
+['the chick is sick','🐤🤒'],['the king can sing','🤴🎤'],['a fish in a dish','🐟🍽️'],['the duck ran to the shop','🦆🏪'],['a moth in the bath','🦋🛁'],['a lock on the shed','🔒🛖'],['a big bag of cash','👜💵'],['the cat has a long nap','🐈😴'],
 ['a frog on a log','🐸🪵'],['a crab in a net','🦀🥅'],['the hat fell off','🎩⬇️'],['a cat and a dog','🐈🐕'],['six ducks on a pond','🦆🦆'],['the truck is stuck in the mud','🚚🟤'],
 ['a tent on a hill','⛺⛰️'],['she has a red dress','👧👗'],['he can hit the drum','👦🥁'],['i can swim','🏊'],['the cat had no milk','🐈🥛'],['the bell was on the desk','🔔'],['go up the hill','⛰️'],
 ['the king and the chick munch the chips','🤴🐤🍟'],
@@ -2524,12 +2539,13 @@ function keys(){
 
 // ================= slide to blend =================
 const wordsFor=()=>WORDS.filter(x=>x.l<=K.level);
+const picWordsFor=()=>wordsFor().filter(x=>x.p); // for activities where the picture is the clue
 function blend(){
   leave();
   const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w),multi=sylUnits(w).length>1;
   app.innerHTML=`${top('Slide to blend')}
   <div class="stage">
-    <div class="pic" id="pic">${SPROUT}</div>
+    ${it.p?`<div class="pic" id="pic">${SPROUT}</div>`:''}
     <div style="display:flex;flex-direction:column;gap:18px;align-items:stretch;min-width:min(100%,560px);max-width:100%">
       <div class="word${longc(us)}">${sylHTML(w,us,(c,j)=>`<div class="lt ${cls(c)}${sdc(c)}${endc(w,j)}">${inWord(c)}</div>`,()=>'<div class="lt tm sde">e</div>',()=>'<div class="sylg" aria-hidden="true"></div>')}</div>
       <div class="track" id="trk" aria-label="Slide the ladybug to read the word">${bugSvg}<span class="arrow">➜</span></div>
@@ -2541,8 +2557,8 @@ function blend(){
   const picEl=document.getElementById('pic'),lts=[...document.querySelectorAll('.lt:not(.sde)')];
   let got=false,tries=0;
   slider(document.getElementById('trk'),lts,us,async()=>{
-    tries++;await wait(200);if(multi)await sayParts(w,lts);add(w,.8);picEl.textContent=it.p;picEl.classList.remove('pop');void picEl.offsetWidth;picEl.classList.add('pop');
-    if(!got){got=true;mark('w',w,true);K.read++;if(L)L.words++;grow();petals(picEl);setTimeout(()=>add(praise()),400);document.getElementById('hn').textContent='Now slide faster to say it fast!';ready()}
+    tries++;await wait(200);if(multi)await sayParts(w,lts);add(w,.8);if(picEl){picEl.textContent=it.p;picEl.classList.remove('pop');void picEl.offsetWidth;picEl.classList.add('pop');}
+    if(!got){got=true;mark('w',w,true);K.read++;if(L)L.words++;grow();petals(picEl||lts[0].parentElement);setTimeout(()=>add(praise()),400);document.getElementById('hn').textContent='Now slide faster to say it fast!';ready()}
   });
   document.getElementById('fast').onclick=()=>{lts.forEach(l=>l.classList.add('on'));say(w,.8);setTimeout(()=>lts.forEach(l=>l.classList.remove('on')),900)};
   if(multi)document.getElementById('parts').onclick=async()=>{ctx();hush();silence();await sayParts(w,lts);say(w,.8)};
@@ -2566,7 +2582,7 @@ async function sayParts(w,lts){const ss=sylUnits(w),said=sylSay(w);let n=0;
 // ================= build a word =================
 function build(){
   leave();
-  const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w);
+  const it=wpick(picWordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w);
   const ids=new Set(us.map(sid)),looks=new Set(us.map(show));
   const extra=shuffle(knownUnits(K).filter(u=>!ids.has(sid(u))&&!looks.has(show(u))&&!(u==='x'))).filter((u,j,a)=>a.findIndex(x=>show(x)===show(u))===j).slice(0,us.length>3?2:3);
   const tiles=shuffle([...us,...extra]);
@@ -2637,7 +2653,7 @@ function spell(){
   const it=wpick(wordsFor(),'w',x=>x.w,x=>x.l),w=it.w,us=units(w),tiles=dictTiles(us);
   app.innerHTML=`${top('Say it, spell it')}
   <div class="stage">
-    <div class="row picrow" style="align-items:center;justify-content:center;gap:20px"><div class="pic" id="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div>
+    <div class="row picrow" style="align-items:center;justify-content:center;gap:20px">${it.p?`<div class="pic" id="pic" style="font-size:clamp(64px,13vh,110px)">${it.p}</div>`:''}
       <div class="dict-help"><button id="hear" class="big">🔊 Hear it</button><button id="slow">🐢 Say it slowly</button></div></div>
     <div class="slots${longc(us)}">${slotsHTML(us,0,w)}</div>
     <p class="hint" id="hn">Listen to the word. Tap its sounds in order.</p>
