@@ -2,7 +2,7 @@
 
 This file is the authority for teaching decisions in Sound Garden. Every lesson, level and feature should trace back to a principle here. When a principle changes or a new one is added, cite the source and note the date.
 
-Last reviewed: 2026-12-31
+Last reviewed: 2027-01-01
 
 ## 1. The big picture
 
@@ -89,6 +89,7 @@ For pre-K (our "Seedlings" track): rhyme, syllable clapping, first-sound "I spy"
 - **Mastery before moving on.** Move to the next set of sounds when the current set is mostly accurate, not just after a fixed amount of time. England's school inspectors describe the same thing: each step builds on the last, and schools find and fill precise gaps (Ofsted, 2023).
   - *How the app does it (added 2026-12-31):* the next level opens once the child knows about 80% of this level's sounds, by the progress page's rule below, and has spent at least about one lesson on the level. The 80% share is our own choice of "mostly accurate", not a researched cut-off. Sounds not known yet come up more often in lessons, older sounds keep coming back in review, and the child is never told they aren't ready. A grown-up can still set any level. The rule counts letter-sounds only: it doesn't check blending, or new patterns such as two consonants side by side at level 5, so a grown-up should still listen to the child read.
 - **Varied practice words (added 2026-12-31).** In a three-month study, 224 first graders learned the same phonics rules from either similar words (*maid, mad, paid*) or more varied ones (*bait, sad, hair*). The varied group learned more and did better on new words, the lowest performers included (Apfelbaum, Hazeltine & McMurray, 2013). So a level needs a good spread of words, not a few repeated ones.
+  - *How the app does it (added 2027-01-01):* levels 1 to 4 have 30 practice words and 12 sentences each (30 and 12 are our own choice, not numbers from a study). Words that are hard to draw (*got, big, yet*) are read and spelled with no picture rather than with an unclear one, so the child has only the letters or sounds to go on (§1, no guessing from pictures).
 - **Placement.** Start each child at the first set of sounds they don't yet know securely. Structured programmes place children by testing set by set and stopping once the child starts missing (UFLI Foundations Assessment, 2025). A short, well-chosen sample of letters gives a reliable estimate of what a child knows (Tortorelli, Bowles & Skibbe, 2017), so a placement check can stay a few minutes long. A grown-up makes the final call.
 - **Checking real decoding.** Made-up words (pseudowords) give a purer look at decoding, because a child can't have memorised them (Shanahan, *Which should we use, nonsense word tests or word ID tests?*). England's Year 1 phonics screening check mixes real words with pseudowords, shows each pseudoword with a picture of an imaginary creature so the child doesn't try to turn it into a real word, puts simpler patterns first, and has had an expected standard of 32 of 40 (DfE, *Structure and content of the check*; Oxford Owl). Shanahan's cautions: use only patterns already taught, tell the child the words aren't real, don't time it, and don't drill the test words.
   - *How the app does it ("Alien words"):* a grown-up starts it from the Grown-ups card, never from a lesson. 10 or 20 made-up alien names, about half from the reader's newest level and the rest from earlier levels, easier levels first. Every word uses only sounds and patterns taught at its level, isn't a real word and doesn't sound like one; `soundgardenCheck()` checks the level and that the app never uses the word as a real word. The grown-up taps "Read it" or "Not yet"; a missed word is sounded out straight away (immediate feedback, below). No timer and no score for the child. 80% or more is read as "sounding out well at this level", echoing the screening check's 32 of 40. Results are saved per reader and shown on the grown-ups' progress page.
@@ -294,6 +295,7 @@ Sound quality is teaching quality: blending only works if each sound is pure (§
 
 ## Change log
 
+- 2027-01-01: §4 now says how many practice words and sentences levels 1 to 4 have, and that words that are hard to draw have no picture. No new sources: it applies Apfelbaum, Hazeltine & McMurray (2013), already cited.
 - 2026-12-31: §4 now says how levels open (about 80% of the level's sounds known, not flowers) and that recent answers can make a sound known. No new sources: it applies §4's "mastery before moving on".
 - 2026-12-23: §5 now covers children recording and hearing their own reading ("Read it to me"), with the limits of the evidence, citing Born & Curtis (2013) and Brown (2020).
 - 2026-12-22: §5 now says how "Which picture?" checks sentence meaning (read first, then pick between pictures that differ in one word or ending), citing the Test for Reception of Grammar and Hsu & Bishop (2014).
