@@ -886,7 +886,7 @@ const SPLIT_OF={a:'a-e',e:'e-e',i:'i-e',o:'o-e',u:'u-e'};
 const SPLITS=new Set(['a-e','e-e','i-e','o-e','u-e','u-e-oo','u-e-var']);
 const isSplit=u=>SPLITS.has(u);
 // Words that look like a split digraph but don't say the long vowel (have, give, come). Their e is a silent e that is
-// not taught, so soundgardenCheck() keeps them out (heart words can still teach them on purpose).
+// not taught, so soundgardenCheck() keeps them out, except the ones taught on purpose as heart words (have, come, some, were).
 const NOT_SPLIT=new Set('have give live love dove glove shove above come some done none one gone move prove lose whose were there where'.split(' '));
 // u_e says yoo after most letters (cube, mule) and oo after r and l (rule, flute) in both US and UK English. After t d n s z j
 // (tube, tune, dune) US speakers say oo and UK speakers yoo, so those words stay out for now ('u-e-var').
@@ -895,10 +895,10 @@ const SOFT={c:'c-soft',g:'g-soft',s:'s-z'};
 // An s at the end of a word says z after a voiced sound: a voiced consonant (dogs, beds, hills, hens) or a long vowel
 // or vowel team (trees, fries, cars, bones). After an unvoiced sound it says s (cats, socks, chips, cakes), and after a
 // single short vowel it says s in most words (bus, yes, gas, this). That is the plural and verb ending -s (RESEARCH 2.5,
-// UFLI lesson 21). Words where it says z after a short vowel (as, his) are left untaught ('s-z'); is, has and was are
-// heart words.
+// UFLI lesson 21). Words where it says z after a short vowel (as) are left untaught ('s-z'); is, has, his and was
+// are heart words.
 const S_VOICED=new Set(['b','d','g','l','ll','m','n','ng','r','v','z','zz']);
-const S_SAYS_Z_SHORT=new Set(['as','his']);
+const S_SAYS_Z_SHORT=new Set(['as']);
 function sUnits(w,u){const n=u.length;if(n<2||u[n-1]!=='s')return u;const b=u[n-2];
   const short=b.length===1&&VOW.includes(b),z=S_VOICED.has(b)||(VOWEL_UNITS.has(b)&&!short);
   if(short)return S_SAYS_Z_SHORT.has(w)?[...u.slice(0,-1),'s-z']:u;
@@ -982,9 +982,12 @@ LEVEL_NOTE[8]=()=>`The vowel and the <b>e</b> make one sound:<br><b>${sdNote('ca
 // taught at the child's level also gets a heart "for now" (UFLI: temporarily irregular).
 // say: what the voice says for the word on its own. Listed in teaching order: each word comes
 // just before the first sentence or story that needs it.
-const TRICKY={a:{l:1,h:[0],say:'uh'},the:{l:2,h:[1]},has:{l:2,h:[2]},is:{l:2,h:[1]},to:{l:2,h:[1]},of:{l:4,h:[0,1]},
+const TRICKY={a:{l:1,h:[0],say:'uh'},the:{l:2,h:[1]},has:{l:2,h:[2]},is:{l:2,h:[1]},to:{l:2,h:[1]},his:{l:2,h:[2]},put:{l:2,h:[1]},
+  my:{l:3,h:[1]},me:{l:3,h:[1]},we:{l:3,h:[1]},you:{l:3,h:[1,2]},
+  of:{l:4,h:[0,1]},be:{l:4,h:[1]},are:{l:4,h:[1]},they:{l:4,h:[1,2]},said:{l:4,h:[1]},have:{l:4,h:[3]},
   // level 5 sentences and stories use these
-  i:{l:5,h:[0],say:'I'},he:{l:5,h:[1]},she:{l:5,h:[1]},go:{l:5,h:[1]},no:{l:5,h:[1]},was:{l:5,h:[1,2]}};
+  i:{l:5,h:[0],say:'I'},he:{l:5,h:[1]},she:{l:5,h:[1]},go:{l:5,h:[1]},no:{l:5,h:[1]},was:{l:5,h:[1,2]},
+  do:{l:5,h:[1]},come:{l:5,h:[1,3]},some:{l:5,h:[1,3]},were:{l:5,h:[2]}};
 const HEART_ORDER=Object.keys(TRICKY);
 const SIGHT={};for(const w in TRICKY)SIGHT[w]=TRICKY[w].say||w;
 const heartAt=(w,lv)=>{const t=TRICKY[w];return units(w).map((u,i)=>t.h.includes(i)||(UNITLEVEL[u]||NOT_YET)>lv)};
@@ -995,8 +998,8 @@ const heartAt=(w,lv)=>{const t=TRICKY[w];return units(w).map((u,i)=>t.h.includes
 // ar or ur er (car, fork, fur, her) and ow oi (cow, coin) are sound units at level 7. Any other vowel
 // followed by r (bird) and other doubles (egg, add) are not taught yet, so words with them stay out of
 // every level the app teaches (design rule 1, RESEARCH 2.5). The split digraphs a_e i_e o_e u_e are sound units at
-// level 8. A word that ends in a consonant and an e that is not one of them (have, me, fence) has a silent or
-// long e that is not taught ('final e').
+// level 8. A word that ends in a consonant and an e that is not one of them (give, fence) has a silent or
+// long e that is not taught ('final e'), unless it is a heart word (have, me).
 // Two syllables (sun|set) open at level 10 ('syl'); a word with two vowel sounds that MULTI does not split is
 // untaught ('sylmiss'). Inside a two-syllable word each syllable is checked on its own, so the double b of rab|bit
 // (one b in each syllable) is fine.
@@ -1127,12 +1130,16 @@ const SENT=[['a cat on a map','🐈🗺️'],['a dog in a pot','🐕🍲'],['a p
 ['a man can dig','👨⛏️'],['a dog can nap','🐕😴'],['a pig in a cap','🐖🧢'],['a man got a map','👨🗺️'],['a sad dog sat on a mat','🐕😢'],['a pig did not nap','🐖👀'],['a dog got a tin can','🐕🥫'],
 ['a hen in a bed','🐔🛏️'],['a bug on a log','🐛🪵'],['a rat in a hat','🐀🎩'],['the sun is hot','☀️🔥'],['a big red bus','🚌'],['a nut in a cup','🥜☕'],
 ['the cat ran to the bed','🐈🛏️'],['the rat has a nut','🐀🥜'],['a pig had fun in the mud','🐖🟤'],['let the dog run','🐕💨'],['the man fed a hen','👨🐔'],['the bug has a red hat','🐛🎩'],
+['the man put his hat on','👨🎩'],['the dog is in his bed','🐕🛏️'],['put the cup in the tub','☕🛁'],
 ['a fox in a box','🦊📦'],['a big bug on a web','🐛🕸️'],['a cat in a van','🐈🚐'],['a kid has a dog','🧒🐕'],
 ['the yak is in the mud','🐃🟤'],['the vet has a cat','🧑‍⚕️🐈'],['the fox ran to the box','🦊📦'],['a kid can fix the van','🧒🔧🚐'],['jam on a bun','🍓🍞'],['the red jet is big','✈️🔴'],['mix the jam in the pan','🍓🍳'],['the kid did not get wet','🧒☔'],
+['my cat is in a box','🐈📦'],['the yak ran to me','🐃💨'],['my dog sat on me','🐕🧒'],['we can fix the van','🔧🚐'],['you can win a jet','🏆✈️'],['we got you a jug','🎁🫙'],
 ['a fish in a ship','🐟🚢'],['a duck on a rock','🦆🪨'],['the king has a ring','🤴💍'],['a chick in a sock','🐤🧦'],
 ['the chick is sick','🐤🤒'],['the king can sing','🤴🎤'],['a fish in a dish','🐟🍽️'],['the duck ran to the shop','🦆🏪'],['a moth in the bath','🦋🛁'],['a lock on the shed','🔒🛖'],['a big bag of cash','👜💵'],['the cat has a long nap','🐈😴'],
+['they are in the bath','🧒👧🛁'],['we have a big fish','🐟'],['you can be the king','🤴'],['mum said shut the shed','👩🛖'],['they have a duck','👧🧒🦆'],['the cub can be sad','🐻😢'],
 ['a frog on a log','🐸🪵'],['a crab in a net','🦀🥅'],['the hat fell off','🎩⬇️'],['a cat and a dog','🐈🐕'],['six ducks on a pond','🦆🦆'],['the truck is stuck in the mud','🚚🟤'],
 ['a tent on a hill','⛺⛰️'],['she has a red dress','👧👗'],['he can hit the drum','👦🥁'],['i can swim','🏊'],['the cat had no milk','🐈🥛'],['the bell was on the desk','🔔'],['go up the hill','⛰️'],
+['come and jump with me','🤸'],['do not drop the milk','🥛'],['some frogs were on the log','🐸🐸🪵'],['some milk is in the cup','🥛☕'],['the bugs were in the tent','🐛🐛⛺'],['do not jump on the bed','🛏️🙅'],['come and sit with us','🪑'],
 ['the king and the chick munch the chips','🤴🐤🍟'],
 // the ending -s saying z (dogs) next to s (cats)
 ['the dogs dig in the sand','🐕🐕'],['ten hens and six pigs','🐔🐖'],['the bells ring and ring','🔔🔔'],['bugs on the logs','🐛🪵'],['the cats nap on the beds','🐈🐈🛏️'],
@@ -1407,7 +1414,7 @@ function startLesson(){
   if(K.track==='sprouts'&&K.level>=5){plan.find(x=>x[0]==='warm')[1]--;plan.splice(plan.findIndex(x=>x[0]==='blend')+1,0,['ends',1])}
   // Reading words: the warm-up starts with "Say it first", what is due for review, in place of one Sound hunt turn (roadmap #68)
   if(K.track==='sprouts'){const i=plan.findIndex(x=>x[0]==='warm');if(i>=0){if(plan[i][1]>1)plan[i][1]--;plan.splice(i,0,['review',1])}}
-  L={plan,si:0,k:0,words:0,saw:[]};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
+  L={plan,si:0,k:0,words:0,saw:[],nh:[]};say(K.track==='sprouts'?"Let's read!":"Let's play with sounds!");ACT[L.plan[0][0]]()}
 function advance(){if(!L)return;L.k++;if(L.k>=L.plan[L.si][1]){L.si++;L.k=0}if(L.si>=L.plan.length){lessonDone();return}ACT[L.plan[L.si][0]]()}
 function lessonDone(){
   const words=L.words,game=K.together?rtGame(L.saw):'';L=null;K.lessons++;save();leave();
@@ -3122,6 +3129,22 @@ const STORIES=[
  {t:'Josh in the bath',c:'🛁',pages:[['josh is in the bath','👦🛁'],['josh can sing a song','👦🎵'],['a duck got in with josh','🦆🛁'],['a yak got in with a fish','🐃🐟'],['the rug got wet','💦'],['mum is back with a mop','👩🧹'],['then the yak had to mop the rug','🐃🧹']],
   q:['Who had to mop the rug?',['🐃','the yak'],['🦆','the duck']],
   talk:["How do you think the rug got wet?", "What song would you sing in the bath?"]},
+ // stories for the heart words added by ROADMAP #103: his, put; my, me; we, you; be, are, they; said, have
+ {t:'Ted has a hat',c:'🎩',pages:[['ted has a red hat','👦🎩'],['ted put his hat on a log','🎩🪵'],['a bug got in his hat','🐛🎩'],['ted put his hat on','👦🎩'],['the bug is on ted','🐛👦'],['ted put the bug on the log','🐛🪵'],['ted has a nap in his hat','👦😴']],
+  q:['What got in the hat?',['🐛','a bug'],['🐈','a cat']],
+  talk:["How do you think Ted knew the bug was there?", "Why do you think Ted put the bug back on the log?"]},
+ {t:'My dog Rex',c:'🐕',pages:[['rex is my dog','🐕❤️'],['rex ran in the mud','🐕🟤'],['rex ran to me','🐕💨'],['rex got mud on me','🟤🧒'],['mum got rex in the tub','👩🛁'],['rex got mum wet','👩💦'],['rex had a nap on my bed','🐕😴🛏️']],
+  q:['Where did Rex have a nap?',['🛏️','on the bed'],['🚌','on a bus']],
+  talk:["How do you think Mum felt when she got wet?", "If you had a dog, what would you call it?"]},
+ {t:'We can get you',c:'🏃',pages:[['we ran in the sun','🧒👧☀️'],['you hid in a big box','📦👀'],['the dog can not get you','🐕❓'],['the dog ran to the box','🐕📦'],['we can get you','🧒👧💨'],['we got you','🤗'],['we had fun in the sun','☀️😄']],
+  q:['Where was the best place to hide?',['📦','in a box'],['🛁','in a bath']],
+  talk:["How do you think the dog knew who was in the box?", "Where is a good place to hide at your house?"]},
+ {t:'They are wet',c:'🛁',pages:[['a duck is in the bath','🦆🛁'],['a fish is in the bath','🐟🛁'],['they are wet','🦆🐟💦'],['the duck can be a ship','🦆🚢'],['the fish can be the king of the ship','🐟👑'],['they sing a long song','🎵'],['then they are in bed','🦆🐟🛏️']],
+  q:['What did the duck pretend to be?',['🚢','a ship'],['🚌','a bus']],
+  talk:["Why do you think the duck was a good ship?", "What do you like to pretend to be?"]},
+ {t:'The king has a wish',c:'🤴',pages:[['the king said get me a fish','🤴🐟'],['they ran to the fish shop','🏃🏃🏪'],['the shop is shut they said','🏪🔒'],['the king is sad','🤴😢'],['a kid said we have a fish','🧒🐟'],['you can be the king said the king','🤴👉🧒'],['they are not sad','🤴🧒😄']],
+  q:['Who had a fish for the king?',['🧒','a kid'],['🐈','a cat']],
+  talk:["Why do you think the king let the kid be king?", "If you were king or queen for a day, what would you wish for?"]},
  // level 5: adjacent consonants, ff ll ss, and, plural -s. The ship story brings back the lines that
  // were simplified on 2026-12-17 because level 4 could not use them.
  {t:'Fluff and the crab',c:'🦀',pages:[['fluff is a cat','🐈'],['fluff can sniff a big crab','🐈🦀'],['the crab nips fluff','🦀🐈'],['fluff can jump up on the bed','🐈🛏️'],['fluff is cross with the crab','🐈😾'],['she will not sniff a crab','🐈🙅']],
@@ -3133,6 +3156,13 @@ const STORIES=[
  {t:'The ship got stuck',c:'🚢',pages:[['a big ship got stuck','🚢'],['the ship is stuck on the sand','🚢🏖️'],['a duck can swim to the ship','🦆🌊'],['the duck can help the ship','🦆🚢'],['the duck and the ship sing a song','🦆🚢🎵']],
   q:['Who helped the ship?',['🦆','the duck'],['🐸','a frog']],
   talk:["How do you think the duck helped the ship?", "Can you think of a time you helped someone?"]},
+ // stories for the level 5 heart words do, come, some, were (ROADMAP #103)
+ {t:'The frog is stuck',c:'🐸',pages:[['a frog is stuck in the mud','🐸🟤'],['the frog said come and help me','🐸📣'],['the duck said do not jump','🦆✋'],['the duck got a long stick','🦆🪵'],['the frog can get on the stick','🐸🪵'],['they tug and tug','🦆🐸'],['the frog said come and swim with me','🐸🏊🦆']],
+  q:['What did the duck get?',['🪵','a stick'],['🥁','a drum']],
+  talk:["Why do you think the duck said not to jump?", "Who helps you when you are stuck?"]},
+ {t:'Some ants at lunch',c:'🐜',pages:[['we had lunch on the grass','🧺🌿'],['some ants were in the jam','🐜🐜🍓'],['dad said do not step on the ants','👨✋🐜'],['we put some jam on a rock','🍓🪨'],['we said come and get the jam','🧒📣🐜'],['the ants were glad','🐜🐜😄'],['and then we had a bun','🍞😋']],
+  q:['What did the ants like?',['🍓','the jam'],['🧦','a sock']],
+  talk:["Why do you think they put some jam on a rock?", "What would you pack for lunch outside?"]},
  // level 6: vowel teams ai ee igh oa, long and short oo
  {t:'The goat in the boat',c:'🐐',pages:[['a goat sat in a boat','🐐⛵'],['the boat had a red sail','⛵'],['rain fell on the goat','🌧️🐐'],['the goat had no coat','🐐🥶'],['a sheep got the goat a coat','🐑🧥'],['the goat sat in the boat in a green coat','🐐🧥⛵']],
   q:['What did the sheep get for the goat?',['🧥','a coat'],['🍕','a pizza']],
@@ -3187,7 +3217,7 @@ const STORIES=[
  // level rule as the stories. fact: the topic, shown on the shelf. Every page is a true fact, checked against the
  // sources in RESEARCH 5 (pigs: University of Missouri Extension; foxes: CT DEEP and National Geographic Kids;
  // skin: Nemours KidsHealth; wind: BBC Science Focus and the Beaufort scale). Words that look decodable but are
- // not said the way they are spelt (put, push, as, have) are kept out.
+ // not said the way they are spelt (push, as) are kept out, and so are heart words few readers have met yet.
  {t:'The pig',fact:'animals',c:'🐖',pages:[['a pig can dig in the mud','🐖🟤'],['a pig in the sun can get hot','🐖☀️🥵'],['a hot pig can sit in wet mud','🐖💧🟤'],['in the mud the pig is not hot','🐖😌'],['a pig can get big','🐖⬆️']],
   q:['Why does a pig sit in wet mud?',['💧','to cool down'],['🛏️','to go to sleep']],
   talk:["Why do you think a pig likes wet mud on a hot day?", "What do you do to cool down on a hot day?"]},
@@ -3230,7 +3260,11 @@ function shelf(){
 // The lesson's story step: the child picks from two or three books, all of them ones they can read now (roadmap #74). Which
 // books come up is weighted the same way as before: new, missed and due ones more often.
 function storyPick(list){
-  const three=[];while(three.length<3&&list.length){const s=wpick(list,'w',storyKey);three.push(s);list=list.filter(x=>x!==s)}
+  // a heart word first met in this lesson is read in a book straight away: one of the choices uses it, if there is one
+  let three=[];const withNew=list.filter(s=>s.pages.some(([t])=>t.split(' ').some(w=>L.nh.includes(w))));
+  if(withNew.length){const s=wpick(withNew,'w',storyKey);three.push(s);list=list.filter(x=>x!==s)}
+  while(three.length<3&&list.length){const s=wpick(list,'w',storyKey);three.push(s);list=list.filter(x=>x!==s)}
+  three=shuffle(three);
   app.innerHTML=`${top('Pick your story','storypick')}
   <div class="stage">
     <p class="say">Which one shall we read?</p>
@@ -3530,12 +3564,13 @@ function heart(){
   const walk=async(intro)=>{const my=++gen;hush();silence();
     if(intro)await say(`This is a heart word. ${spoken}.`,.85);else await say(spoken,.8);
     for(let i=0;i<us.length;i++){if(gen!==my)return;lts.forEach(l=>l.classList.remove('on'));lts[i].classList.add('on');
+      while(hs[i]&&hs[i+1])lts[++i].classList.add('on'); // heart letters side by side are one part (the ou of you)
       if(hs[i])await say(intro?'This part is tricky. Learn it by heart.':'heart part',.9);else await tapSound(us[i]);await wait(150)}
     if(gen!==my)return;lts.forEach(l=>l.classList.add('on'));await say(spoken,.8);await wait(500);lts.forEach(l=>l.classList.remove('on'))};
   document.getElementById('hear').onclick=()=>{ctx();walk(false)};
   lts.forEach((l,i)=>l.onclick=()=>{gen++;hush();silence();lts.forEach(x=>x.classList.remove('on'));l.classList.add('on');if(hs[i])say(spoken,.8);else tapSound(us[i])});
   setTimeout(()=>walk(isNew),300);
-  if(isNew){K.hearts.push(w);save()}
+  if(isNew){K.hearts.push(w);if(L)L.nh.push(w);save()}
   document.getElementById('fd').onclick=()=>{
     gen++;hush();silence();
     document.getElementById('c1').remove();document.querySelector('.hw').remove();document.getElementById('hn').textContent='Tap the heart word you hear.';
